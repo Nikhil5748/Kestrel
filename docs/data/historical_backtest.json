@@ -2,1323 +2,6167 @@
   "schema_version": 1,
   "mode": "historical_backtest",
   "status": "active",
-  "strategy_version": "v1-demo",
-  "start_date": "2025-03-12",
-  "updated_at": "2026-12-28T21:30:00Z",
-  "strategy_return_pct": 2.2394,
-  "benchmark_return_pct": 12.0183,
-  "max_drawdown_pct": 15.5144,
-  "trade_count": 8,
+  "strategy_version": "v1",
+  "start_date": "2022-03-11",
+  "updated_at": "2026-12-29T01:24:53Z",
+  "strategy_return_pct": 14.1599,
+  "benchmark_return_pct": 71.4058,
+  "max_drawdown_pct": 22.0136,
+  "trade_count": 22,
   "equity": [
     {
-      "date": "2025-03-12",
-      "strategy_equity": 9910.76,
-      "benchmark_equity": 9910.76
+      "date": "2022-03-11",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 9814.85
     },
     {
-      "date": "2025-03-13",
-      "strategy_equity": 9949.56,
-      "benchmark_equity": 9949.56
+      "date": "2022-03-14",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 9744.24
     },
     {
-      "date": "2025-03-14",
-      "strategy_equity": 9873.9,
-      "benchmark_equity": 9873.9
+      "date": "2022-03-15",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 9955.15
     },
     {
-      "date": "2025-03-17",
-      "strategy_equity": 9833.16,
-      "benchmark_equity": 9833.16
+      "date": "2022-03-16",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10172.5
     },
     {
-      "date": "2025-03-18",
-      "strategy_equity": 9930.16,
-      "benchmark_equity": 9930.16
+      "date": "2022-03-17",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10297.85
     },
     {
-      "date": "2025-03-19",
-      "strategy_equity": 9803.09,
-      "benchmark_equity": 9803.09
+      "date": "2022-03-18",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10377.2
     },
     {
-      "date": "2025-03-20",
-      "strategy_equity": 9852.56,
-      "benchmark_equity": 9852.56
+      "date": "2022-03-21",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10374.21
     },
     {
-      "date": "2025-03-21",
-      "strategy_equity": 9772.05,
-      "benchmark_equity": 9772.05
+      "date": "2022-03-22",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10493.81
     },
     {
-      "date": "2025-03-24",
-      "strategy_equity": 9781.75,
-      "benchmark_equity": 9781.75
+      "date": "2022-03-23",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10360.64
     },
     {
-      "date": "2025-03-25",
-      "strategy_equity": 9709.0,
-      "benchmark_equity": 9709.0
+      "date": "2022-03-24",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10514.51
     },
     {
-      "date": "2025-03-26",
-      "strategy_equity": 9766.23,
-      "benchmark_equity": 9766.23
+      "date": "2022-03-25",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10565.11
     },
     {
-      "date": "2025-03-27",
-      "strategy_equity": 9783.69,
-      "benchmark_equity": 9783.69
+      "date": "2022-03-28",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10639.17
     },
     {
-      "date": "2025-03-28",
-      "strategy_equity": 9646.92,
-      "benchmark_equity": 9646.92
+      "date": "2022-03-29",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10768.89
     },
     {
-      "date": "2025-03-31",
-      "strategy_equity": 9688.63,
-      "benchmark_equity": 9688.63
+      "date": "2022-03-30",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10703.34
     },
     {
-      "date": "2025-04-01",
-      "strategy_equity": 9793.39,
-      "benchmark_equity": 9793.39
+      "date": "2022-03-31",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10540.96
     },
     {
-      "date": "2025-04-02",
-      "strategy_equity": 9779.81,
-      "benchmark_equity": 9779.81
+      "date": "2022-04-01",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10570.4
     },
     {
-      "date": "2025-04-03",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9690.57
+      "date": "2022-04-04",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10659.64
     },
     {
-      "date": "2025-04-04",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9751.68
+      "date": "2022-04-05",
+      "strategy_equity": 9912.01,
+      "benchmark_equity": 10526.93
     },
     {
-      "date": "2025-04-07",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9838.98
+      "date": "2022-04-06",
+      "strategy_equity": 9817.3,
+      "benchmark_equity": 10423.2
     },
     {
-      "date": "2025-04-08",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9736.16
+      "date": "2022-04-07",
+      "strategy_equity": 9864.55,
+      "benchmark_equity": 10474.95
     },
     {
-      "date": "2025-04-09",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9707.06
+      "date": "2022-04-08",
+      "strategy_equity": 9839.35,
+      "benchmark_equity": 10447.35
     },
     {
-      "date": "2025-04-10",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9585.81
+      "date": "2022-04-11",
+      "strategy_equity": 9678.7,
+      "benchmark_equity": 10271.4
     },
     {
-      "date": "2025-04-11",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9479.11
+      "date": "2022-04-12",
+      "strategy_equity": 9644.47,
+      "benchmark_equity": 10233.91
     },
     {
-      "date": "2025-04-14",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9485.9
+      "date": "2022-04-13",
+      "strategy_equity": 9749.89,
+      "benchmark_equity": 10349.37
     },
     {
-      "date": "2025-04-15",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9424.79
+      "date": "2022-04-14",
+      "strategy_equity": 9633.97,
+      "benchmark_equity": 10222.41
     },
     {
-      "date": "2025-04-16",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9461.65
+      "date": "2022-04-18",
+      "strategy_equity": 9637.75,
+      "benchmark_equity": 10226.55
     },
     {
-      "date": "2025-04-17",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9514.03
+      "date": "2022-04-19",
+      "strategy_equity": 9786.22,
+      "benchmark_equity": 10389.16
     },
     {
-      "date": "2025-04-18",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9496.57
+      "date": "2022-04-20",
+      "strategy_equity": 9779.29,
+      "benchmark_equity": 10381.57
     },
     {
-      "date": "2025-04-21",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9586.78
+      "date": "2022-04-21",
+      "strategy_equity": 9639.64,
+      "benchmark_equity": 10228.62
     },
     {
-      "date": "2025-04-22",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9518.88
+      "date": "2022-04-22",
+      "strategy_equity": 9387.22,
+      "benchmark_equity": 9952.16
     },
     {
-      "date": "2025-04-23",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9581.93
+      "date": "2022-04-25",
+      "strategy_equity": 9439.09,
+      "benchmark_equity": 10008.97
     },
     {
-      "date": "2025-04-24",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9545.07
+      "date": "2022-04-26",
+      "strategy_equity": 9178.48,
+      "benchmark_equity": 9723.54
     },
     {
-      "date": "2025-04-25",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9562.53
+      "date": "2022-04-27",
+      "strategy_equity": 9203.05,
+      "benchmark_equity": 9750.45
     },
     {
-      "date": "2025-04-28",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9513.06
+      "date": "2022-04-28",
+      "strategy_equity": 9424.39,
+      "benchmark_equity": 9992.87
     },
     {
-      "date": "2025-04-29",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9579.99
+      "date": "2022-04-29",
+      "strategy_equity": 9092.38,
+      "benchmark_equity": 9629.24
     },
     {
-      "date": "2025-04-30",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9511.12
+      "date": "2022-05-02",
+      "strategy_equity": 9144.46,
+      "benchmark_equity": 9686.28
     },
     {
-      "date": "2025-05-01",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9312.27
+      "date": "2022-05-03",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9729.98
     },
     {
-      "date": "2025-05-02",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9222.06
+      "date": "2022-05-04",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 10021.62
     },
     {
-      "date": "2025-05-05",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9310.33
+      "date": "2022-05-05",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9670.87
     },
     {
-      "date": "2025-05-06",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9447.1
+      "date": "2022-05-06",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9614.06
     },
     {
-      "date": "2025-05-07",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9542.16
+      "date": "2022-05-09",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9311.15
     },
     {
-      "date": "2025-05-08",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9431.58
+      "date": "2022-05-10",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9332.31
     },
     {
-      "date": "2025-05-09",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9453.89
+      "date": "2022-05-11",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9186.49
     },
     {
-      "date": "2025-05-12",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9522.76
+      "date": "2022-05-12",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9177.06
     },
     {
-      "date": "2025-05-13",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9644.01
+      "date": "2022-05-13",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9392.8
     },
     {
-      "date": "2025-05-14",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9627.52
+      "date": "2022-05-16",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9355.31
     },
     {
-      "date": "2025-05-15",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9542.16
+      "date": "2022-05-17",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9544.6
     },
     {
-      "date": "2025-05-16",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9617.82
+      "date": "2022-05-18",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9166.02
     },
     {
-      "date": "2025-05-19",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9577.08
+      "date": "2022-05-19",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9110.82
     },
     {
-      "date": "2025-05-20",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9555.74
+      "date": "2022-05-20",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9114.73
     },
     {
-      "date": "2025-05-21",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9634.31
+      "date": "2022-05-23",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9282.4
     },
     {
-      "date": "2025-05-22",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9542.16
+      "date": "2022-05-24",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9212.71
     },
     {
-      "date": "2025-05-23",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9651.77
+      "date": "2022-05-25",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9292.75
     },
     {
-      "date": "2025-05-26",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9975.75
+      "date": "2022-05-26",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9475.37
     },
     {
-      "date": "2025-05-27",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9923.37
+      "date": "2022-05-27",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9704.22
     },
     {
-      "date": "2025-05-28",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 10029.1
+      "date": "2022-05-31",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9650.63
     },
     {
-      "date": "2025-05-29",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9977.69
+      "date": "2022-06-01",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9573.81
     },
     {
-      "date": "2025-05-30",
-      "strategy_equity": 9753.62,
-      "benchmark_equity": 9894.27
+      "date": "2022-06-02",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9753.21
     },
     {
-      "date": "2025-06-02",
-      "strategy_equity": 9869.52,
-      "benchmark_equity": 10038.8
+      "date": "2022-06-03",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9595.66
     },
     {
-      "date": "2025-06-03",
-      "strategy_equity": 10011.07,
-      "benchmark_equity": 10183.33
+      "date": "2022-06-06",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9624.41
     },
     {
-      "date": "2025-06-04",
-      "strategy_equity": 10166.87,
-      "benchmark_equity": 10342.41
+      "date": "2022-06-07",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9715.26
     },
     {
-      "date": "2025-06-05",
-      "strategy_equity": 10049.07,
-      "benchmark_equity": 10222.13
+      "date": "2022-06-08",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9611.3
     },
     {
-      "date": "2025-06-06",
-      "strategy_equity": 10093.72,
-      "benchmark_equity": 10267.72
+      "date": "2022-06-09",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9386.36
     },
     {
-      "date": "2025-06-09",
-      "strategy_equity": 10278.02,
-      "benchmark_equity": 10455.9
+      "date": "2022-06-10",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9118.64
     },
     {
-      "date": "2025-06-10",
-      "strategy_equity": 10172.57,
-      "benchmark_equity": 10348.23
+      "date": "2022-06-13",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 8778.24
     },
     {
-      "date": "2025-06-11",
-      "strategy_equity": 10316.97,
-      "benchmark_equity": 10495.67
+      "date": "2022-06-14",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 8752.25
     },
     {
-      "date": "2025-06-12",
-      "strategy_equity": 10120.32,
-      "benchmark_equity": 10294.88
+      "date": "2022-06-15",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 8874.84
     },
     {
-      "date": "2025-06-13",
-      "strategy_equity": 10197.27,
-      "benchmark_equity": 10373.45
+      "date": "2022-06-16",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 8586.19
     },
     {
-      "date": "2025-06-16",
-      "strategy_equity": 10273.27,
-      "benchmark_equity": 10451.05
+      "date": "2022-06-17",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 8568.02
     },
     {
-      "date": "2025-06-17",
-      "strategy_equity": 10298.92,
-      "benchmark_equity": 10477.24
+      "date": "2022-06-21",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 8779.85
     },
     {
-      "date": "2025-06-18",
-      "strategy_equity": 10268.52,
-      "benchmark_equity": 10446.2
+      "date": "2022-06-22",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 8764.21
     },
     {
-      "date": "2025-06-19",
-      "strategy_equity": 10231.47,
-      "benchmark_equity": 10408.37
+      "date": "2022-06-23",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 8848.62
     },
     {
-      "date": "2025-06-20",
-      "strategy_equity": 10503.17,
-      "benchmark_equity": 10685.79
+      "date": "2022-06-24",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9125.08
     },
     {
-      "date": "2025-06-23",
-      "strategy_equity": 10584.87,
-      "benchmark_equity": 10769.21
+      "date": "2022-06-27",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9090.81
     },
     {
-      "date": "2025-06-24",
-      "strategy_equity": 10490.82,
-      "benchmark_equity": 10673.18
+      "date": "2022-06-28",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 8908.19
     },
     {
-      "date": "2025-06-25",
-      "strategy_equity": 10513.62,
-      "benchmark_equity": 10696.46
+      "date": "2022-06-29",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 8901.06
     },
     {
-      "date": "2025-06-26",
-      "strategy_equity": 10703.62,
-      "benchmark_equity": 10890.46
+      "date": "2022-06-30",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 8829.99
     },
     {
-      "date": "2025-06-27",
-      "strategy_equity": 10682.72,
-      "benchmark_equity": 10869.12
+      "date": "2022-07-01",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 8921.76
     },
     {
-      "date": "2025-06-30",
-      "strategy_equity": 10741.62,
-      "benchmark_equity": 10929.26
+      "date": "2022-07-05",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 8938.32
     },
     {
-      "date": "2025-07-01",
-      "strategy_equity": 10555.42,
-      "benchmark_equity": 10739.14
+      "date": "2022-07-06",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 8967.99
     },
     {
-      "date": "2025-07-02",
-      "strategy_equity": 10358.77,
-      "benchmark_equity": 10538.35
+      "date": "2022-07-07",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9100.01
     },
     {
-      "date": "2025-07-03",
-      "strategy_equity": 10290.37,
-      "benchmark_equity": 10468.51
+      "date": "2022-07-08",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9092.65
     },
     {
-      "date": "2025-07-04",
-      "strategy_equity": 10531.67,
-      "benchmark_equity": 10714.89
+      "date": "2022-07-11",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 8990.53
     },
     {
-      "date": "2025-07-07",
-      "strategy_equity": 10453.77,
-      "benchmark_equity": 10635.35
+      "date": "2022-07-12",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 8912.33
     },
     {
-      "date": "2025-07-08",
-      "strategy_equity": 10501.27,
-      "benchmark_equity": 10683.85
+      "date": "2022-07-13",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 8866.33
     },
     {
-      "date": "2025-07-09",
-      "strategy_equity": 10577.27,
-      "benchmark_equity": 10761.45
+      "date": "2022-07-14",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 8845.17
     },
     {
-      "date": "2025-07-10",
-      "strategy_equity": 10687.47,
-      "benchmark_equity": 10873.97
+      "date": "2022-07-15",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9011.23
     },
     {
-      "date": "2025-07-11",
-      "strategy_equity": 10774.87,
-      "benchmark_equity": 10963.21
+      "date": "2022-07-18",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 8938.09
     },
     {
-      "date": "2025-07-14",
-      "strategy_equity": 10898.37,
-      "benchmark_equity": 11089.31
+      "date": "2022-07-19",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9175.45
     },
     {
-      "date": "2025-07-15",
-      "strategy_equity": 10867.97,
-      "benchmark_equity": 11058.27
+      "date": "2022-07-20",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9232.95
     },
     {
-      "date": "2025-07-16",
-      "strategy_equity": 10970.57,
-      "benchmark_equity": 11163.03
+      "date": "2022-07-21",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9325.41
     },
     {
-      "date": "2025-07-17",
-      "strategy_equity": 10870.82,
-      "benchmark_equity": 11061.18
+      "date": "2022-07-22",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9240.31
     },
     {
-      "date": "2025-07-18",
-      "strategy_equity": 10792.92,
-      "benchmark_equity": 10981.64
+      "date": "2022-07-25",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9251.35
     },
     {
-      "date": "2025-07-21",
-      "strategy_equity": 10915.47,
-      "benchmark_equity": 11106.77
+      "date": "2022-07-26",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9143.71
     },
     {
-      "date": "2025-07-22",
-      "strategy_equity": 10785.32,
-      "benchmark_equity": 10973.88
+      "date": "2022-07-27",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9377.16
     },
     {
-      "date": "2025-07-23",
-      "strategy_equity": 10962.02,
-      "benchmark_equity": 11154.3
+      "date": "2022-07-28",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9492.85
     },
     {
-      "date": "2025-07-24",
-      "strategy_equity": 11024.72,
-      "benchmark_equity": 11218.32
+      "date": "2022-07-29",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9629.01
     },
     {
-      "date": "2025-07-25",
-      "strategy_equity": 11232.77,
-      "benchmark_equity": 11430.75
+      "date": "2022-08-01",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9600.95
     },
     {
-      "date": "2025-07-28",
-      "strategy_equity": 10971.52,
-      "benchmark_equity": 11164.0
+      "date": "2022-08-02",
+      "strategy_equity": 9155.59,
+      "benchmark_equity": 9538.62
     },
     {
-      "date": "2025-07-29",
-      "strategy_equity": 10945.87,
-      "benchmark_equity": 11137.81
+      "date": "2022-08-03",
+      "strategy_equity": 9246.89,
+      "benchmark_equity": 9685.59
     },
     {
-      "date": "2025-07-30",
-      "strategy_equity": 10886.97,
-      "benchmark_equity": 11077.67
+      "date": "2022-08-04",
+      "strategy_equity": 9240.73,
+      "benchmark_equity": 9679.15
     },
     {
-      "date": "2025-07-31",
-      "strategy_equity": 10798.62,
-      "benchmark_equity": 10987.46
+      "date": "2022-08-05",
+      "strategy_equity": 9225.33,
+      "benchmark_equity": 9663.05
     },
     {
-      "date": "2025-08-01",
-      "strategy_equity": 10926.87,
-      "benchmark_equity": 11118.41
+      "date": "2022-08-08",
+      "strategy_equity": 9214.77,
+      "benchmark_equity": 9652.01
     },
     {
-      "date": "2025-08-04",
-      "strategy_equity": 10874.62,
-      "benchmark_equity": 11065.06
+      "date": "2022-08-09",
+      "strategy_equity": 9178.69,
+      "benchmark_equity": 9614.29
     },
     {
-      "date": "2025-08-05",
-      "strategy_equity": 10786.27,
-      "benchmark_equity": 10974.85
+      "date": "2022-08-10",
+      "strategy_equity": 9368.77,
+      "benchmark_equity": 9813.01
     },
     {
-      "date": "2025-08-06",
-      "strategy_equity": 10793.87,
-      "benchmark_equity": 10982.61
+      "date": "2022-08-11",
+      "strategy_equity": 9368.77,
+      "benchmark_equity": 9813.01
     },
     {
-      "date": "2025-08-07",
-      "strategy_equity": 10719.77,
-      "benchmark_equity": 10906.95
+      "date": "2022-08-12",
+      "strategy_equity": 9525.19,
+      "benchmark_equity": 9976.54
     },
     {
-      "date": "2025-08-08",
-      "strategy_equity": 10704.57,
-      "benchmark_equity": 10891.43
+      "date": "2022-08-15",
+      "strategy_equity": 9563.91,
+      "benchmark_equity": 10017.02
     },
     {
-      "date": "2025-08-11",
-      "strategy_equity": 10734.02,
-      "benchmark_equity": 10921.5
+      "date": "2022-08-16",
+      "strategy_equity": 9582.39,
+      "benchmark_equity": 10036.34
     },
     {
-      "date": "2025-08-12",
-      "strategy_equity": 10744.47,
-      "benchmark_equity": 10932.17
+      "date": "2022-08-17",
+      "strategy_equity": 9515.29,
+      "benchmark_equity": 9966.19
     },
     {
-      "date": "2025-08-13",
-      "strategy_equity": 10816.67,
-      "benchmark_equity": 11005.89
+      "date": "2022-08-18",
+      "strategy_equity": 9542.57,
+      "benchmark_equity": 9994.71
     },
     {
-      "date": "2025-08-14",
-      "strategy_equity": 10917.37,
-      "benchmark_equity": 11108.71
+      "date": "2022-08-19",
+      "strategy_equity": 9416.07,
+      "benchmark_equity": 9862.46
     },
     {
-      "date": "2025-08-15",
-      "strategy_equity": 10955.37,
-      "benchmark_equity": 11147.51
+      "date": "2022-08-22",
+      "strategy_equity": 9222.69,
+      "benchmark_equity": 9660.29
     },
     {
-      "date": "2025-08-18",
-      "strategy_equity": 10962.02,
-      "benchmark_equity": 11154.3
+      "date": "2022-08-23",
+      "strategy_equity": 9200.69,
+      "benchmark_equity": 9637.29
     },
     {
-      "date": "2025-08-19",
-      "strategy_equity": 11108.32,
-      "benchmark_equity": 11303.68
+      "date": "2022-08-24",
+      "strategy_equity": 9229.73,
+      "benchmark_equity": 9667.65
     },
     {
-      "date": "2025-08-20",
-      "strategy_equity": 11214.72,
-      "benchmark_equity": 11412.32
+      "date": "2022-08-25",
+      "strategy_equity": 9358.21,
+      "benchmark_equity": 9801.97
     },
     {
-      "date": "2025-08-21",
-      "strategy_equity": 11262.22,
-      "benchmark_equity": 11460.82
+      "date": "2022-08-26",
+      "strategy_equity": 9045.81,
+      "benchmark_equity": 9475.37
     },
     {
-      "date": "2025-08-22",
-      "strategy_equity": 11118.77,
-      "benchmark_equity": 11314.35
+      "date": "2022-08-29",
+      "strategy_equity": 8986.85,
+      "benchmark_equity": 9413.73
     },
     {
-      "date": "2025-08-25",
-      "strategy_equity": 11202.37,
-      "benchmark_equity": 11399.71
+      "date": "2022-08-30",
+      "strategy_equity": 8889.61,
+      "benchmark_equity": 9312.07
     },
     {
-      "date": "2025-08-26",
-      "strategy_equity": 11058.92,
-      "benchmark_equity": 11253.24
+      "date": "2022-08-31",
+      "strategy_equity": 8822.95,
+      "benchmark_equity": 9242.38
     },
     {
-      "date": "2025-08-27",
-      "strategy_equity": 10961.07,
-      "benchmark_equity": 11153.33
+      "date": "2022-09-01",
+      "strategy_equity": 8850.23,
+      "benchmark_equity": 9270.9
     },
     {
-      "date": "2025-08-28",
-      "strategy_equity": 10731.17,
-      "benchmark_equity": 10918.59
+      "date": "2022-09-02",
+      "strategy_equity": 8758.27,
+      "benchmark_equity": 9174.76
     },
     {
-      "date": "2025-08-29",
-      "strategy_equity": 10738.77,
-      "benchmark_equity": 10926.35
+      "date": "2022-09-06",
+      "strategy_equity": 8725.71,
+      "benchmark_equity": 9140.72
     },
     {
-      "date": "2025-09-01",
-      "strategy_equity": 10843.27,
-      "benchmark_equity": 11033.05
+      "date": "2022-09-07",
+      "strategy_equity": 8880.15,
+      "benchmark_equity": 9302.18
     },
     {
-      "date": "2025-09-02",
-      "strategy_equity": 10827.12,
-      "benchmark_equity": 11016.56
+      "date": "2022-09-08",
+      "strategy_equity": 8937.35,
+      "benchmark_equity": 9361.98
     },
     {
-      "date": "2025-09-03",
-      "strategy_equity": 10696.02,
-      "benchmark_equity": 10882.7
+      "date": "2022-09-09",
+      "strategy_equity": 9074.19,
+      "benchmark_equity": 9505.04
     },
     {
-      "date": "2025-09-04",
-      "strategy_equity": 10703.62,
-      "benchmark_equity": 10890.46
+      "date": "2022-09-12",
+      "strategy_equity": 9170.33,
+      "benchmark_equity": 9605.55
     },
     {
-      "date": "2025-09-05",
-      "strategy_equity": 10660.87,
-      "benchmark_equity": 10846.81
+      "date": "2022-09-13",
+      "strategy_equity": 8777.19,
+      "benchmark_equity": 9194.54
     },
     {
-      "date": "2025-09-08",
-      "strategy_equity": 10635.22,
-      "benchmark_equity": 10820.62
+      "date": "2022-09-14",
+      "strategy_equity": 8810.19,
+      "benchmark_equity": 9229.04
     },
     {
-      "date": "2025-09-09",
-      "strategy_equity": 10707.42,
-      "benchmark_equity": 10894.34
+      "date": "2022-09-15",
+      "strategy_equity": 8711.63,
+      "benchmark_equity": 9126.0
     },
     {
-      "date": "2025-09-10",
-      "strategy_equity": 10714.07,
-      "benchmark_equity": 10901.13
+      "date": "2022-09-16",
+      "strategy_equity": 8611.31,
+      "benchmark_equity": 9021.12
     },
     {
-      "date": "2025-09-11",
-      "strategy_equity": 10738.77,
-      "benchmark_equity": 10926.35
+      "date": "2022-09-19",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 9089.89
     },
     {
-      "date": "2025-09-12",
-      "strategy_equity": 10677.02,
-      "benchmark_equity": 10863.3
+      "date": "2022-09-20",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8987.31
     },
     {
-      "date": "2025-09-15",
-      "strategy_equity": 10905.02,
-      "benchmark_equity": 11096.1
+      "date": "2022-09-21",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8833.21
     },
     {
-      "date": "2025-09-16",
-      "strategy_equity": 11060.82,
-      "benchmark_equity": 11255.18
+      "date": "2022-09-22",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8760.3
     },
     {
-      "date": "2025-09-17",
-      "strategy_equity": 11448.42,
-      "benchmark_equity": 11650.94
+      "date": "2022-09-23",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8616.09
     },
     {
-      "date": "2025-09-18",
-      "strategy_equity": 11463.62,
-      "benchmark_equity": 11706.23
+      "date": "2022-09-26",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8532.37
     },
     {
-      "date": "2025-09-19",
-      "strategy_equity": 11463.62,
-      "benchmark_equity": 11691.68
+      "date": "2022-09-27",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8510.98
     },
     {
-      "date": "2025-09-22",
-      "strategy_equity": 11463.62,
-      "benchmark_equity": 11587.89
+      "date": "2022-09-28",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8675.43
     },
     {
-      "date": "2025-09-23",
-      "strategy_equity": 11463.62,
-      "benchmark_equity": 11609.23
+      "date": "2022-09-29",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8497.41
     },
     {
-      "date": "2025-09-24",
-      "strategy_equity": 11473.22,
-      "benchmark_equity": 11621.84
+      "date": "2022-09-30",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8368.38
     },
     {
-      "date": "2025-09-25",
-      "strategy_equity": 11455.94,
-      "benchmark_equity": 11604.38
+      "date": "2022-10-03",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8585.27
     },
     {
-      "date": "2025-09-26",
-      "strategy_equity": 11399.3,
-      "benchmark_equity": 11547.15
+      "date": "2022-10-04",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8846.55
     },
     {
-      "date": "2025-09-29",
-      "strategy_equity": 11388.74,
-      "benchmark_equity": 11536.48
+      "date": "2022-10-05",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8826.31
     },
     {
-      "date": "2025-09-30",
-      "strategy_equity": 11365.7,
-      "benchmark_equity": 11513.2
+      "date": "2022-10-06",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8736.84
     },
     {
-      "date": "2025-10-01",
-      "strategy_equity": 11265.86,
-      "benchmark_equity": 11412.32
+      "date": "2022-10-07",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8497.41
     },
     {
-      "date": "2025-10-02",
-      "strategy_equity": 11243.78,
-      "benchmark_equity": 11390.01
+      "date": "2022-10-10",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8433.7
     },
     {
-      "date": "2025-10-03",
-      "strategy_equity": 11099.78,
-      "benchmark_equity": 11244.51
+      "date": "2022-10-11",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8381.26
     },
     {
-      "date": "2025-10-06",
-      "strategy_equity": 11058.5,
-      "benchmark_equity": 11202.8
+      "date": "2022-10-12",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8354.12
     },
     {
-      "date": "2025-10-07",
-      "strategy_equity": 11089.22,
-      "benchmark_equity": 11233.84
+      "date": "2022-10-13",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8570.55
     },
     {
-      "date": "2025-10-08",
-      "strategy_equity": 11377.22,
-      "benchmark_equity": 11524.84
+      "date": "2022-10-14",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8378.73
     },
     {
-      "date": "2025-10-09",
-      "strategy_equity": 11319.62,
-      "benchmark_equity": 11466.64
+      "date": "2022-10-17",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8590.1
     },
     {
-      "date": "2025-10-10",
-      "strategy_equity": 11436.74,
-      "benchmark_equity": 11584.98
+      "date": "2022-10-18",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8689.23
     },
     {
-      "date": "2025-10-13",
-      "strategy_equity": 11625.86,
-      "benchmark_equity": 11776.07
+      "date": "2022-10-19",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8628.74
     },
     {
-      "date": "2025-10-14",
-      "strategy_equity": 11648.9,
-      "benchmark_equity": 11799.35
+      "date": "2022-10-20",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8557.67
     },
     {
-      "date": "2025-10-15",
-      "strategy_equity": 11598.02,
-      "benchmark_equity": 11747.94
+      "date": "2022-10-21",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8761.91
     },
     {
-      "date": "2025-10-16",
-      "strategy_equity": 11505.86,
-      "benchmark_equity": 11654.82
+      "date": "2022-10-24",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8867.25
     },
     {
-      "date": "2025-10-17",
-      "strategy_equity": 11663.3,
-      "benchmark_equity": 11813.9
+      "date": "2022-10-25",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 9006.4
     },
     {
-      "date": "2025-10-20",
-      "strategy_equity": 11687.3,
-      "benchmark_equity": 11838.15
+      "date": "2022-10-26",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8939.7
     },
     {
-      "date": "2025-10-21",
-      "strategy_equity": 11428.1,
-      "benchmark_equity": 11576.25
+      "date": "2022-10-27",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8892.78
     },
     {
-      "date": "2025-10-22",
-      "strategy_equity": 11301.38,
-      "benchmark_equity": 11448.21
+      "date": "2022-10-28",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 9100.7
     },
     {
-      "date": "2025-10-23",
-      "strategy_equity": 11273.54,
-      "benchmark_equity": 11420.08
+      "date": "2022-10-31",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 9036.07
     },
     {
-      "date": "2025-10-24",
-      "strategy_equity": 11337.86,
-      "benchmark_equity": 11485.07
+      "date": "2022-11-01",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8997.2
     },
     {
-      "date": "2025-10-27",
-      "strategy_equity": 11503.94,
-      "benchmark_equity": 11652.88
+      "date": "2022-11-02",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8775.25
     },
     {
-      "date": "2025-10-28",
-      "strategy_equity": 11650.82,
-      "benchmark_equity": 11801.29
+      "date": "2022-11-03",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8686.47
     },
     {
-      "date": "2025-10-29",
-      "strategy_equity": 11513.54,
-      "benchmark_equity": 11662.58
+      "date": "2022-11-04",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8809.29
     },
     {
-      "date": "2025-10-30",
-      "strategy_equity": 11586.5,
-      "benchmark_equity": 11736.3
+      "date": "2022-11-07",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8892.09
     },
     {
-      "date": "2025-10-31",
-      "strategy_equity": 11605.7,
-      "benchmark_equity": 11755.7
+      "date": "2022-11-08",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8939.24
     },
     {
-      "date": "2025-11-03",
-      "strategy_equity": 11806.34,
-      "benchmark_equity": 11958.43
+      "date": "2022-11-09",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 8758.23
     },
     {
-      "date": "2025-11-04",
-      "strategy_equity": 11718.98,
-      "benchmark_equity": 11870.16
+      "date": "2022-11-10",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 9231.11
     },
     {
-      "date": "2025-11-05",
-      "strategy_equity": 11822.66,
-      "benchmark_equity": 11974.92
+      "date": "2022-11-11",
+      "strategy_equity": 8538.71,
+      "benchmark_equity": 9318.97
     },
     {
-      "date": "2025-11-06",
-      "strategy_equity": 11827.46,
-      "benchmark_equity": 11979.77
+      "date": "2022-11-14",
+      "strategy_equity": 8506.37,
+      "benchmark_equity": 9241.0
     },
     {
-      "date": "2025-11-07",
-      "strategy_equity": 11396.42,
-      "benchmark_equity": 11544.24
+      "date": "2022-11-15",
+      "strategy_equity": 8577.14,
+      "benchmark_equity": 9318.51
     },
     {
-      "date": "2025-11-10",
-      "strategy_equity": 11526.02,
-      "benchmark_equity": 11675.19
+      "date": "2022-11-16",
+      "strategy_equity": 8513.3,
+      "benchmark_equity": 9248.59
     },
     {
-      "date": "2025-11-11",
-      "strategy_equity": 11379.14,
-      "benchmark_equity": 11526.78
+      "date": "2022-11-17",
+      "strategy_equity": 8487.89,
+      "benchmark_equity": 9220.76
     },
     {
-      "date": "2025-11-12",
-      "strategy_equity": 11612.42,
-      "benchmark_equity": 11762.49
+      "date": "2022-11-18",
+      "strategy_equity": 8525.48,
+      "benchmark_equity": 9261.93
     },
     {
-      "date": "2025-11-13",
-      "strategy_equity": 11468.42,
-      "benchmark_equity": 11616.99
+      "date": "2022-11-21",
+      "strategy_equity": 8495.24,
+      "benchmark_equity": 9228.81
     },
     {
-      "date": "2025-11-14",
-      "strategy_equity": 11272.58,
-      "benchmark_equity": 11419.11
+      "date": "2022-11-22",
+      "strategy_equity": 8606.75,
+      "benchmark_equity": 9350.94
     },
     {
-      "date": "2025-11-17",
-      "strategy_equity": 11071.94,
-      "benchmark_equity": 11216.38
+      "date": "2022-11-23",
+      "strategy_equity": 8659.67,
+      "benchmark_equity": 9408.9
     },
     {
-      "date": "2025-11-18",
-      "strategy_equity": 11100.74,
-      "benchmark_equity": 11245.48
+      "date": "2022-11-25",
+      "strategy_equity": 8657.78,
+      "benchmark_equity": 9406.83
     },
     {
-      "date": "2025-11-19",
-      "strategy_equity": 11246.66,
-      "benchmark_equity": 11392.92
+      "date": "2022-11-28",
+      "strategy_equity": 8522.96,
+      "benchmark_equity": 9259.17
     },
     {
-      "date": "2025-11-20",
-      "strategy_equity": 10963.46,
-      "benchmark_equity": 11106.77
+      "date": "2022-11-29",
+      "strategy_equity": 8508.68,
+      "benchmark_equity": 9243.53
     },
     {
-      "date": "2025-11-21",
-      "strategy_equity": 10973.06,
-      "benchmark_equity": 11116.47
+      "date": "2022-11-30",
+      "strategy_equity": 8770.13,
+      "benchmark_equity": 9529.88
     },
     {
-      "date": "2025-11-24",
-      "strategy_equity": 11052.74,
-      "benchmark_equity": 11196.98
+      "date": "2022-12-01",
+      "strategy_equity": 8763.83,
+      "benchmark_equity": 9522.98
     },
     {
-      "date": "2025-11-25",
-      "strategy_equity": 11088.26,
-      "benchmark_equity": 11232.87
+      "date": "2022-12-02",
+      "strategy_equity": 8753.96,
+      "benchmark_equity": 9512.17
     },
     {
-      "date": "2025-11-26",
-      "strategy_equity": 11107.46,
-      "benchmark_equity": 11442.39
+      "date": "2022-12-05",
+      "strategy_equity": 8600.24,
+      "benchmark_equity": 9343.81
     },
     {
-      "date": "2025-11-27",
-      "strategy_equity": 11107.46,
-      "benchmark_equity": 11175.64
+      "date": "2022-12-06",
+      "strategy_equity": 8479.28,
+      "benchmark_equity": 9211.33
     },
     {
-      "date": "2025-11-28",
-      "strategy_equity": 11107.46,
-      "benchmark_equity": 11281.37
+      "date": "2022-12-07",
+      "strategy_equity": 8465.21,
+      "benchmark_equity": 9195.92
     },
     {
-      "date": "2025-12-01",
-      "strategy_equity": 11107.46,
-      "benchmark_equity": 11302.71
+      "date": "2022-12-08",
+      "strategy_equity": 8529.89,
+      "benchmark_equity": 9266.76
     },
     {
-      "date": "2025-12-02",
-      "strategy_equity": 11107.46,
-      "benchmark_equity": 11501.56
+      "date": "2022-12-09",
+      "strategy_equity": 8467.73,
+      "benchmark_equity": 9198.68
     },
     {
-      "date": "2025-12-03",
-      "strategy_equity": 11107.46,
-      "benchmark_equity": 11506.41
+      "date": "2022-12-12",
+      "strategy_equity": 8586.8,
+      "benchmark_equity": 9329.09
     },
     {
-      "date": "2025-12-04",
-      "strategy_equity": 11107.46,
-      "benchmark_equity": 11641.24
+      "date": "2022-12-13",
+      "strategy_equity": 8650.22,
+      "benchmark_equity": 9398.55
     },
     {
-      "date": "2025-12-05",
-      "strategy_equity": 11107.46,
-      "benchmark_equity": 11725.63
+      "date": "2022-12-14",
+      "strategy_equity": 8596.25,
+      "benchmark_equity": 9339.44
     },
     {
-      "date": "2025-12-08",
-      "strategy_equity": 11107.46,
-      "benchmark_equity": 11626.69
+      "date": "2022-12-15",
+      "strategy_equity": 8391.08,
+      "benchmark_equity": 9114.73
     },
     {
-      "date": "2025-12-09",
-      "strategy_equity": 11107.46,
-      "benchmark_equity": 11628.63
+      "date": "2022-12-16",
+      "strategy_equity": 8257.52,
+      "benchmark_equity": 8968.45
     },
     {
-      "date": "2025-12-10",
-      "strategy_equity": 11107.46,
-      "benchmark_equity": 11721.75
+      "date": "2022-12-19",
+      "strategy_equity": 8189.27,
+      "benchmark_equity": 8893.7
     },
     {
-      "date": "2025-12-11",
-      "strategy_equity": 11107.46,
-      "benchmark_equity": 11799.35
+      "date": "2022-12-20",
+      "strategy_equity": 8200.19,
+      "benchmark_equity": 8905.66
     },
     {
-      "date": "2025-12-12",
-      "strategy_equity": 11107.46,
-      "benchmark_equity": 11766.37
+      "date": "2022-12-21",
+      "strategy_equity": 8319.68,
+      "benchmark_equity": 9036.53
     },
     {
-      "date": "2025-12-15",
-      "strategy_equity": 11107.46,
-      "benchmark_equity": 11804.2
+      "date": "2022-12-22",
+      "strategy_equity": 8203.97,
+      "benchmark_equity": 8909.8
     },
     {
-      "date": "2025-12-16",
-      "strategy_equity": 11107.46,
-      "benchmark_equity": 11877.92
+      "date": "2022-12-23",
+      "strategy_equity": 8249.96,
+      "benchmark_equity": 8960.17
     },
     {
-      "date": "2025-12-17",
-      "strategy_equity": 11107.46,
-      "benchmark_equity": 11948.73
+      "date": "2022-12-27",
+      "strategy_equity": 8218.25,
+      "benchmark_equity": 8925.44
     },
     {
-      "date": "2025-12-18",
-      "strategy_equity": 11107.46,
-      "benchmark_equity": 12217.42
+      "date": "2022-12-28",
+      "strategy_equity": 8118.71,
+      "benchmark_equity": 8816.42
     },
     {
-      "date": "2025-12-19",
-      "strategy_equity": 11107.46,
-      "benchmark_equity": 12084.53
+      "date": "2022-12-29",
+      "strategy_equity": 8261.09,
+      "benchmark_equity": 8972.36
     },
     {
-      "date": "2025-12-22",
-      "strategy_equity": 11128.58,
-      "benchmark_equity": 12207.72
+      "date": "2022-12-30",
+      "strategy_equity": 8239.88,
+      "benchmark_equity": 8949.13
     },
     {
-      "date": "2025-12-23",
-      "strategy_equity": 11242.1,
-      "benchmark_equity": 12332.85
+      "date": "2023-01-03",
+      "strategy_equity": 8206.07,
+      "benchmark_equity": 8912.1
     },
     {
-      "date": "2025-12-24",
-      "strategy_equity": 11118.9,
-      "benchmark_equity": 12197.05
+      "date": "2023-01-04",
+      "strategy_equity": 8255.63,
+      "benchmark_equity": 8979.72
     },
     {
-      "date": "2025-12-25",
-      "strategy_equity": 11227.14,
-      "benchmark_equity": 12316.36
+      "date": "2023-01-05",
+      "strategy_equity": 8255.63,
+      "benchmark_equity": 8878.98
     },
     {
-      "date": "2025-12-26",
-      "strategy_equity": 11049.38,
-      "benchmark_equity": 12120.42
+      "date": "2023-01-06",
+      "strategy_equity": 8255.63,
+      "benchmark_equity": 9079.08
     },
     {
-      "date": "2025-12-29",
-      "strategy_equity": 11088.1,
-      "benchmark_equity": 12163.1
+      "date": "2023-01-09",
+      "strategy_equity": 8255.63,
+      "benchmark_equity": 9074.02
     },
     {
-      "date": "2025-12-30",
-      "strategy_equity": 10999.22,
-      "benchmark_equity": 12065.13
+      "date": "2023-01-10",
+      "strategy_equity": 8255.63,
+      "benchmark_equity": 9136.58
     },
     {
-      "date": "2025-12-31",
-      "strategy_equity": 10912.98,
-      "benchmark_equity": 11970.07
+      "date": "2023-01-11",
+      "strategy_equity": 8255.63,
+      "benchmark_equity": 9250.2
     },
     {
-      "date": "2026-01-01",
-      "strategy_equity": 11037.06,
-      "benchmark_equity": 12106.84
+      "date": "2023-01-12",
+      "strategy_equity": 8255.63,
+      "benchmark_equity": 9283.32
     },
     {
-      "date": "2026-01-02",
-      "strategy_equity": 11154.98,
-      "benchmark_equity": 12236.82
+      "date": "2023-01-13",
+      "strategy_equity": 8255.63,
+      "benchmark_equity": 9318.74
     },
     {
-      "date": "2026-01-05",
-      "strategy_equity": 10886.58,
-      "benchmark_equity": 11940.97
+      "date": "2023-01-17",
+      "strategy_equity": 8255.63,
+      "benchmark_equity": 9301.95
     },
     {
-      "date": "2026-01-06",
-      "strategy_equity": 10732.58,
-      "benchmark_equity": 11771.22
+      "date": "2023-01-18",
+      "strategy_equity": 8255.63,
+      "benchmark_equity": 9157.51
     },
     {
-      "date": "2026-01-07",
-      "strategy_equity": 10802.1,
-      "benchmark_equity": 11847.85
+      "date": "2023-01-19",
+      "strategy_equity": 8255.63,
+      "benchmark_equity": 9091.96
     },
     {
-      "date": "2026-01-08",
-      "strategy_equity": 10790.66,
-      "benchmark_equity": 11835.24
+      "date": "2023-01-20",
+      "strategy_equity": 8255.63,
+      "benchmark_equity": 9258.48
     },
     {
-      "date": "2026-01-09",
-      "strategy_equity": 10630.5,
-      "benchmark_equity": 11658.7
+      "date": "2023-01-23",
+      "strategy_equity": 8255.63,
+      "benchmark_equity": 9367.73
     },
     {
-      "date": "2026-01-12",
-      "strategy_equity": 10549.54,
-      "benchmark_equity": 11569.46
+      "date": "2023-01-24",
+      "strategy_equity": 8255.63,
+      "benchmark_equity": 9357.84
     },
     {
-      "date": "2026-01-13",
-      "strategy_equity": 10467.7,
-      "benchmark_equity": 11479.25
+      "date": "2023-01-25",
+      "strategy_equity": 8255.63,
+      "benchmark_equity": 9361.29
     },
     {
-      "date": "2026-01-14",
-      "strategy_equity": 10428.1,
-      "benchmark_equity": 11435.6
+      "date": "2023-01-26",
+      "strategy_equity": 8255.63,
+      "benchmark_equity": 9462.49
     },
     {
-      "date": "2026-01-15",
-      "strategy_equity": 10337.46,
-      "benchmark_equity": 11335.69
+      "date": "2023-01-27",
+      "strategy_equity": 8255.63,
+      "benchmark_equity": 9483.88
     },
     {
-      "date": "2026-01-16",
-      "strategy_equity": 10133.3,
-      "benchmark_equity": 11110.65
+      "date": "2023-01-30",
+      "strategy_equity": 8255.63,
+      "benchmark_equity": 9366.81
     },
     {
-      "date": "2026-01-19",
-      "strategy_equity": 10077.86,
-      "benchmark_equity": 11049.54
+      "date": "2023-01-31",
+      "strategy_equity": 8362.63,
+      "benchmark_equity": 9502.28
     },
     {
-      "date": "2026-01-20",
-      "strategy_equity": 10084.9,
-      "benchmark_equity": 11057.3
+      "date": "2023-02-01",
+      "strategy_equity": 8449.03,
+      "benchmark_equity": 9601.64
     },
     {
-      "date": "2026-01-21",
-      "strategy_equity": 9992.5,
-      "benchmark_equity": 10955.45
+      "date": "2023-02-02",
+      "strategy_equity": 8568.63,
+      "benchmark_equity": 9739.18
     },
     {
-      "date": "2026-01-22",
-      "strategy_equity": 10085.78,
-      "benchmark_equity": 11058.27
+      "date": "2023-02-03",
+      "strategy_equity": 8480.03,
+      "benchmark_equity": 9637.29
     },
     {
-      "date": "2026-01-23",
-      "strategy_equity": 10157.94,
-      "benchmark_equity": 11137.81
+      "date": "2023-02-06",
+      "strategy_equity": 8429.63,
+      "benchmark_equity": 9579.33
     },
     {
-      "date": "2026-01-26",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 11168.85
+      "date": "2023-02-07",
+      "strategy_equity": 8536.83,
+      "benchmark_equity": 9702.61
     },
     {
-      "date": "2026-01-27",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 11244.51
+      "date": "2023-02-08",
+      "strategy_equity": 8446.03,
+      "benchmark_equity": 9598.19
     },
     {
-      "date": "2026-01-28",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 11157.21
+      "date": "2023-02-09",
+      "strategy_equity": 8374.83,
+      "benchmark_equity": 9516.31
     },
     {
-      "date": "2026-01-29",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 11290.1
+      "date": "2023-02-10",
+      "strategy_equity": 8393.83,
+      "benchmark_equity": 9538.16
     },
     {
-      "date": "2026-01-30",
-      "strategy_equity": 10223.94,
+      "date": "2023-02-13",
+      "strategy_equity": 8489.63,
+      "benchmark_equity": 9648.33
+    },
+    {
+      "date": "2023-02-14",
+      "strategy_equity": 8485.83,
+      "benchmark_equity": 9643.96
+    },
+    {
+      "date": "2023-02-15",
+      "strategy_equity": 8512.63,
+      "benchmark_equity": 9674.78
+    },
+    {
+      "date": "2023-02-16",
+      "strategy_equity": 8398.63,
+      "benchmark_equity": 9543.68
+    },
+    {
+      "date": "2023-02-17",
+      "strategy_equity": 8378.23,
+      "benchmark_equity": 9520.22
+    },
+    {
+      "date": "2023-02-21",
+      "strategy_equity": 8214.83,
+      "benchmark_equity": 9332.31
+    },
+    {
+      "date": "2023-02-22",
+      "strategy_equity": 8203.83,
+      "benchmark_equity": 9319.66
+    },
+    {
+      "date": "2023-02-23",
+      "strategy_equity": 8246.23,
+      "benchmark_equity": 9368.42
+    },
+    {
+      "date": "2023-02-24",
+      "strategy_equity": 8160.63,
+      "benchmark_equity": 9269.98
+    },
+    {
+      "date": "2023-02-27",
+      "strategy_equity": 8187.63,
+      "benchmark_equity": 9301.03
+    },
+    {
+      "date": "2023-02-28",
+      "strategy_equity": 8158.23,
+      "benchmark_equity": 9267.22
+    },
+    {
+      "date": "2023-03-01",
+      "strategy_equity": 8127.83,
+      "benchmark_equity": 9232.26
+    },
+    {
+      "date": "2023-03-02",
+      "strategy_equity": 8189.23,
+      "benchmark_equity": 9302.87
+    },
+    {
+      "date": "2023-03-03",
+      "strategy_equity": 8316.83,
+      "benchmark_equity": 9449.61
+    },
+    {
+      "date": "2023-03-06",
+      "strategy_equity": 8322.43,
+      "benchmark_equity": 9456.05
+    },
+    {
+      "date": "2023-03-07",
+      "strategy_equity": 8198.43,
+      "benchmark_equity": 9313.45
+    },
+    {
+      "date": "2023-03-08",
+      "strategy_equity": 8211.43,
+      "benchmark_equity": 9328.4
+    },
+    {
+      "date": "2023-03-09",
+      "strategy_equity": 8064.23,
+      "benchmark_equity": 9159.12
+    },
+    {
+      "date": "2023-03-10",
+      "strategy_equity": 7951.23,
+      "benchmark_equity": 9029.17
+    },
+    {
+      "date": "2023-03-13",
+      "strategy_equity": 7940.23,
+      "benchmark_equity": 9016.52
+    },
+    {
+      "date": "2023-03-14",
+      "strategy_equity": 8067.63,
+      "benchmark_equity": 9163.03
+    },
+    {
+      "date": "2023-03-15",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9106.68
+    },
+    {
+      "date": "2023-03-16",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9263.77
+    },
+    {
+      "date": "2023-03-17",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9123.01
+    },
+    {
+      "date": "2023-03-20",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9209.26
+    },
+    {
+      "date": "2023-03-21",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9328.17
+    },
+    {
+      "date": "2023-03-22",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9171.77
+    },
+    {
+      "date": "2023-03-23",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9196.15
+    },
+    {
+      "date": "2023-03-24",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9255.49
+    },
+    {
+      "date": "2023-03-27",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9272.51
+    },
+    {
+      "date": "2023-03-28",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9252.04
+    },
+    {
+      "date": "2023-03-29",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9384.29
+    },
+    {
+      "date": "2023-03-30",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9438.34
+    },
+    {
+      "date": "2023-03-31",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9569.21
+    },
+    {
+      "date": "2023-04-03",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9605.09
+    },
+    {
+      "date": "2023-04-04",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9552.65
+    },
+    {
+      "date": "2023-04-05",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9528.04
+    },
+    {
+      "date": "2023-04-06",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9564.61
+    },
+    {
+      "date": "2023-04-10",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9574.27
+    },
+    {
+      "date": "2023-04-11",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9576.8
+    },
+    {
+      "date": "2023-04-12",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9538.39
+    },
+    {
+      "date": "2023-04-13",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9663.05
+    },
+    {
+      "date": "2023-04-14",
+      "strategy_equity": 7950.83,
+      "benchmark_equity": 9639.82
+    },
+    {
+      "date": "2023-04-17",
+      "strategy_equity": 7980.66,
+      "benchmark_equity": 9673.86
+    },
+    {
+      "date": "2023-04-18",
+      "strategy_equity": 7985.79,
+      "benchmark_equity": 9680.07
+    },
+    {
+      "date": "2023-04-19",
+      "strategy_equity": 7984.46,
+      "benchmark_equity": 9678.46
+    },
+    {
+      "date": "2023-04-20",
+      "strategy_equity": 7941.52,
+      "benchmark_equity": 9626.48
+    },
+    {
+      "date": "2023-04-21",
+      "strategy_equity": 7947.6,
+      "benchmark_equity": 9633.84
+    },
+    {
+      "date": "2023-04-24",
+      "strategy_equity": 7955.77,
+      "benchmark_equity": 9643.73
+    },
+    {
+      "date": "2023-04-25",
+      "strategy_equity": 7831.32,
+      "benchmark_equity": 9493.08
+    },
+    {
+      "date": "2023-04-26",
+      "strategy_equity": 7798.64,
+      "benchmark_equity": 9453.52
+    },
+    {
+      "date": "2023-04-27",
+      "strategy_equity": 7951.59,
+      "benchmark_equity": 9638.67
+    },
+    {
+      "date": "2023-04-28",
+      "strategy_equity": 8018.47,
+      "benchmark_equity": 9719.63
+    },
+    {
+      "date": "2023-05-01",
+      "strategy_equity": 8010.49,
+      "benchmark_equity": 9709.97
+    },
+    {
+      "date": "2023-05-02",
+      "strategy_equity": 7921.76,
+      "benchmark_equity": 9602.56
+    },
+    {
+      "date": "2023-05-03",
+      "strategy_equity": 7868.18,
+      "benchmark_equity": 9537.7
+    },
+    {
+      "date": "2023-05-04",
+      "strategy_equity": 7813.27,
+      "benchmark_equity": 9471.23
+    },
+    {
+      "date": "2023-05-05",
+      "strategy_equity": 7955.77,
+      "benchmark_equity": 9643.73
+    },
+    {
+      "date": "2023-05-08",
+      "strategy_equity": 7957.86,
+      "benchmark_equity": 9646.26
+    },
+    {
+      "date": "2023-05-09",
+      "strategy_equity": 7923.47,
+      "benchmark_equity": 9604.63
+    },
+    {
+      "date": "2023-05-10",
+      "strategy_equity": 7959.95,
+      "benchmark_equity": 9648.79
+    },
+    {
+      "date": "2023-05-11",
+      "strategy_equity": 7946.27,
+      "benchmark_equity": 9632.23
+    },
+    {
+      "date": "2023-05-12",
+      "strategy_equity": 7936.01,
+      "benchmark_equity": 9619.81
+    },
+    {
+      "date": "2023-05-15",
+      "strategy_equity": 7962.99,
+      "benchmark_equity": 9652.47
+    },
+    {
+      "date": "2023-05-16",
+      "strategy_equity": 7910.55,
+      "benchmark_equity": 9588.99
+    },
+    {
+      "date": "2023-05-17",
+      "strategy_equity": 8005.17,
+      "benchmark_equity": 9703.53
+    },
+    {
+      "date": "2023-05-18",
+      "strategy_equity": 8081.17,
+      "benchmark_equity": 9795.53
+    },
+    {
+      "date": "2023-05-19",
+      "strategy_equity": 8069.58,
+      "benchmark_equity": 9781.5
+    },
+    {
+      "date": "2023-05-22",
+      "strategy_equity": 8072.81,
+      "benchmark_equity": 9785.41
+    },
+    {
+      "date": "2023-05-23",
+      "strategy_equity": 7983.51,
+      "benchmark_equity": 9677.31
+    },
+    {
+      "date": "2023-05-24",
+      "strategy_equity": 7926.51,
+      "benchmark_equity": 9608.31
+    },
+    {
+      "date": "2023-05-25",
+      "strategy_equity": 7994.15,
+      "benchmark_equity": 9690.19
+    },
+    {
+      "date": "2023-05-26",
+      "strategy_equity": 8096.18,
+      "benchmark_equity": 9813.7
+    },
+    {
+      "date": "2023-05-30",
+      "strategy_equity": 8099.22,
+      "benchmark_equity": 9817.38
+    },
+    {
+      "date": "2023-05-31",
+      "strategy_equity": 8054.95,
+      "benchmark_equity": 9763.79
+    },
+    {
+      "date": "2023-06-01",
+      "strategy_equity": 8130.38,
+      "benchmark_equity": 9855.1
+    },
+    {
+      "date": "2023-06-02",
+      "strategy_equity": 8246.28,
+      "benchmark_equity": 9995.4
+    },
+    {
+      "date": "2023-06-05",
+      "strategy_equity": 8230.7,
+      "benchmark_equity": 9976.54
+    },
+    {
+      "date": "2023-06-06",
+      "strategy_equity": 8248.37,
+      "benchmark_equity": 9997.93
+    },
+    {
+      "date": "2023-06-07",
+      "strategy_equity": 8220.25,
+      "benchmark_equity": 9963.89
+    },
+    {
+      "date": "2023-06-08",
+      "strategy_equity": 8269.27,
+      "benchmark_equity": 10023.23
+    },
+    {
+      "date": "2023-06-09",
+      "strategy_equity": 8283.9,
+      "benchmark_equity": 10040.94
+    },
+    {
+      "date": "2023-06-12",
+      "strategy_equity": 8358.0,
+      "benchmark_equity": 10130.64
+    },
+    {
+      "date": "2023-06-13",
+      "strategy_equity": 8412.34,
+      "benchmark_equity": 10196.42
+    },
+    {
+      "date": "2023-06-14",
+      "strategy_equity": 8422.22,
+      "benchmark_equity": 10208.38
+    },
+    {
+      "date": "2023-06-15",
+      "strategy_equity": 8525.2,
+      "benchmark_equity": 10333.04
+    },
+    {
+      "date": "2023-06-16",
+      "strategy_equity": 8465.54,
+      "benchmark_equity": 10260.82
+    },
+    {
+      "date": "2023-06-20",
+      "strategy_equity": 8422.22,
+      "benchmark_equity": 10208.38
+    },
+    {
+      "date": "2023-06-21",
+      "strategy_equity": 8379.66,
+      "benchmark_equity": 10156.86
+    },
+    {
+      "date": "2023-06-22",
+      "strategy_equity": 8409.49,
+      "benchmark_equity": 10192.97
+    },
+    {
+      "date": "2023-06-23",
+      "strategy_equity": 8346.79,
+      "benchmark_equity": 10117.07
+    },
+    {
+      "date": "2023-06-26",
+      "strategy_equity": 8313.16,
+      "benchmark_equity": 10076.36
+    },
+    {
+      "date": "2023-06-27",
+      "strategy_equity": 8403.03,
+      "benchmark_equity": 10185.15
+    },
+    {
+      "date": "2023-06-28",
+      "strategy_equity": 8407.21,
+      "benchmark_equity": 10190.21
+    },
+    {
+      "date": "2023-06-29",
+      "strategy_equity": 8439.89,
+      "benchmark_equity": 10229.77
+    },
+    {
+      "date": "2023-06-30",
+      "strategy_equity": 8538.12,
+      "benchmark_equity": 10348.68
+    },
+    {
+      "date": "2023-07-03",
+      "strategy_equity": 8547.81,
+      "benchmark_equity": 10360.41
+    },
+    {
+      "date": "2023-07-05",
+      "strategy_equity": 8535.27,
+      "benchmark_equity": 10345.23
+    },
+    {
+      "date": "2023-07-06",
+      "strategy_equity": 8469.34,
+      "benchmark_equity": 10265.42
+    },
+    {
+      "date": "2023-07-07",
+      "strategy_equity": 8448.25,
+      "benchmark_equity": 10239.89
+    },
+    {
+      "date": "2023-07-10",
+      "strategy_equity": 8469.34,
+      "benchmark_equity": 10265.42
+    },
+    {
+      "date": "2023-07-11",
+      "strategy_equity": 8522.54,
+      "benchmark_equity": 10329.82
+    },
+    {
+      "date": "2023-07-12",
+      "strategy_equity": 8590.18,
+      "benchmark_equity": 10411.7
+    },
+    {
+      "date": "2023-07-13",
+      "strategy_equity": 8657.44,
+      "benchmark_equity": 10493.12
+    },
+    {
+      "date": "2023-07-14",
+      "strategy_equity": 8652.12,
+      "benchmark_equity": 10486.68
+    },
+    {
+      "date": "2023-07-17",
+      "strategy_equity": 8681.76,
+      "benchmark_equity": 10522.56
+    },
+    {
+      "date": "2023-07-18",
+      "strategy_equity": 8745.41,
+      "benchmark_equity": 10599.61
+    },
+    {
+      "date": "2023-07-19",
+      "strategy_equity": 8764.6,
+      "benchmark_equity": 10622.84
+    },
+    {
+      "date": "2023-07-20",
+      "strategy_equity": 8707.22,
+      "benchmark_equity": 10553.38
+    },
+    {
+      "date": "2023-07-21",
+      "strategy_equity": 8707.22,
+      "benchmark_equity": 10553.38
+    },
+    {
+      "date": "2023-07-24",
+      "strategy_equity": 8745.6,
+      "benchmark_equity": 10599.84
+    },
+    {
+      "date": "2023-07-25",
+      "strategy_equity": 8769.16,
+      "benchmark_equity": 10628.36
+    },
+    {
+      "date": "2023-07-26",
+      "strategy_equity": 8770.49,
+      "benchmark_equity": 10629.97
+    },
+    {
+      "date": "2023-07-27",
+      "strategy_equity": 8713.11,
+      "benchmark_equity": 10560.51
+    },
+    {
+      "date": "2023-07-28",
+      "strategy_equity": 8797.28,
+      "benchmark_equity": 10662.4
+    },
+    {
+      "date": "2023-07-31",
+      "strategy_equity": 8813.81,
+      "benchmark_equity": 10682.41
+    },
+    {
+      "date": "2023-08-01",
+      "strategy_equity": 8788.92,
+      "benchmark_equity": 10652.28
+    },
+    {
+      "date": "2023-08-02",
+      "strategy_equity": 8668.27,
+      "benchmark_equity": 10506.23
+    },
+    {
+      "date": "2023-08-03",
+      "strategy_equity": 8643.76,
+      "benchmark_equity": 10476.56
+    },
+    {
+      "date": "2023-08-04",
+      "strategy_equity": 8605.19,
+      "benchmark_equity": 10429.87
+    },
+    {
+      "date": "2023-08-07",
+      "strategy_equity": 8679.29,
+      "benchmark_equity": 10519.57
+    },
+    {
+      "date": "2023-08-08",
+      "strategy_equity": 8642.05,
+      "benchmark_equity": 10474.49
+    },
+    {
+      "date": "2023-08-09",
+      "strategy_equity": 8585.05,
+      "benchmark_equity": 10405.49
+    },
+    {
+      "date": "2023-08-10",
+      "strategy_equity": 8588.09,
+      "benchmark_equity": 10409.17
+    },
+    {
+      "date": "2023-08-11",
+      "strategy_equity": 8583.15,
+      "benchmark_equity": 10403.19
+    },
+    {
+      "date": "2023-08-14",
+      "strategy_equity": 8629.89,
+      "benchmark_equity": 10459.77
+    },
+    {
+      "date": "2023-08-15",
+      "strategy_equity": 8530.71,
+      "benchmark_equity": 10339.71
+    },
+    {
+      "date": "2023-08-16",
+      "strategy_equity": 8468.96,
+      "benchmark_equity": 10264.96
+    },
+    {
+      "date": "2023-08-17",
+      "strategy_equity": 8405.31,
+      "benchmark_equity": 10187.91
+    },
+    {
+      "date": "2023-08-18",
+      "strategy_equity": 8409.3,
+      "benchmark_equity": 10192.74
+    },
+    {
+      "date": "2023-08-21",
+      "strategy_equity": 8463.26,
+      "benchmark_equity": 10258.06
+    },
+    {
+      "date": "2023-08-22",
+      "strategy_equity": 8440.65,
+      "benchmark_equity": 10230.69
+    },
+    {
+      "date": "2023-08-23",
+      "strategy_equity": 8533.37,
+      "benchmark_equity": 10342.93
+    },
+    {
+      "date": "2023-08-24",
+      "strategy_equity": 8416.71,
+      "benchmark_equity": 10201.71
+    },
+    {
+      "date": "2023-08-25",
+      "strategy_equity": 8475.23,
+      "benchmark_equity": 10272.55
+    },
+    {
+      "date": "2023-08-28",
+      "strategy_equity": 8528.24,
+      "benchmark_equity": 10336.72
+    },
+    {
+      "date": "2023-08-29",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10483.92
+    },
+    {
+      "date": "2023-08-30",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10526.47
+    },
+    {
+      "date": "2023-08-31",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10511.29
+    },
+    {
+      "date": "2023-09-01",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10530.61
+    },
+    {
+      "date": "2023-09-05",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10485.76
+    },
+    {
+      "date": "2023-09-06",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10416.3
+    },
+    {
+      "date": "2023-09-07",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10384.79
+    },
+    {
+      "date": "2023-09-08",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10400.2
+    },
+    {
+      "date": "2023-09-11",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10467.59
+    },
+    {
+      "date": "2023-09-12",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10411.01
+    },
+    {
+      "date": "2023-09-13",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10422.97
+    },
+    {
+      "date": "2023-09-14",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10511.52
+    },
+    {
+      "date": "2023-09-15",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10350.75
+    },
+    {
+      "date": "2023-09-18",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10356.73
+    },
+    {
+      "date": "2023-09-19",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10335.57
+    },
+    {
+      "date": "2023-09-20",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10241.96
+    },
+    {
+      "date": "2023-09-21",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10075.21
+    },
+    {
+      "date": "2023-09-22",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10052.9
+    },
+    {
+      "date": "2023-09-25",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10094.53
+    },
+    {
+      "date": "2023-09-26",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 9948.48
+    },
+    {
+      "date": "2023-09-27",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 9952.39
+    },
+    {
+      "date": "2023-09-28",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10009.2
+    },
+    {
+      "date": "2023-09-29",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 9985.28
+    },
+    {
+      "date": "2023-10-02",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 9981.37
+    },
+    {
+      "date": "2023-10-03",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 9849.81
+    },
+    {
+      "date": "2023-10-04",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 9920.42
+    },
+    {
+      "date": "2023-10-05",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 9916.74
+    },
+    {
+      "date": "2023-10-06",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10032.66
+    },
+    {
+      "date": "2023-10-09",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10095.91
+    },
+    {
+      "date": "2023-10-10",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10147.66
+    },
+    {
+      "date": "2023-10-11",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10188.6
+    },
+    {
+      "date": "2023-10-12",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10127.42
+    },
+    {
+      "date": "2023-10-13",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10077.74
+    },
+    {
+      "date": "2023-10-16",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10182.16
+    },
+    {
+      "date": "2023-10-17",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10181.7
+    },
+    {
+      "date": "2023-10-18",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10048.07
+    },
+    {
+      "date": "2023-10-19",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 9961.13
+    },
+    {
+      "date": "2023-10-20",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 9840.61
+    },
+    {
+      "date": "2023-10-23",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 9823.82
+    },
+    {
+      "date": "2023-10-24",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 9896.73
+    },
+    {
+      "date": "2023-10-25",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 9756.89
+    },
+    {
+      "date": "2023-10-26",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 9641.89
+    },
+    {
+      "date": "2023-10-27",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 9598.88
+    },
+    {
+      "date": "2023-10-30",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 9711.81
+    },
+    {
+      "date": "2023-10-31",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 9771.84
+    },
+    {
+      "date": "2023-11-01",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 9874.42
+    },
+    {
+      "date": "2023-11-02",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10060.72
+    },
+    {
+      "date": "2023-11-03",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10151.11
+    },
+    {
+      "date": "2023-11-06",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10174.11
+    },
+    {
+      "date": "2023-11-07",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10202.63
+    },
+    {
+      "date": "2023-11-08",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10209.99
+    },
+    {
+      "date": "2023-11-09",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10131.56
+    },
+    {
+      "date": "2023-11-10",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10287.27
+    },
+    {
+      "date": "2023-11-13",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10277.61
+    },
+    {
+      "date": "2023-11-14",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10474.03
+    },
+    {
+      "date": "2023-11-15",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10495.88
+    },
+    {
+      "date": "2023-11-16",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10508.53
+    },
+    {
+      "date": "2023-11-17",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10521.41
+    },
+    {
+      "date": "2023-11-20",
+      "strategy_equity": 8526.15,
+      "benchmark_equity": 10601.22
+    },
+    {
+      "date": "2023-11-21",
+      "strategy_equity": 8527.77,
+      "benchmark_equity": 10578.45
+    },
+    {
+      "date": "2023-11-22",
+      "strategy_equity": 8559.27,
+      "benchmark_equity": 10618.7
+    },
+    {
+      "date": "2023-11-24",
+      "strategy_equity": 8564.31,
+      "benchmark_equity": 10625.14
+    },
+    {
+      "date": "2023-11-27",
+      "strategy_equity": 8549.55,
+      "benchmark_equity": 10606.28
+    },
+    {
+      "date": "2023-11-28",
+      "strategy_equity": 8557.65,
+      "benchmark_equity": 10616.63
+    },
+    {
+      "date": "2023-11-29",
+      "strategy_equity": 8551.89,
+      "benchmark_equity": 10609.27
+    },
+    {
+      "date": "2023-11-30",
+      "strategy_equity": 8584.11,
+      "benchmark_equity": 10650.44
+    },
+    {
+      "date": "2023-12-01",
+      "strategy_equity": 8632.71,
+      "benchmark_equity": 10712.54
+    },
+    {
+      "date": "2023-12-04",
+      "strategy_equity": 8589.33,
+      "benchmark_equity": 10657.11
+    },
+    {
+      "date": "2023-12-05",
+      "strategy_equity": 8587.71,
+      "benchmark_equity": 10655.04
+    },
+    {
+      "date": "2023-12-06",
+      "strategy_equity": 8554.59,
+      "benchmark_equity": 10612.72
+    },
+    {
+      "date": "2023-12-07",
+      "strategy_equity": 8617.05,
+      "benchmark_equity": 10692.53
+    },
+    {
+      "date": "2023-12-08",
+      "strategy_equity": 8652.51,
+      "benchmark_equity": 10737.84
+    },
+    {
+      "date": "2023-12-11",
+      "strategy_equity": 8684.73,
+      "benchmark_equity": 10779.01
+    },
+    {
+      "date": "2023-12-12",
+      "strategy_equity": 8722.71,
+      "benchmark_equity": 10827.54
+    },
+    {
+      "date": "2023-12-13",
+      "strategy_equity": 8837.91,
+      "benchmark_equity": 10974.74
+    },
+    {
+      "date": "2023-12-14",
+      "strategy_equity": 8865.09,
+      "benchmark_equity": 11009.47
+    },
+    {
+      "date": "2023-12-15",
+      "strategy_equity": 8816.85,
+      "benchmark_equity": 10947.83
+    },
+    {
+      "date": "2023-12-18",
+      "strategy_equity": 8864.37,
+      "benchmark_equity": 11008.55
+    },
+    {
+      "date": "2023-12-19",
+      "strategy_equity": 8916.03,
+      "benchmark_equity": 11074.56
+    },
+    {
+      "date": "2023-12-20",
+      "strategy_equity": 8797.59,
+      "benchmark_equity": 10923.22
+    },
+    {
+      "date": "2023-12-21",
+      "strategy_equity": 8877.51,
+      "benchmark_equity": 11025.34
+    },
+    {
+      "date": "2023-12-22",
+      "strategy_equity": 8894.61,
+      "benchmark_equity": 11047.19
+    },
+    {
+      "date": "2023-12-26",
+      "strategy_equity": 8930.61,
       "benchmark_equity": 11093.19
     },
     {
+      "date": "2023-12-27",
+      "strategy_equity": 8946.09,
+      "benchmark_equity": 11112.97
+    },
+    {
+      "date": "2023-12-28",
+      "strategy_equity": 8949.33,
+      "benchmark_equity": 11117.11
+    },
+    {
+      "date": "2023-12-29",
+      "strategy_equity": 8924.49,
+      "benchmark_equity": 11085.37
+    },
+    {
+      "date": "2024-01-02",
+      "strategy_equity": 8876.61,
+      "benchmark_equity": 11024.19
+    },
+    {
+      "date": "2024-01-03",
+      "strategy_equity": 8807.13,
+      "benchmark_equity": 10935.41
+    },
+    {
+      "date": "2024-01-04",
+      "strategy_equity": 8779.95,
+      "benchmark_equity": 10900.68
+    },
+    {
+      "date": "2024-01-05",
+      "strategy_equity": 8791.47,
+      "benchmark_equity": 10915.4
+    },
+    {
+      "date": "2024-01-08",
+      "strategy_equity": 8911.71,
+      "benchmark_equity": 11069.04
+    },
+    {
+      "date": "2024-01-09",
+      "strategy_equity": 8898.75,
+      "benchmark_equity": 11052.48
+    },
+    {
+      "date": "2024-01-10",
+      "strategy_equity": 8946.99,
+      "benchmark_equity": 11114.12
+    },
+    {
+      "date": "2024-01-11",
+      "strategy_equity": 8943.21,
+      "benchmark_equity": 11109.29
+    },
+    {
+      "date": "2024-01-12",
+      "strategy_equity": 8949.15,
+      "benchmark_equity": 11116.88
+    },
+    {
+      "date": "2024-01-16",
+      "strategy_equity": 8917.65,
+      "benchmark_equity": 11076.63
+    },
+    {
+      "date": "2024-01-17",
+      "strategy_equity": 8870.13,
+      "benchmark_equity": 11015.91
+    },
+    {
+      "date": "2024-01-18",
+      "strategy_equity": 8945.73,
+      "benchmark_equity": 11112.51
+    },
+    {
+      "date": "2024-01-19",
+      "strategy_equity": 9052.65,
+      "benchmark_equity": 11249.13
+    },
+    {
+      "date": "2024-01-22",
+      "strategy_equity": 9071.01,
+      "benchmark_equity": 11272.59
+    },
+    {
+      "date": "2024-01-23",
+      "strategy_equity": 9096.39,
+      "benchmark_equity": 11305.02
+    },
+    {
+      "date": "2024-01-24",
+      "strategy_equity": 9105.93,
+      "benchmark_equity": 11317.21
+    },
+    {
+      "date": "2024-01-25",
+      "strategy_equity": 9153.45,
+      "benchmark_equity": 11377.93
+    },
+    {
+      "date": "2024-01-26",
+      "strategy_equity": 9142.29,
+      "benchmark_equity": 11363.67
+    },
+    {
+      "date": "2024-01-29",
+      "strategy_equity": 9211.77,
+      "benchmark_equity": 11452.45
+    },
+    {
+      "date": "2024-01-30",
+      "strategy_equity": 9204.93,
+      "benchmark_equity": 11443.71
+    },
+    {
+      "date": "2024-01-31",
+      "strategy_equity": 9060.75,
+      "benchmark_equity": 11259.48
+    },
+    {
+      "date": "2024-02-01",
+      "strategy_equity": 9174.51,
+      "benchmark_equity": 11404.84
+    },
+    {
+      "date": "2024-02-02",
+      "strategy_equity": 9267.21,
+      "benchmark_equity": 11523.29
+    },
+    {
+      "date": "2024-02-05",
+      "strategy_equity": 9234.81,
+      "benchmark_equity": 11481.89
+    },
+    {
+      "date": "2024-02-06",
+      "strategy_equity": 9260.55,
+      "benchmark_equity": 11514.78
+    },
+    {
+      "date": "2024-02-07",
+      "strategy_equity": 9334.71,
+      "benchmark_equity": 11609.54
+    },
+    {
+      "date": "2024-02-08",
+      "strategy_equity": 9338.67,
+      "benchmark_equity": 11614.6
+    },
+    {
+      "date": "2024-02-09",
+      "strategy_equity": 9390.51,
+      "benchmark_equity": 11680.84
+    },
+    {
+      "date": "2024-02-12",
+      "strategy_equity": 9386.55,
+      "benchmark_equity": 11675.78
+    },
+    {
+      "date": "2024-02-13",
+      "strategy_equity": 9262.35,
+      "benchmark_equity": 11517.08
+    },
+    {
+      "date": "2024-02-14",
+      "strategy_equity": 9343.17,
+      "benchmark_equity": 11620.35
+    },
+    {
+      "date": "2024-02-15",
+      "strategy_equity": 9405.09,
+      "benchmark_equity": 11699.47
+    },
+    {
+      "date": "2024-02-16",
+      "strategy_equity": 9360.09,
+      "benchmark_equity": 11641.97
+    },
+    {
+      "date": "2024-02-20",
+      "strategy_equity": 9310.59,
+      "benchmark_equity": 11578.72
+    },
+    {
+      "date": "2024-02-21",
+      "strategy_equity": 9318.69,
+      "benchmark_equity": 11589.07
+    },
+    {
+      "date": "2024-02-22",
+      "strategy_equity": 9503.91,
+      "benchmark_equity": 11825.74
+    },
+    {
+      "date": "2024-02-23",
+      "strategy_equity": 9510.21,
+      "benchmark_equity": 11833.79
+    },
+    {
+      "date": "2024-02-26",
+      "strategy_equity": 9476.73,
+      "benchmark_equity": 11791.01
+    },
+    {
+      "date": "2024-02-27",
+      "strategy_equity": 9493.65,
+      "benchmark_equity": 11812.63
+    },
+    {
+      "date": "2024-02-28",
+      "strategy_equity": 9481.59,
+      "benchmark_equity": 11797.22
+    },
+    {
+      "date": "2024-02-29",
+      "strategy_equity": 9514.35,
+      "benchmark_equity": 11839.08
+    },
+    {
+      "date": "2024-03-01",
+      "strategy_equity": 9600.21,
+      "benchmark_equity": 11948.79
+    },
+    {
+      "date": "2024-03-04",
+      "strategy_equity": 9590.31,
+      "benchmark_equity": 11936.14
+    },
+    {
+      "date": "2024-03-05",
+      "strategy_equity": 9498.15,
+      "benchmark_equity": 11818.38
+    },
+    {
+      "date": "2024-03-06",
+      "strategy_equity": 9544.41,
+      "benchmark_equity": 11877.49
+    },
+    {
+      "date": "2024-03-07",
+      "strategy_equity": 9635.49,
+      "benchmark_equity": 11993.87
+    },
+    {
+      "date": "2024-03-08",
+      "strategy_equity": 9579.87,
+      "benchmark_equity": 11922.8
+    },
+    {
+      "date": "2024-03-11",
+      "strategy_equity": 9571.95,
+      "benchmark_equity": 11912.68
+    },
+    {
+      "date": "2024-03-12",
+      "strategy_equity": 9670.95,
+      "benchmark_equity": 12039.18
+    },
+    {
+      "date": "2024-03-13",
+      "strategy_equity": 9656.37,
+      "benchmark_equity": 12020.55
+    },
+    {
+      "date": "2024-03-14",
+      "strategy_equity": 9638.01,
+      "benchmark_equity": 11997.09
+    },
+    {
+      "date": "2024-03-15",
+      "strategy_equity": 9545.85,
+      "benchmark_equity": 11879.33
+    },
+    {
+      "date": "2024-03-18",
+      "strategy_equity": 9600.39,
+      "benchmark_equity": 11949.02
+    },
+    {
+      "date": "2024-03-19",
+      "strategy_equity": 9651.69,
+      "benchmark_equity": 12014.57
+    },
+    {
+      "date": "2024-03-20",
+      "strategy_equity": 9737.55,
+      "benchmark_equity": 12124.28
+    },
+    {
+      "date": "2024-03-21",
+      "strategy_equity": 9768.51,
+      "benchmark_equity": 12163.84
+    },
+    {
+      "date": "2024-03-22",
+      "strategy_equity": 9750.69,
+      "benchmark_equity": 12141.07
+    },
+    {
+      "date": "2024-03-25",
+      "strategy_equity": 9724.77,
+      "benchmark_equity": 12107.95
+    },
+    {
+      "date": "2024-03-26",
+      "strategy_equity": 9707.49,
+      "benchmark_equity": 12085.87
+    },
+    {
+      "date": "2024-03-27",
+      "strategy_equity": 9785.97,
+      "benchmark_equity": 12186.15
+    },
+    {
+      "date": "2024-03-28",
+      "strategy_equity": 9784.17,
+      "benchmark_equity": 12183.85
+    },
+    {
+      "date": "2024-04-01",
+      "strategy_equity": 9767.79,
+      "benchmark_equity": 12162.92
+    },
+    {
+      "date": "2024-04-02",
+      "strategy_equity": 9708.03,
+      "benchmark_equity": 12086.56
+    },
+    {
+      "date": "2024-04-03",
+      "strategy_equity": 9718.29,
+      "benchmark_equity": 12099.67
+    },
+    {
+      "date": "2024-04-04",
+      "strategy_equity": 9604.17,
+      "benchmark_equity": 11953.85
+    },
+    {
+      "date": "2024-04-05",
+      "strategy_equity": 9700.65,
+      "benchmark_equity": 12077.13
+    },
+    {
+      "date": "2024-04-08",
+      "strategy_equity": 9705.87,
+      "benchmark_equity": 12083.8
+    },
+    {
+      "date": "2024-04-09",
+      "strategy_equity": 9716.67,
+      "benchmark_equity": 12097.6
+    },
+    {
+      "date": "2024-04-10",
+      "strategy_equity": 9623.07,
+      "benchmark_equity": 11978.0
+    },
+    {
+      "date": "2024-04-11",
+      "strategy_equity": 9692.91,
+      "benchmark_equity": 12067.24
+    },
+    {
+      "date": "2024-04-12",
+      "strategy_equity": 9564.21,
+      "benchmark_equity": 11902.79
+    },
+    {
+      "date": "2024-04-15",
+      "strategy_equity": 9449.01,
+      "benchmark_equity": 11755.59
+    },
+    {
+      "date": "2024-04-16",
+      "strategy_equity": 9432.45,
+      "benchmark_equity": 11734.43
+    },
+    {
+      "date": "2024-04-17",
+      "strategy_equity": 9378.81,
+      "benchmark_equity": 11665.89
+    },
+    {
+      "date": "2024-04-18",
+      "strategy_equity": 9360.27,
+      "benchmark_equity": 11642.2
+    },
+    {
+      "date": "2024-04-19",
+      "strategy_equity": 9281.79,
+      "benchmark_equity": 11541.92
+    },
+    {
+      "date": "2024-04-22",
+      "strategy_equity": 9363.87,
+      "benchmark_equity": 11646.8
+    },
+    {
+      "date": "2024-04-23",
+      "strategy_equity": 9470.61,
+      "benchmark_equity": 11783.19
+    },
+    {
+      "date": "2024-04-24",
+      "strategy_equity": 9466.29,
+      "benchmark_equity": 11777.67
+    },
+    {
+      "date": "2024-04-25",
+      "strategy_equity": 9431.73,
+      "benchmark_equity": 11733.51
+    },
+    {
+      "date": "2024-04-26",
+      "strategy_equity": 9483.21,
+      "benchmark_equity": 11843.22
+    },
+    {
+      "date": "2024-04-29",
+      "strategy_equity": 9483.21,
+      "benchmark_equity": 11884.62
+    },
+    {
+      "date": "2024-04-30",
+      "strategy_equity": 9483.21,
+      "benchmark_equity": 11698.78
+    },
+    {
+      "date": "2024-05-01",
+      "strategy_equity": 9483.21,
+      "benchmark_equity": 11661.29
+    },
+    {
+      "date": "2024-05-02",
+      "strategy_equity": 9483.21,
+      "benchmark_equity": 11768.93
+    },
+    {
+      "date": "2024-05-03",
+      "strategy_equity": 9483.21,
+      "benchmark_equity": 11912.91
+    },
+    {
+      "date": "2024-05-06",
+      "strategy_equity": 9483.21,
+      "benchmark_equity": 12034.35
+    },
+    {
+      "date": "2024-05-07",
+      "strategy_equity": 9483.21,
+      "benchmark_equity": 12047.46
+    },
+    {
+      "date": "2024-05-08",
+      "strategy_equity": 9483.21,
+      "benchmark_equity": 12048.61
+    },
+    {
+      "date": "2024-05-09",
+      "strategy_equity": 9483.21,
+      "benchmark_equity": 12117.15
+    },
+    {
+      "date": "2024-05-10",
+      "strategy_equity": 9483.21,
+      "benchmark_equity": 12132.56
+    },
+    {
+      "date": "2024-05-13",
+      "strategy_equity": 9483.21,
+      "benchmark_equity": 12134.17
+    },
+    {
+      "date": "2024-05-14",
+      "strategy_equity": 9483.21,
+      "benchmark_equity": 12189.14
+    },
+    {
+      "date": "2024-05-15",
+      "strategy_equity": 9483.21,
+      "benchmark_equity": 12338.18
+    },
+    {
+      "date": "2024-05-16",
+      "strategy_equity": 9483.21,
+      "benchmark_equity": 12313.11
+    },
+    {
+      "date": "2024-05-17",
+      "strategy_equity": 9483.21,
+      "benchmark_equity": 12330.59
+    },
+    {
+      "date": "2024-05-20",
+      "strategy_equity": 9483.21,
+      "benchmark_equity": 12344.62
+    },
+    {
+      "date": "2024-05-21",
+      "strategy_equity": 9518.57,
+      "benchmark_equity": 12374.52
+    },
+    {
+      "date": "2024-05-22",
+      "strategy_equity": 9492.56,
+      "benchmark_equity": 12339.33
+    },
+    {
+      "date": "2024-05-23",
+      "strategy_equity": 9426.77,
+      "benchmark_equity": 12250.32
+    },
+    {
+      "date": "2024-05-24",
+      "strategy_equity": 9485.93,
+      "benchmark_equity": 12330.36
+    },
+    {
+      "date": "2024-05-28",
+      "strategy_equity": 9492.22,
+      "benchmark_equity": 12338.87
+    },
+    {
+      "date": "2024-05-29",
+      "strategy_equity": 9429.15,
+      "benchmark_equity": 12253.54
+    },
+    {
+      "date": "2024-05-30",
+      "strategy_equity": 9369.82,
+      "benchmark_equity": 12173.27
+    },
+    {
+      "date": "2024-05-31",
+      "strategy_equity": 9450.74,
+      "benchmark_equity": 12282.75
+    },
+    {
+      "date": "2024-06-03",
+      "strategy_equity": 9458.05,
+      "benchmark_equity": 12292.64
+    },
+    {
+      "date": "2024-06-04",
+      "strategy_equity": 9468.08,
+      "benchmark_equity": 12306.21
+    },
+    {
+      "date": "2024-06-05",
+      "strategy_equity": 9574.84,
+      "benchmark_equity": 12450.65
+    },
+    {
+      "date": "2024-06-06",
+      "strategy_equity": 9574.67,
+      "benchmark_equity": 12450.42
+    },
+    {
+      "date": "2024-06-07",
+      "strategy_equity": 9563.62,
+      "benchmark_equity": 12435.47
+    },
+    {
+      "date": "2024-06-10",
+      "strategy_equity": 9591.67,
+      "benchmark_equity": 12473.42
+    },
+    {
+      "date": "2024-06-11",
+      "strategy_equity": 9613.6,
+      "benchmark_equity": 12503.09
+    },
+    {
+      "date": "2024-06-12",
+      "strategy_equity": 9688.57,
+      "benchmark_equity": 12604.52
+    },
+    {
+      "date": "2024-06-13",
+      "strategy_equity": 9707.1,
+      "benchmark_equity": 12629.59
+    },
+    {
+      "date": "2024-06-14",
+      "strategy_equity": 9712.71,
+      "benchmark_equity": 12637.18
+    },
+    {
+      "date": "2024-06-17",
+      "strategy_equity": 9786.15,
+      "benchmark_equity": 12736.54
+    },
+    {
+      "date": "2024-06-18",
+      "strategy_equity": 9809.78,
+      "benchmark_equity": 12768.51
+    },
+    {
+      "date": "2024-06-20",
+      "strategy_equity": 9784.45,
+      "benchmark_equity": 12734.24
+    },
+    {
+      "date": "2024-06-21",
+      "strategy_equity": 9742.12,
+      "benchmark_equity": 12676.97
+    },
+    {
+      "date": "2024-06-24",
+      "strategy_equity": 9712.03,
+      "benchmark_equity": 12636.26
+    },
+    {
+      "date": "2024-06-25",
+      "strategy_equity": 9747.56,
+      "benchmark_equity": 12684.33
+    },
+    {
+      "date": "2024-06-26",
+      "strategy_equity": 9759.12,
+      "benchmark_equity": 12699.97
+    },
+    {
+      "date": "2024-06-27",
+      "strategy_equity": 9773.74,
+      "benchmark_equity": 12719.75
+    },
+    {
+      "date": "2024-06-28",
+      "strategy_equity": 9737.19,
+      "benchmark_equity": 12670.3
+    },
+    {
+      "date": "2024-07-01",
+      "strategy_equity": 9756.23,
+      "benchmark_equity": 12696.06
+    },
+    {
+      "date": "2024-07-02",
+      "strategy_equity": 9818.62,
+      "benchmark_equity": 12780.47
+    },
+    {
+      "date": "2024-07-03",
+      "strategy_equity": 9860.27,
+      "benchmark_equity": 12836.82
+    },
+    {
+      "date": "2024-07-05",
+      "strategy_equity": 9914.33,
+      "benchmark_equity": 12909.96
+    },
+    {
+      "date": "2024-07-08",
+      "strategy_equity": 9925.21,
+      "benchmark_equity": 12924.68
+    },
+    {
+      "date": "2024-07-09",
+      "strategy_equity": 9934.39,
+      "benchmark_equity": 12937.1
+    },
+    {
+      "date": "2024-07-10",
+      "strategy_equity": 10027.89,
+      "benchmark_equity": 13063.6
+    },
+    {
+      "date": "2024-07-11",
+      "strategy_equity": 9945.61,
+      "benchmark_equity": 12952.28
+    },
+    {
+      "date": "2024-07-12",
+      "strategy_equity": 10005.28,
+      "benchmark_equity": 13033.01
+    },
+    {
+      "date": "2024-07-15",
+      "strategy_equity": 10031.46,
+      "benchmark_equity": 13068.43
+    },
+    {
+      "date": "2024-07-16",
+      "strategy_equity": 10088.07,
+      "benchmark_equity": 13145.02
+    },
+    {
+      "date": "2024-07-17",
+      "strategy_equity": 9953.43,
+      "benchmark_equity": 12962.86
+    },
+    {
+      "date": "2024-07-18",
+      "strategy_equity": 9880.67,
+      "benchmark_equity": 12864.42
+    },
+    {
+      "date": "2024-07-19",
+      "strategy_equity": 9818.28,
+      "benchmark_equity": 12780.01
+    },
+    {
+      "date": "2024-07-22",
+      "strategy_equity": 9914.5,
+      "benchmark_equity": 12910.19
+    },
+    {
+      "date": "2024-07-23",
+      "strategy_equity": 9899.71,
+      "benchmark_equity": 12890.18
+    },
+    {
+      "date": "2024-07-24",
+      "strategy_equity": 9686.36,
+      "benchmark_equity": 12601.53
+    },
+    {
+      "date": "2024-07-25",
+      "strategy_equity": 9638.42,
+      "benchmark_equity": 12536.67
+    },
+    {
+      "date": "2024-07-26",
+      "strategy_equity": 9740.93,
+      "benchmark_equity": 12675.36
+    },
+    {
+      "date": "2024-07-29",
+      "strategy_equity": 9746.37,
+      "benchmark_equity": 12682.72
+    },
+    {
+      "date": "2024-07-30",
+      "strategy_equity": 9699.45,
+      "benchmark_equity": 12619.24
+    },
+    {
+      "date": "2024-07-31",
+      "strategy_equity": 9849.22,
+      "benchmark_equity": 12821.87
+    },
+    {
+      "date": "2024-08-01",
+      "strategy_equity": 9716.62,
+      "benchmark_equity": 12642.47
+    },
+    {
+      "date": "2024-08-02",
+      "strategy_equity": 9544.75,
+      "benchmark_equity": 12409.94
+    },
+    {
+      "date": "2024-08-05",
+      "strategy_equity": 9280.91,
+      "benchmark_equity": 12052.98
+    },
+    {
+      "date": "2024-08-06",
+      "strategy_equity": 9362.0,
+      "benchmark_equity": 12162.69
+    },
+    {
+      "date": "2024-08-07",
+      "strategy_equity": 9302.67,
+      "benchmark_equity": 12082.42
+    },
+    {
+      "date": "2024-08-08",
+      "strategy_equity": 9506.5,
+      "benchmark_equity": 12358.19
+    },
+    {
+      "date": "2024-08-09",
+      "strategy_equity": 9546.28,
+      "benchmark_equity": 12412.01
+    },
+    {
+      "date": "2024-08-12",
+      "strategy_equity": 9567.02,
+      "benchmark_equity": 12418.45
+    },
+    {
+      "date": "2024-08-13",
+      "strategy_equity": 9567.02,
+      "benchmark_equity": 12620.16
+    },
+    {
+      "date": "2024-08-14",
+      "strategy_equity": 9567.02,
+      "benchmark_equity": 12659.49
+    },
+    {
+      "date": "2024-08-15",
+      "strategy_equity": 9567.02,
+      "benchmark_equity": 12873.85
+    },
+    {
+      "date": "2024-08-16",
+      "strategy_equity": 9567.02,
+      "benchmark_equity": 12902.37
+    },
+    {
+      "date": "2024-08-19",
+      "strategy_equity": 9567.02,
+      "benchmark_equity": 13024.27
+    },
+    {
+      "date": "2024-08-20",
+      "strategy_equity": 9567.02,
+      "benchmark_equity": 13003.34
+    },
+    {
+      "date": "2024-08-21",
+      "strategy_equity": 9567.02,
+      "benchmark_equity": 13047.5
+    },
+    {
+      "date": "2024-08-22",
+      "strategy_equity": 9567.02,
+      "benchmark_equity": 12946.3
+    },
+    {
+      "date": "2024-08-23",
+      "strategy_equity": 9567.02,
+      "benchmark_equity": 13082.23
+    },
+    {
+      "date": "2024-08-26",
+      "strategy_equity": 9567.02,
+      "benchmark_equity": 13051.41
+    },
+    {
+      "date": "2024-08-27",
+      "strategy_equity": 9567.02,
+      "benchmark_equity": 13069.12
+    },
+    {
+      "date": "2024-08-28",
+      "strategy_equity": 9567.02,
+      "benchmark_equity": 12994.14
+    },
+    {
+      "date": "2024-08-29",
+      "strategy_equity": 9567.02,
+      "benchmark_equity": 12995.29
+    },
+    {
+      "date": "2024-08-30",
+      "strategy_equity": 9567.02,
+      "benchmark_equity": 13117.88
+    },
+    {
+      "date": "2024-09-03",
+      "strategy_equity": 9567.02,
+      "benchmark_equity": 12851.08
+    },
+    {
+      "date": "2024-09-04",
+      "strategy_equity": 9579.77,
+      "benchmark_equity": 12825.09
+    },
+    {
+      "date": "2024-09-05",
+      "strategy_equity": 9556.99,
+      "benchmark_equity": 12794.27
+    },
+    {
+      "date": "2024-09-06",
+      "strategy_equity": 9399.74,
+      "benchmark_equity": 12581.52
+    },
+    {
+      "date": "2024-09-09",
+      "strategy_equity": 9502.59,
+      "benchmark_equity": 12720.67
+    },
+    {
+      "date": "2024-09-10",
+      "strategy_equity": 9543.05,
+      "benchmark_equity": 12775.41
+    },
+    {
+      "date": "2024-09-11",
+      "strategy_equity": 9638.76,
+      "benchmark_equity": 12904.9
+    },
+    {
+      "date": "2024-09-12",
+      "strategy_equity": 9718.15,
+      "benchmark_equity": 13012.31
+    },
+    {
+      "date": "2024-09-13",
+      "strategy_equity": 9767.79,
+      "benchmark_equity": 13079.47
+    },
+    {
+      "date": "2024-09-16",
+      "strategy_equity": 9781.9,
+      "benchmark_equity": 13098.56
+    },
+    {
+      "date": "2024-09-17",
+      "strategy_equity": 9785.81,
+      "benchmark_equity": 13103.85
+    },
+    {
+      "date": "2024-09-18",
+      "strategy_equity": 9757.42,
+      "benchmark_equity": 13065.44
+    },
+    {
+      "date": "2024-09-19",
+      "strategy_equity": 9920.28,
+      "benchmark_equity": 13285.78
+    },
+    {
+      "date": "2024-09-20",
+      "strategy_equity": 9873.87,
+      "benchmark_equity": 13222.99
+    },
+    {
+      "date": "2024-09-23",
+      "strategy_equity": 9898.01,
+      "benchmark_equity": 13255.65
+    },
+    {
+      "date": "2024-09-24",
+      "strategy_equity": 9925.72,
+      "benchmark_equity": 13293.14
+    },
+    {
+      "date": "2024-09-25",
+      "strategy_equity": 9904.3,
+      "benchmark_equity": 13264.16
+    },
+    {
+      "date": "2024-09-26",
+      "strategy_equity": 9942.72,
+      "benchmark_equity": 13316.14
+    },
+    {
+      "date": "2024-09-27",
+      "strategy_equity": 9928.61,
+      "benchmark_equity": 13297.05
+    },
+    {
+      "date": "2024-09-30",
+      "strategy_equity": 9967.54,
+      "benchmark_equity": 13349.72
+    },
+    {
+      "date": "2024-10-01",
+      "strategy_equity": 9880.16,
+      "benchmark_equity": 13231.5
+    },
+    {
+      "date": "2024-10-02",
+      "strategy_equity": 9884.24,
+      "benchmark_equity": 13237.02
+    },
+    {
+      "date": "2024-10-03",
+      "strategy_equity": 9866.56,
+      "benchmark_equity": 13213.1
+    },
+    {
+      "date": "2024-10-04",
+      "strategy_equity": 9954.28,
+      "benchmark_equity": 13331.78
+    },
+    {
+      "date": "2024-10-07",
+      "strategy_equity": 9866.22,
+      "benchmark_equity": 13212.64
+    },
+    {
+      "date": "2024-10-08",
+      "strategy_equity": 9957.51,
+      "benchmark_equity": 13336.15
+    },
+    {
+      "date": "2024-10-09",
+      "strategy_equity": 10025.0,
+      "benchmark_equity": 13427.46
+    },
+    {
+      "date": "2024-10-10",
+      "strategy_equity": 10007.83,
+      "benchmark_equity": 13404.23
+    },
+    {
+      "date": "2024-10-11",
+      "strategy_equity": 10066.48,
+      "benchmark_equity": 13483.58
+    },
+    {
+      "date": "2024-10-14",
+      "strategy_equity": 10147.06,
+      "benchmark_equity": 13592.6
+    },
+    {
+      "date": "2024-10-15",
+      "strategy_equity": 10069.88,
+      "benchmark_equity": 13488.18
+    },
+    {
+      "date": "2024-10-16",
+      "strategy_equity": 10112.72,
+      "benchmark_equity": 13546.14
+    },
+    {
+      "date": "2024-10-17",
+      "strategy_equity": 10113.57,
+      "benchmark_equity": 13547.29
+    },
+    {
+      "date": "2024-10-18",
+      "strategy_equity": 10151.65,
+      "benchmark_equity": 13598.81
+    },
+    {
+      "date": "2024-10-21",
+      "strategy_equity": 10135.33,
+      "benchmark_equity": 13576.73
+    },
+    {
+      "date": "2024-10-22",
+      "strategy_equity": 10130.06,
+      "benchmark_equity": 13569.6
+    },
+    {
+      "date": "2024-10-23",
+      "strategy_equity": 10039.45,
+      "benchmark_equity": 13447.01
+    },
+    {
+      "date": "2024-10-24",
+      "strategy_equity": 10060.7,
+      "benchmark_equity": 13475.76
+    },
+    {
+      "date": "2024-10-25",
+      "strategy_equity": 10057.3,
+      "benchmark_equity": 13471.16
+    },
+    {
+      "date": "2024-10-28",
+      "strategy_equity": 10087.73,
+      "benchmark_equity": 13512.33
+    },
+    {
+      "date": "2024-10-29",
+      "strategy_equity": 10103.71,
+      "benchmark_equity": 13533.95
+    },
+    {
+      "date": "2024-10-30",
+      "strategy_equity": 10073.79,
+      "benchmark_equity": 13493.47
+    },
+    {
+      "date": "2024-10-31",
+      "strategy_equity": 9880.5,
+      "benchmark_equity": 13231.96
+    },
+    {
+      "date": "2024-11-01",
+      "strategy_equity": 9921.3,
+      "benchmark_equity": 13287.16
+    },
+    {
+      "date": "2024-11-04",
+      "strategy_equity": 9900.39,
+      "benchmark_equity": 13258.87
+    },
+    {
+      "date": "2024-11-05",
+      "strategy_equity": 10017.52,
+      "benchmark_equity": 13417.34
+    },
+    {
+      "date": "2024-11-06",
+      "strategy_equity": 10261.3,
+      "benchmark_equity": 13747.16
+    },
+    {
+      "date": "2024-11-07",
+      "strategy_equity": 10338.99,
+      "benchmark_equity": 13852.27
+    },
+    {
+      "date": "2024-11-08",
+      "strategy_equity": 10382.85,
+      "benchmark_equity": 13911.61
+    },
+    {
+      "date": "2024-11-11",
+      "strategy_equity": 10392.54,
+      "benchmark_equity": 13924.72
+    },
+    {
+      "date": "2024-11-12",
+      "strategy_equity": 10360.92,
+      "benchmark_equity": 13881.94
+    },
+    {
+      "date": "2024-11-13",
+      "strategy_equity": 10365.85,
+      "benchmark_equity": 13888.61
+    },
+    {
+      "date": "2024-11-14",
+      "strategy_equity": 10300.57,
+      "benchmark_equity": 13800.29
+    },
+    {
+      "date": "2024-11-15",
+      "strategy_equity": 10171.37,
+      "benchmark_equity": 13625.49
+    },
+    {
+      "date": "2024-11-18",
+      "strategy_equity": 10212.17,
+      "benchmark_equity": 13680.69
+    },
+    {
+      "date": "2024-11-19",
+      "strategy_equity": 10248.72,
+      "benchmark_equity": 13730.14
+    },
+    {
+      "date": "2024-11-20",
+      "strategy_equity": 10252.12,
+      "benchmark_equity": 13734.74
+    },
+    {
+      "date": "2024-11-21",
+      "strategy_equity": 10306.01,
+      "benchmark_equity": 13807.65
+    },
+    {
+      "date": "2024-11-22",
+      "strategy_equity": 10337.29,
+      "benchmark_equity": 13849.97
+    },
+    {
+      "date": "2024-11-25",
+      "strategy_equity": 10371.63,
+      "benchmark_equity": 13896.43
+    },
+    {
+      "date": "2024-11-26",
+      "strategy_equity": 10424.67,
+      "benchmark_equity": 13968.19
+    },
+    {
+      "date": "2024-11-27",
+      "strategy_equity": 10393.73,
+      "benchmark_equity": 13926.33
+    },
+    {
+      "date": "2024-11-29",
+      "strategy_equity": 10456.97,
+      "benchmark_equity": 14011.89
+    },
+    {
+      "date": "2024-12-02",
+      "strategy_equity": 10475.33,
+      "benchmark_equity": 14036.73
+    },
+    {
+      "date": "2024-12-03",
+      "strategy_equity": 10480.09,
+      "benchmark_equity": 14043.17
+    },
+    {
+      "date": "2024-12-04",
+      "strategy_equity": 10543.84,
+      "benchmark_equity": 14129.42
+    },
+    {
+      "date": "2024-12-05",
+      "strategy_equity": 10526.84,
+      "benchmark_equity": 14106.42
+    },
+    {
+      "date": "2024-12-06",
+      "strategy_equity": 10546.39,
+      "benchmark_equity": 14132.87
+    },
+    {
+      "date": "2024-12-09",
+      "strategy_equity": 10493.18,
+      "benchmark_equity": 14060.88
+    },
+    {
+      "date": "2024-12-10",
+      "strategy_equity": 10461.22,
+      "benchmark_equity": 14017.64
+    },
+    {
+      "date": "2024-12-11",
+      "strategy_equity": 10540.44,
+      "benchmark_equity": 14124.82
+    },
+    {
+      "date": "2024-12-12",
+      "strategy_equity": 10487.23,
+      "benchmark_equity": 14052.83
+    },
+    {
+      "date": "2024-12-13",
+      "strategy_equity": 10485.19,
+      "benchmark_equity": 14050.07
+    },
+    {
+      "date": "2024-12-16",
+      "strategy_equity": 10529.05,
+      "benchmark_equity": 14109.41
+    },
+    {
+      "date": "2024-12-17",
+      "strategy_equity": 10486.55,
+      "benchmark_equity": 14051.91
+    },
+    {
+      "date": "2024-12-18",
+      "strategy_equity": 10180.38,
+      "benchmark_equity": 13637.68
+    },
+    {
+      "date": "2024-12-19",
+      "strategy_equity": 10177.32,
+      "benchmark_equity": 13633.54
+    },
+    {
+      "date": "2024-12-20",
+      "strategy_equity": 10263.17,
+      "benchmark_equity": 13749.69
+    },
+    {
+      "date": "2024-12-23",
+      "strategy_equity": 10323.35,
+      "benchmark_equity": 13831.11
+    },
+    {
+      "date": "2024-12-24",
+      "strategy_equity": 10435.72,
+      "benchmark_equity": 13983.14
+    },
+    {
+      "date": "2024-12-26",
+      "strategy_equity": 10436.4,
+      "benchmark_equity": 13984.06
+    },
+    {
+      "date": "2024-12-27",
+      "strategy_equity": 10328.79,
+      "benchmark_equity": 13838.47
+    },
+    {
+      "date": "2024-12-30",
+      "strategy_equity": 10213.36,
+      "benchmark_equity": 13682.3
+    },
+    {
+      "date": "2024-12-31",
+      "strategy_equity": 10176.98,
+      "benchmark_equity": 13633.08
+    },
+    {
+      "date": "2025-01-02",
+      "strategy_equity": 10152.5,
+      "benchmark_equity": 13599.96
+    },
+    {
+      "date": "2025-01-03",
+      "strategy_equity": 10276.77,
+      "benchmark_equity": 13768.09
+    },
+    {
+      "date": "2025-01-06",
+      "strategy_equity": 10334.74,
+      "benchmark_equity": 13846.52
+    },
+    {
+      "date": "2025-01-07",
+      "strategy_equity": 10220.33,
+      "benchmark_equity": 13691.73
+    },
+    {
+      "date": "2025-01-08",
+      "strategy_equity": 10234.95,
+      "benchmark_equity": 13711.51
+    },
+    {
+      "date": "2025-01-10",
+      "strategy_equity": 10081.95,
+      "benchmark_equity": 13504.51
+    },
+    {
+      "date": "2025-01-13",
+      "strategy_equity": 10097.25,
+      "benchmark_equity": 13525.21
+    },
+    {
+      "date": "2025-01-14",
+      "strategy_equity": 10147.74,
+      "benchmark_equity": 13543.61
+    },
+    {
+      "date": "2025-01-15",
+      "strategy_equity": 10147.74,
+      "benchmark_equity": 13787.18
+    },
+    {
+      "date": "2025-01-16",
+      "strategy_equity": 10147.74,
+      "benchmark_equity": 13760.96
+    },
+    {
+      "date": "2025-01-17",
+      "strategy_equity": 10147.74,
+      "benchmark_equity": 13897.58
+    },
+    {
+      "date": "2025-01-21",
+      "strategy_equity": 10147.74,
+      "benchmark_equity": 14023.39
+    },
+    {
+      "date": "2025-01-22",
+      "strategy_equity": 10147.74,
+      "benchmark_equity": 14101.36
+    },
+    {
+      "date": "2025-01-23",
+      "strategy_equity": 10147.74,
+      "benchmark_equity": 14177.49
+    },
+    {
+      "date": "2025-01-24",
+      "strategy_equity": 10147.74,
+      "benchmark_equity": 14136.55
+    },
+    {
+      "date": "2025-01-27",
+      "strategy_equity": 10147.74,
+      "benchmark_equity": 13938.75
+    },
+    {
+      "date": "2025-01-28",
+      "strategy_equity": 10147.74,
+      "benchmark_equity": 14057.2
+    },
+    {
+      "date": "2025-01-29",
+      "strategy_equity": 10147.74,
+      "benchmark_equity": 13994.87
+    },
+    {
+      "date": "2025-01-30",
+      "strategy_equity": 10147.74,
+      "benchmark_equity": 14069.16
+    },
+    {
+      "date": "2025-01-31",
+      "strategy_equity": 10147.74,
+      "benchmark_equity": 13995.1
+    },
+    {
+      "date": "2025-02-03",
+      "strategy_equity": 10147.74,
+      "benchmark_equity": 13901.95
+    },
+    {
+      "date": "2025-02-04",
+      "strategy_equity": 10147.74,
+      "benchmark_equity": 13994.18
+    },
+    {
+      "date": "2025-02-05",
+      "strategy_equity": 10147.74,
+      "benchmark_equity": 14050.3
+    },
+    {
+      "date": "2025-02-06",
+      "strategy_equity": 10147.74,
+      "benchmark_equity": 14098.6
+    },
+    {
+      "date": "2025-02-07",
+      "strategy_equity": 10147.74,
+      "benchmark_equity": 13970.95
+    },
+    {
+      "date": "2025-02-10",
+      "strategy_equity": 10160.86,
+      "benchmark_equity": 14064.79
+    },
+    {
+      "date": "2025-02-11",
+      "strategy_equity": 10168.22,
+      "benchmark_equity": 14075.37
+    },
+    {
+      "date": "2025-02-12",
+      "strategy_equity": 10137.02,
+      "benchmark_equity": 14030.52
+    },
+    {
+      "date": "2025-02-13",
+      "strategy_equity": 10238.94,
+      "benchmark_equity": 14177.03
+    },
+    {
+      "date": "2025-02-14",
+      "strategy_equity": 10238.46,
+      "benchmark_equity": 14176.34
+    },
+    {
+      "date": "2025-02-18",
+      "strategy_equity": 10267.1,
+      "benchmark_equity": 14217.51
+    },
+    {
+      "date": "2025-02-19",
+      "strategy_equity": 10290.14,
+      "benchmark_equity": 14250.63
+    },
+    {
+      "date": "2025-02-20",
+      "strategy_equity": 10249.34,
+      "benchmark_equity": 14191.98
+    },
+    {
+      "date": "2025-02-21",
+      "strategy_equity": 10082.3,
+      "benchmark_equity": 13951.86
+    },
+    {
+      "date": "2025-02-24",
+      "strategy_equity": 10038.62,
+      "benchmark_equity": 13889.07
+    },
+    {
+      "date": "2025-02-25",
+      "strategy_equity": 9991.1,
+      "benchmark_equity": 13820.76
+    },
+    {
+      "date": "2025-02-26",
+      "strategy_equity": 9995.9,
+      "benchmark_equity": 13827.66
+    },
+    {
+      "date": "2025-02-27",
+      "strategy_equity": 9844.06,
+      "benchmark_equity": 13609.39
+    },
+    {
+      "date": "2025-02-28",
+      "strategy_equity": 9990.14,
+      "benchmark_equity": 13819.38
+    },
+    {
+      "date": "2025-03-03",
+      "strategy_equity": 9823.58,
+      "benchmark_equity": 13579.95
+    },
+    {
+      "date": "2025-03-04",
+      "strategy_equity": 9713.02,
+      "benchmark_equity": 13421.02
+    },
+    {
+      "date": "2025-03-05",
+      "strategy_equity": 9812.22,
+      "benchmark_equity": 13563.62
+    },
+    {
+      "date": "2025-03-06",
+      "strategy_equity": 9646.62,
+      "benchmark_equity": 13325.57
+    },
+    {
+      "date": "2025-03-07",
+      "strategy_equity": 9697.98,
+      "benchmark_equity": 13399.4
+    },
+    {
+      "date": "2025-03-10",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13046.58
+    },
+    {
+      "date": "2025-03-11",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 12939.4
+    },
+    {
+      "date": "2025-03-12",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13007.25
+    },
+    {
+      "date": "2025-03-13",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 12835.9
+    },
+    {
+      "date": "2025-03-14",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13097.87
+    },
+    {
+      "date": "2025-03-17",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13197.69
+    },
+    {
+      "date": "2025-03-18",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13056.7
+    },
+    {
+      "date": "2025-03-19",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13197.23
+    },
+    {
+      "date": "2025-03-20",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13159.51
+    },
+    {
+      "date": "2025-03-21",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13124.78
+    },
+    {
+      "date": "2025-03-24",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13357.08
+    },
+    {
+      "date": "2025-03-25",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13388.82
+    },
+    {
+      "date": "2025-03-26",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13230.81
+    },
+    {
+      "date": "2025-03-27",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13196.08
+    },
+    {
+      "date": "2025-03-28",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 12933.42
+    },
+    {
+      "date": "2025-03-31",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13019.21
+    },
+    {
+      "date": "2025-04-01",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13055.55
+    },
+    {
+      "date": "2025-04-02",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13137.2
+    },
+    {
+      "date": "2025-04-03",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 12497.34
+    },
+    {
+      "date": "2025-04-04",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 11774.68
+    },
+    {
+      "date": "2025-04-07",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 11753.98
+    },
+    {
+      "date": "2025-04-08",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 11572.28
+    },
+    {
+      "date": "2025-04-09",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 12771.5
+    },
+    {
+      "date": "2025-04-10",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 12218.58
+    },
+    {
+      "date": "2025-04-11",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 12433.86
+    },
+    {
+      "date": "2025-04-14",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 12553.0
+    },
+    {
+      "date": "2025-04-15",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 12518.27
+    },
+    {
+      "date": "2025-04-16",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 12243.42
+    },
+    {
+      "date": "2025-04-17",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 12260.67
+    },
+    {
+      "date": "2025-04-21",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 11972.48
+    },
+    {
+      "date": "2025-04-22",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 12279.99
+    },
+    {
+      "date": "2025-04-23",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 12467.9
+    },
+    {
+      "date": "2025-04-24",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 12727.11
+    },
+    {
+      "date": "2025-04-25",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 12817.96
+    },
+    {
+      "date": "2025-04-28",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 12822.79
+    },
+    {
+      "date": "2025-04-29",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 12902.6
+    },
+    {
+      "date": "2025-04-30",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 12907.66
+    },
+    {
+      "date": "2025-05-01",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 12998.05
+    },
+    {
+      "date": "2025-05-02",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13188.72
+    },
+    {
+      "date": "2025-05-05",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13113.97
+    },
+    {
+      "date": "2025-05-06",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13005.64
+    },
+    {
+      "date": "2025-05-07",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13059.69
+    },
+    {
+      "date": "2025-05-08",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13149.62
+    },
+    {
+      "date": "2025-05-09",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13133.06
+    },
+    {
+      "date": "2025-05-12",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13562.01
+    },
+    {
+      "date": "2025-05-13",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13650.56
+    },
+    {
+      "date": "2025-05-14",
+      "strategy_equity": 9564.7,
+      "benchmark_equity": 13667.81
+    },
+    {
+      "date": "2025-05-15",
+      "strategy_equity": 9643.1,
+      "benchmark_equity": 13733.82
+    },
+    {
+      "date": "2025-05-16",
+      "strategy_equity": 9702.94,
+      "benchmark_equity": 13819.84
+    },
+    {
+      "date": "2025-05-19",
+      "strategy_equity": 9713.34,
+      "benchmark_equity": 13834.79
+    },
+    {
+      "date": "2025-05-20",
+      "strategy_equity": 9681.34,
+      "benchmark_equity": 13788.79
+    },
+    {
+      "date": "2025-05-21",
+      "strategy_equity": 9521.5,
+      "benchmark_equity": 13559.02
+    },
+    {
+      "date": "2025-05-22",
+      "strategy_equity": 9525.18,
+      "benchmark_equity": 13564.31
+    },
+    {
+      "date": "2025-05-23",
+      "strategy_equity": 9461.5,
+      "benchmark_equity": 13472.77
+    },
+    {
+      "date": "2025-05-27",
+      "strategy_equity": 9654.14,
+      "benchmark_equity": 13749.69
+    },
+    {
+      "date": "2025-05-28",
+      "strategy_equity": 9599.42,
+      "benchmark_equity": 13671.03
+    },
+    {
+      "date": "2025-05-29",
+      "strategy_equity": 9636.54,
+      "benchmark_equity": 13724.39
+    },
+    {
+      "date": "2025-05-30",
+      "strategy_equity": 9625.98,
+      "benchmark_equity": 13709.21
+    },
+    {
+      "date": "2025-06-02",
+      "strategy_equity": 9679.1,
+      "benchmark_equity": 13785.57
+    },
+    {
+      "date": "2025-06-03",
+      "strategy_equity": 9733.18,
+      "benchmark_equity": 13863.31
+    },
+    {
+      "date": "2025-06-04",
+      "strategy_equity": 9730.62,
+      "benchmark_equity": 13859.63
+    },
+    {
+      "date": "2025-06-05",
+      "strategy_equity": 9684.54,
+      "benchmark_equity": 13793.39
+    },
+    {
+      "date": "2025-06-06",
+      "strategy_equity": 9781.98,
+      "benchmark_equity": 13933.46
+    },
+    {
+      "date": "2025-06-09",
+      "strategy_equity": 9790.62,
+      "benchmark_equity": 13945.88
+    },
+    {
+      "date": "2025-06-10",
+      "strategy_equity": 9845.02,
+      "benchmark_equity": 14024.08
+    },
+    {
+      "date": "2025-06-11",
+      "strategy_equity": 9817.5,
+      "benchmark_equity": 13984.52
+    },
+    {
+      "date": "2025-06-12",
+      "strategy_equity": 9855.74,
+      "benchmark_equity": 14039.49
+    },
+    {
+      "date": "2025-06-13",
+      "strategy_equity": 9747.74,
+      "benchmark_equity": 13884.24
+    },
+    {
+      "date": "2025-06-16",
+      "strategy_equity": 9838.62,
+      "benchmark_equity": 14014.88
+    },
+    {
+      "date": "2025-06-17",
+      "strategy_equity": 9756.22,
+      "benchmark_equity": 13896.43
+    },
+    {
+      "date": "2025-06-18",
+      "strategy_equity": 9754.78,
+      "benchmark_equity": 13894.36
+    },
+    {
+      "date": "2025-06-20",
+      "strategy_equity": 9704.22,
+      "benchmark_equity": 13821.68
+    },
+    {
+      "date": "2025-06-23",
+      "strategy_equity": 9798.14,
+      "benchmark_equity": 13956.69
+    },
+    {
+      "date": "2025-06-24",
+      "strategy_equity": 9904.22,
+      "benchmark_equity": 14109.18
+    },
+    {
+      "date": "2025-06-25",
+      "strategy_equity": 9909.66,
+      "benchmark_equity": 14117.0
+    },
+    {
+      "date": "2025-06-26",
+      "strategy_equity": 9985.66,
+      "benchmark_equity": 14226.25
+    },
+    {
+      "date": "2025-06-27",
+      "strategy_equity": 10034.3,
+      "benchmark_equity": 14296.17
+    },
+    {
+      "date": "2025-06-30",
+      "strategy_equity": 10081.34,
+      "benchmark_equity": 14363.79
+    },
+    {
+      "date": "2025-07-01",
+      "strategy_equity": 10078.14,
+      "benchmark_equity": 14359.19
+    },
+    {
+      "date": "2025-07-02",
+      "strategy_equity": 10122.94,
+      "benchmark_equity": 14423.59
+    },
+    {
+      "date": "2025-07-03",
+      "strategy_equity": 10201.18,
+      "benchmark_equity": 14536.06
+    },
+    {
+      "date": "2025-07-07",
+      "strategy_equity": 10126.62,
+      "benchmark_equity": 14428.88
+    },
+    {
+      "date": "2025-07-08",
+      "strategy_equity": 10121.18,
+      "benchmark_equity": 14421.06
+    },
+    {
+      "date": "2025-07-09",
+      "strategy_equity": 10180.7,
+      "benchmark_equity": 14506.62
+    },
+    {
+      "date": "2025-07-10",
+      "strategy_equity": 10208.86,
+      "benchmark_equity": 14547.1
+    },
+    {
+      "date": "2025-07-11",
+      "strategy_equity": 10173.66,
+      "benchmark_equity": 14496.5
+    },
+    {
+      "date": "2025-07-14",
+      "strategy_equity": 10192.7,
+      "benchmark_equity": 14523.87
+    },
+    {
+      "date": "2025-07-15",
+      "strategy_equity": 10149.98,
+      "benchmark_equity": 14462.46
+    },
+    {
+      "date": "2025-07-16",
+      "strategy_equity": 10183.26,
+      "benchmark_equity": 14510.3
+    },
+    {
+      "date": "2025-07-17",
+      "strategy_equity": 10244.38,
+      "benchmark_equity": 14598.16
+    },
+    {
+      "date": "2025-07-18",
+      "strategy_equity": 10237.02,
+      "benchmark_equity": 14587.58
+    },
+    {
+      "date": "2025-07-21",
+      "strategy_equity": 10256.06,
+      "benchmark_equity": 14614.95
+    },
+    {
+      "date": "2025-07-22",
+      "strategy_equity": 10257.5,
+      "benchmark_equity": 14617.02
+    },
+    {
+      "date": "2025-07-23",
+      "strategy_equity": 10343.1,
+      "benchmark_equity": 14740.07
+    },
+    {
+      "date": "2025-07-24",
+      "strategy_equity": 10346.46,
+      "benchmark_equity": 14744.9
+    },
+    {
+      "date": "2025-07-25",
+      "strategy_equity": 10389.34,
+      "benchmark_equity": 14806.54
+    },
+    {
+      "date": "2025-07-28",
+      "strategy_equity": 10386.78,
+      "benchmark_equity": 14802.86
+    },
+    {
+      "date": "2025-07-29",
+      "strategy_equity": 10359.9,
+      "benchmark_equity": 14764.22
+    },
+    {
+      "date": "2025-07-30",
+      "strategy_equity": 10347.1,
+      "benchmark_equity": 14745.82
+    },
+    {
+      "date": "2025-07-31",
+      "strategy_equity": 10309.02,
+      "benchmark_equity": 14691.08
+    },
+    {
+      "date": "2025-08-01",
+      "strategy_equity": 10143.26,
+      "benchmark_equity": 14452.8
+    },
+    {
+      "date": "2025-08-04",
+      "strategy_equity": 10294.46,
+      "benchmark_equity": 14670.15
+    },
+    {
+      "date": "2025-08-05",
+      "strategy_equity": 10243.26,
+      "benchmark_equity": 14596.55
+    },
+    {
+      "date": "2025-08-06",
+      "strategy_equity": 10320.22,
+      "benchmark_equity": 14707.18
+    },
+    {
+      "date": "2025-08-07",
+      "strategy_equity": 10311.74,
+      "benchmark_equity": 14694.99
+    },
+    {
+      "date": "2025-08-08",
+      "strategy_equity": 10390.62,
+      "benchmark_equity": 14808.38
+    },
+    {
+      "date": "2025-08-11",
+      "strategy_equity": 10370.46,
+      "benchmark_equity": 14779.4
+    },
+    {
+      "date": "2025-08-12",
+      "strategy_equity": 10478.78,
+      "benchmark_equity": 14935.11
+    },
+    {
+      "date": "2025-08-13",
+      "strategy_equity": 10513.98,
+      "benchmark_equity": 14985.71
+    },
+    {
+      "date": "2025-08-14",
+      "strategy_equity": 10514.94,
+      "benchmark_equity": 14987.09
+    },
+    {
+      "date": "2025-08-15",
+      "strategy_equity": 10490.78,
+      "benchmark_equity": 14952.36
+    },
+    {
+      "date": "2025-08-18",
+      "strategy_equity": 10488.54,
+      "benchmark_equity": 14949.14
+    },
+    {
+      "date": "2025-08-19",
+      "strategy_equity": 10432.7,
+      "benchmark_equity": 14868.87
+    },
+    {
+      "date": "2025-08-20",
+      "strategy_equity": 10405.5,
+      "benchmark_equity": 14829.77
+    },
+    {
+      "date": "2025-08-21",
+      "strategy_equity": 10364.54,
+      "benchmark_equity": 14770.89
+    },
+    {
+      "date": "2025-08-22",
+      "strategy_equity": 10520.7,
+      "benchmark_equity": 14995.37
+    },
+    {
+      "date": "2025-08-25",
+      "strategy_equity": 10475.26,
+      "benchmark_equity": 14930.05
+    },
+    {
+      "date": "2025-08-26",
+      "strategy_equity": 10518.3,
+      "benchmark_equity": 14991.92
+    },
+    {
+      "date": "2025-08-27",
+      "strategy_equity": 10541.82,
+      "benchmark_equity": 15025.73
+    },
+    {
+      "date": "2025-08-28",
+      "strategy_equity": 10578.46,
+      "benchmark_equity": 15078.4
+    },
+    {
+      "date": "2025-08-29",
+      "strategy_equity": 10516.54,
+      "benchmark_equity": 14989.39
+    },
+    {
+      "date": "2025-09-02",
+      "strategy_equity": 10440.06,
+      "benchmark_equity": 14879.45
+    },
+    {
+      "date": "2025-09-03",
+      "strategy_equity": 10495.58,
+      "benchmark_equity": 14959.26
+    },
+    {
+      "date": "2025-09-04",
+      "strategy_equity": 10581.66,
+      "benchmark_equity": 15083.0
+    },
+    {
+      "date": "2025-09-05",
+      "strategy_equity": 10551.58,
+      "benchmark_equity": 15039.76
+    },
+    {
+      "date": "2025-09-08",
+      "strategy_equity": 10577.02,
+      "benchmark_equity": 15076.33
+    },
+    {
+      "date": "2025-09-09",
+      "strategy_equity": 10601.02,
+      "benchmark_equity": 15110.83
+    },
+    {
+      "date": "2025-09-10",
+      "strategy_equity": 10631.1,
+      "benchmark_equity": 15154.07
+    },
+    {
+      "date": "2025-09-11",
+      "strategy_equity": 10717.82,
+      "benchmark_equity": 15278.73
+    },
+    {
+      "date": "2025-09-12",
+      "strategy_equity": 10714.3,
+      "benchmark_equity": 15273.67
+    },
+    {
+      "date": "2025-09-15",
+      "strategy_equity": 10770.3,
+      "benchmark_equity": 15354.17
+    },
+    {
+      "date": "2025-09-16",
+      "strategy_equity": 10755.74,
+      "benchmark_equity": 15333.24
+    },
+    {
+      "date": "2025-09-17",
+      "strategy_equity": 10742.62,
+      "benchmark_equity": 15314.38
+    },
+    {
+      "date": "2025-09-18",
+      "strategy_equity": 10791.9,
+      "benchmark_equity": 15385.22
+    },
+    {
+      "date": "2025-09-19",
+      "strategy_equity": 10814.94,
+      "benchmark_equity": 15418.34
+    },
+    {
+      "date": "2025-09-22",
+      "strategy_equity": 10865.18,
+      "benchmark_equity": 15490.56
+    },
+    {
+      "date": "2025-09-23",
+      "strategy_equity": 10807.1,
+      "benchmark_equity": 15407.07
+    },
+    {
+      "date": "2025-09-24",
+      "strategy_equity": 10773.34,
+      "benchmark_equity": 15358.54
+    },
+    {
+      "date": "2025-09-25",
+      "strategy_equity": 10724.54,
+      "benchmark_equity": 15288.39
+    },
+    {
+      "date": "2025-09-26",
+      "strategy_equity": 10784.86,
+      "benchmark_equity": 15375.1
+    },
+    {
+      "date": "2025-09-29",
+      "strategy_equity": 10814.62,
+      "benchmark_equity": 15417.88
+    },
+    {
+      "date": "2025-09-30",
+      "strategy_equity": 10854.62,
+      "benchmark_equity": 15475.38
+    },
+    {
+      "date": "2025-10-01",
+      "strategy_equity": 10890.94,
+      "benchmark_equity": 15527.59
+    },
+    {
+      "date": "2025-10-02",
+      "strategy_equity": 10903.26,
+      "benchmark_equity": 15545.3
+    },
+    {
+      "date": "2025-10-03",
+      "strategy_equity": 10903.1,
+      "benchmark_equity": 15545.07
+    },
+    {
+      "date": "2025-10-06",
+      "strategy_equity": 10941.5,
+      "benchmark_equity": 15600.27
+    },
+    {
+      "date": "2025-10-07",
+      "strategy_equity": 10901.66,
+      "benchmark_equity": 15543.0
+    },
+    {
+      "date": "2025-10-08",
+      "strategy_equity": 10965.5,
+      "benchmark_equity": 15634.77
+    },
+    {
+      "date": "2025-10-09",
+      "strategy_equity": 10934.3,
+      "benchmark_equity": 15589.92
+    },
+    {
+      "date": "2025-10-10",
+      "strategy_equity": 10644.06,
+      "benchmark_equity": 15172.7
+    },
+    {
+      "date": "2025-10-13",
+      "strategy_equity": 10804.38,
+      "benchmark_equity": 15403.16
+    },
+    {
+      "date": "2025-10-14",
+      "strategy_equity": 10791.42,
+      "benchmark_equity": 15384.53
+    },
+    {
+      "date": "2025-10-15",
+      "strategy_equity": 10838.46,
+      "benchmark_equity": 15452.15
+    },
+    {
+      "date": "2025-10-16",
+      "strategy_equity": 10765.98,
+      "benchmark_equity": 15347.96
+    },
+    {
+      "date": "2025-10-17",
+      "strategy_equity": 10825.98,
+      "benchmark_equity": 15434.21
+    },
+    {
+      "date": "2025-10-20",
+      "strategy_equity": 10936.54,
+      "benchmark_equity": 15593.14
+    },
+    {
+      "date": "2025-10-21",
+      "strategy_equity": 10936.38,
+      "benchmark_equity": 15592.91
+    },
+    {
+      "date": "2025-10-22",
+      "strategy_equity": 10880.54,
+      "benchmark_equity": 15512.64
+    },
+    {
+      "date": "2025-10-23",
+      "strategy_equity": 10943.9,
+      "benchmark_equity": 15603.72
+    },
+    {
+      "date": "2025-10-24",
+      "strategy_equity": 11031.74,
+      "benchmark_equity": 15729.99
+    },
+    {
+      "date": "2025-10-27",
+      "strategy_equity": 11159.58,
+      "benchmark_equity": 15913.76
+    },
+    {
+      "date": "2025-10-28",
+      "strategy_equity": 11188.7,
+      "benchmark_equity": 15955.62
+    },
+    {
+      "date": "2025-10-29",
+      "strategy_equity": 11193.98,
+      "benchmark_equity": 15963.21
+    },
+    {
+      "date": "2025-10-30",
+      "strategy_equity": 11073.02,
+      "benchmark_equity": 15789.33
+    },
+    {
+      "date": "2025-10-31",
+      "strategy_equity": 11108.7,
+      "benchmark_equity": 15840.62
+    },
+    {
+      "date": "2025-11-03",
+      "strategy_equity": 11129.18,
+      "benchmark_equity": 15870.06
+    },
+    {
+      "date": "2025-11-04",
+      "strategy_equity": 10999.58,
+      "benchmark_equity": 15683.76
+    },
+    {
+      "date": "2025-11-05",
+      "strategy_equity": 11037.02,
+      "benchmark_equity": 15737.58
+    },
+    {
+      "date": "2025-11-06",
+      "strategy_equity": 10920.7,
+      "benchmark_equity": 15570.37
+    },
+    {
+      "date": "2025-11-07",
+      "strategy_equity": 10931.26,
+      "benchmark_equity": 15585.55
+    },
+    {
+      "date": "2025-11-10",
+      "strategy_equity": 11098.78,
+      "benchmark_equity": 15826.36
+    },
+    {
+      "date": "2025-11-11",
+      "strategy_equity": 11123.74,
+      "benchmark_equity": 15862.24
+    },
+    {
+      "date": "2025-11-12",
+      "strategy_equity": 11129.82,
+      "benchmark_equity": 15870.98
+    },
+    {
+      "date": "2025-11-13",
+      "strategy_equity": 10948.38,
+      "benchmark_equity": 15610.16
+    },
+    {
+      "date": "2025-11-14",
+      "strategy_equity": 10946.62,
+      "benchmark_equity": 15607.63
+    },
+    {
+      "date": "2025-11-17",
+      "strategy_equity": 10846.46,
+      "benchmark_equity": 15463.65
+    },
+    {
+      "date": "2025-11-18",
+      "strategy_equity": 10757.02,
+      "benchmark_equity": 15335.08
+    },
+    {
+      "date": "2025-11-19",
+      "strategy_equity": 10797.82,
+      "benchmark_equity": 15393.73
+    },
+    {
+      "date": "2025-11-20",
+      "strategy_equity": 10636.22,
+      "benchmark_equity": 15161.43
+    },
+    {
+      "date": "2025-11-21",
+      "strategy_equity": 10740.22,
+      "benchmark_equity": 15310.93
+    },
+    {
+      "date": "2025-11-24",
+      "strategy_equity": 10895.42,
+      "benchmark_equity": 15534.03
+    },
+    {
+      "date": "2025-11-25",
+      "strategy_equity": 10996.06,
+      "benchmark_equity": 15678.7
+    },
+    {
+      "date": "2025-11-26",
+      "strategy_equity": 11070.62,
+      "benchmark_equity": 15785.88
+    },
+    {
+      "date": "2025-11-28",
+      "strategy_equity": 11129.98,
+      "benchmark_equity": 15871.21
+    },
+    {
+      "date": "2025-12-01",
+      "strategy_equity": 11080.06,
+      "benchmark_equity": 15799.45
+    },
+    {
+      "date": "2025-12-02",
+      "strategy_equity": 11100.22,
+      "benchmark_equity": 15828.43
+    },
+    {
+      "date": "2025-12-03",
+      "strategy_equity": 11137.98,
+      "benchmark_equity": 15882.71
+    },
+    {
+      "date": "2025-12-04",
+      "strategy_equity": 11145.98,
+      "benchmark_equity": 15894.21
+    },
+    {
+      "date": "2025-12-05",
+      "strategy_equity": 11166.78,
+      "benchmark_equity": 15924.11
+    },
+    {
+      "date": "2025-12-08",
+      "strategy_equity": 11133.82,
+      "benchmark_equity": 15876.73
+    },
+    {
+      "date": "2025-12-09",
+      "strategy_equity": 11124.38,
+      "benchmark_equity": 15863.16
+    },
+    {
+      "date": "2025-12-10",
+      "strategy_equity": 11196.86,
+      "benchmark_equity": 15967.35
+    },
+    {
+      "date": "2025-12-11",
+      "strategy_equity": 11222.46,
+      "benchmark_equity": 16004.15
+    },
+    {
+      "date": "2025-12-12",
+      "strategy_equity": 11103.9,
+      "benchmark_equity": 15833.72
+    },
+    {
+      "date": "2025-12-15",
+      "strategy_equity": 11087.42,
+      "benchmark_equity": 15810.03
+    },
+    {
+      "date": "2025-12-16",
+      "strategy_equity": 11057.66,
+      "benchmark_equity": 15767.25
+    },
+    {
+      "date": "2025-12-17",
+      "strategy_equity": 10938.14,
+      "benchmark_equity": 15595.44
+    },
+    {
+      "date": "2025-12-18",
+      "strategy_equity": 11019.26,
+      "benchmark_equity": 15712.05
+    },
+    {
+      "date": "2025-12-19",
+      "strategy_equity": 11085.18,
+      "benchmark_equity": 15806.81
+    },
+    {
+      "date": "2025-12-22",
+      "strategy_equity": 11153.02,
+      "benchmark_equity": 15904.33
+    },
+    {
+      "date": "2025-12-23",
+      "strategy_equity": 11203.1,
+      "benchmark_equity": 15976.32
+    },
+    {
+      "date": "2025-12-24",
+      "strategy_equity": 11241.82,
+      "benchmark_equity": 16031.98
+    },
+    {
+      "date": "2025-12-26",
+      "strategy_equity": 11240.7,
+      "benchmark_equity": 16030.37
+    },
+    {
+      "date": "2025-12-29",
+      "strategy_equity": 11201.34,
+      "benchmark_equity": 15973.79
+    },
+    {
+      "date": "2025-12-30",
+      "strategy_equity": 11187.9,
+      "benchmark_equity": 15954.47
+    },
+    {
+      "date": "2025-12-31",
+      "strategy_equity": 11106.46,
+      "benchmark_equity": 15837.4
+    },
+    {
+      "date": "2026-01-02",
+      "strategy_equity": 11126.46,
+      "benchmark_equity": 15866.15
+    },
+    {
+      "date": "2026-01-05",
+      "strategy_equity": 11199.26,
+      "benchmark_equity": 15970.8
+    },
+    {
+      "date": "2026-01-06",
+      "strategy_equity": 11264.7,
+      "benchmark_equity": 16064.87
+    },
+    {
+      "date": "2026-01-07",
+      "strategy_equity": 11229.02,
+      "benchmark_equity": 16013.58
+    },
+    {
+      "date": "2026-01-08",
+      "strategy_equity": 11227.9,
+      "benchmark_equity": 16011.97
+    },
+    {
+      "date": "2026-01-09",
+      "strategy_equity": 11300.86,
+      "benchmark_equity": 16116.85
+    },
+    {
+      "date": "2026-01-12",
+      "strategy_equity": 11318.3,
+      "benchmark_equity": 16141.92
+    },
+    {
+      "date": "2026-01-13",
+      "strategy_equity": 11296.06,
+      "benchmark_equity": 16109.95
+    },
+    {
+      "date": "2026-01-14",
+      "strategy_equity": 11241.5,
+      "benchmark_equity": 16031.52
+    },
+    {
+      "date": "2026-01-15",
+      "strategy_equity": 11271.58,
+      "benchmark_equity": 16074.76
+    },
+    {
+      "date": "2026-01-16",
+      "strategy_equity": 11262.3,
+      "benchmark_equity": 16061.42
+    },
+    {
+      "date": "2026-01-20",
+      "strategy_equity": 11037.02,
+      "benchmark_equity": 15737.58
+    },
+    {
+      "date": "2026-01-21",
+      "strategy_equity": 11162.14,
+      "benchmark_equity": 15917.44
+    },
+    {
+      "date": "2026-01-22",
+      "strategy_equity": 11219.42,
+      "benchmark_equity": 15999.78
+    },
+    {
+      "date": "2026-01-23",
+      "strategy_equity": 11223.42,
+      "benchmark_equity": 16005.53
+    },
+    {
+      "date": "2026-01-26",
+      "strategy_equity": 11279.42,
+      "benchmark_equity": 16086.03
+    },
+    {
+      "date": "2026-01-27",
+      "strategy_equity": 11323.58,
+      "benchmark_equity": 16149.51
+    },
+    {
+      "date": "2026-01-28",
+      "strategy_equity": 11322.46,
+      "benchmark_equity": 16147.9
+    },
+    {
+      "date": "2026-01-29",
+      "strategy_equity": 11300.38,
+      "benchmark_equity": 16116.16
+    },
+    {
+      "date": "2026-01-30",
+      "strategy_equity": 11267.26,
+      "benchmark_equity": 16068.55
+    },
+    {
       "date": "2026-02-02",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 10904.04
+      "strategy_equity": 11322.3,
+      "benchmark_equity": 16147.67
     },
     {
       "date": "2026-02-03",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 10949.63
+      "strategy_equity": 11228.22,
+      "benchmark_equity": 16012.43
     },
     {
       "date": "2026-02-04",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 10744.96
+      "strategy_equity": 11174.78,
+      "benchmark_equity": 15935.61
     },
     {
       "date": "2026-02-05",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 10900.16
+      "strategy_equity": 11037.66,
+      "benchmark_equity": 15738.5
     },
     {
       "date": "2026-02-06",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 11022.38
+      "strategy_equity": 11245.66,
+      "benchmark_equity": 16037.5
     },
     {
       "date": "2026-02-09",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 11001.04
+      "strategy_equity": 11298.94,
+      "benchmark_equity": 16114.09
     },
     {
       "date": "2026-02-10",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 10947.69
+      "strategy_equity": 11269.66,
+      "benchmark_equity": 16072.0
     },
     {
       "date": "2026-02-11",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 11056.33
+      "strategy_equity": 11267.1,
+      "benchmark_equity": 16068.32
     },
     {
       "date": "2026-02-12",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 10970.97
+      "strategy_equity": 11096.06,
+      "benchmark_equity": 15822.45
     },
     {
       "date": "2026-02-13",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 11000.07
-    },
-    {
-      "date": "2026-02-16",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 11132.96
+      "strategy_equity": 11103.74,
+      "benchmark_equity": 15833.49
     },
     {
       "date": "2026-02-17",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 11123.26
+      "strategy_equity": 11121.34,
+      "benchmark_equity": 15858.79
     },
     {
       "date": "2026-02-18",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 11008.8
+      "strategy_equity": 11176.38,
+      "benchmark_equity": 15937.91
     },
     {
       "date": "2026-02-19",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 10996.19
+      "strategy_equity": 11147.42,
+      "benchmark_equity": 15896.28
     },
     {
       "date": "2026-02-20",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 10959.33
+      "strategy_equity": 11226.62,
+      "benchmark_equity": 16010.13
     },
     {
       "date": "2026-02-23",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 11113.56
+      "strategy_equity": 11113.98,
+      "benchmark_equity": 15848.21
     },
     {
       "date": "2026-02-24",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 11006.86
+      "strategy_equity": 11193.34,
+      "benchmark_equity": 15962.29
     },
     {
       "date": "2026-02-25",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 11124.23
+      "strategy_equity": 11286.14,
+      "benchmark_equity": 16095.69
     },
     {
       "date": "2026-02-26",
-      "strategy_equity": 10223.94,
-      "benchmark_equity": 11201.83
+      "strategy_equity": 11224.54,
+      "benchmark_equity": 16007.14
+    },
+    {
+      "date": "2026-02-27",
+      "strategy_equity": 11171.58,
+      "benchmark_equity": 15931.01
+    },
+    {
+      "date": "2026-03-02",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15939.98
+    },
+    {
+      "date": "2026-03-03",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15800.83
+    },
+    {
+      "date": "2026-03-04",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15911.23
+    },
+    {
+      "date": "2026-03-05",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15823.37
+    },
+    {
+      "date": "2026-03-06",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15617.98
+    },
+    {
+      "date": "2026-03-09",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15753.45
+    },
+    {
+      "date": "2026-03-10",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15728.38
+    },
+    {
+      "date": "2026-03-11",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15708.83
+    },
+    {
+      "date": "2026-03-12",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15472.62
+    },
+    {
+      "date": "2026-03-13",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15385.91
+    },
+    {
+      "date": "2026-03-16",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15540.93
+    },
+    {
+      "date": "2026-03-17",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15581.41
+    },
+    {
+      "date": "2026-03-18",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15366.13
+    },
+    {
+      "date": "2026-03-19",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15328.64
+    },
+    {
+      "date": "2026-03-20",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15070.35
+    },
+    {
+      "date": "2026-03-23",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15226.98
+    },
+    {
+      "date": "2026-03-24",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15176.38
+    },
+    {
+      "date": "2026-03-25",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15260.1
+    },
+    {
+      "date": "2026-03-26",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 14990.31
+    },
+    {
+      "date": "2026-03-27",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 14737.31
+    },
+    {
+      "date": "2026-03-30",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 14688.55
+    },
+    {
+      "date": "2026-03-31",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15111.06
+    },
+    {
+      "date": "2026-04-01",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15223.76
+    },
+    {
+      "date": "2026-04-02",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15237.33
+    },
+    {
+      "date": "2026-04-06",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15308.63
+    },
+    {
+      "date": "2026-04-07",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15315.3
+    },
+    {
+      "date": "2026-04-08",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15701.47
+    },
+    {
+      "date": "2026-04-09",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15791.17
+    },
+    {
+      "date": "2026-04-10",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15780.82
+    },
+    {
+      "date": "2026-04-13",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 15933.54
+    },
+    {
+      "date": "2026-04-14",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 16125.82
+    },
+    {
+      "date": "2026-04-15",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 16251.86
+    },
+    {
+      "date": "2026-04-16",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 16291.42
+    },
+    {
+      "date": "2026-04-17",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 16486.46
+    },
+    {
+      "date": "2026-04-20",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 16453.8
+    },
+    {
+      "date": "2026-04-21",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 16347.08
+    },
+    {
+      "date": "2026-04-22",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 16511.07
+    },
+    {
+      "date": "2026-04-23",
+      "strategy_equity": 11054.94,
+      "benchmark_equity": 16447.59
+    },
+    {
+      "date": "2026-04-24",
+      "strategy_equity": 11102.79,
+      "benchmark_equity": 16573.86
+    },
+    {
+      "date": "2026-04-27",
+      "strategy_equity": 11121.24,
+      "benchmark_equity": 16602.15
+    },
+    {
+      "date": "2026-04-28",
+      "strategy_equity": 11069.04,
+      "benchmark_equity": 16522.11
+    },
+    {
+      "date": "2026-04-29",
+      "strategy_equity": 11067.39,
+      "benchmark_equity": 16519.58
+    },
+    {
+      "date": "2026-04-30",
+      "strategy_equity": 11173.59,
+      "benchmark_equity": 16682.42
+    },
+    {
+      "date": "2026-05-01",
+      "strategy_equity": 11203.44,
+      "benchmark_equity": 16728.19
+    },
+    {
+      "date": "2026-05-04",
+      "strategy_equity": 11163.84,
+      "benchmark_equity": 16667.47
+    },
+    {
+      "date": "2026-05-05",
+      "strategy_equity": 11250.24,
+      "benchmark_equity": 16799.95
+    },
+    {
+      "date": "2026-05-06",
+      "strategy_equity": 11401.14,
+      "benchmark_equity": 17031.33
+    },
+    {
+      "date": "2026-05-07",
+      "strategy_equity": 11367.39,
+      "benchmark_equity": 16979.58
+    },
+    {
+      "date": "2026-05-08",
+      "strategy_equity": 11457.99,
+      "benchmark_equity": 17118.5
+    },
+    {
+      "date": "2026-05-11",
+      "strategy_equity": 11483.19,
+      "benchmark_equity": 17157.14
+    },
+    {
+      "date": "2026-05-12",
+      "strategy_equity": 11466.39,
+      "benchmark_equity": 17131.38
+    },
+    {
+      "date": "2026-05-13",
+      "strategy_equity": 11528.34,
+      "benchmark_equity": 17226.37
+    },
+    {
+      "date": "2026-05-14",
+      "strategy_equity": 11616.24,
+      "benchmark_equity": 17361.15
+    },
+    {
+      "date": "2026-05-15",
+      "strategy_equity": 11481.24,
+      "benchmark_equity": 17154.15
+    },
+    {
+      "date": "2026-05-18",
+      "strategy_equity": 11473.44,
+      "benchmark_equity": 17142.19
+    },
+    {
+      "date": "2026-05-19",
+      "strategy_equity": 11399.64,
+      "benchmark_equity": 17029.03
+    },
+    {
+      "date": "2026-05-20",
+      "strategy_equity": 11512.44,
+      "benchmark_equity": 17201.99
+    },
+    {
+      "date": "2026-05-21",
+      "strategy_equity": 11534.49,
+      "benchmark_equity": 17235.8
+    },
+    {
+      "date": "2026-05-22",
+      "strategy_equity": 11578.29,
+      "benchmark_equity": 17302.96
+    },
+    {
+      "date": "2026-05-26",
+      "strategy_equity": 11652.54,
+      "benchmark_equity": 17416.81
+    },
+    {
+      "date": "2026-05-27",
+      "strategy_equity": 11650.59,
+      "benchmark_equity": 17413.82
+    },
+    {
+      "date": "2026-05-28",
+      "strategy_equity": 11712.69,
+      "benchmark_equity": 17509.04
+    },
+    {
+      "date": "2026-05-29",
+      "strategy_equity": 11740.89,
+      "benchmark_equity": 17552.28
+    },
+    {
+      "date": "2026-06-01",
+      "strategy_equity": 11771.79,
+      "benchmark_equity": 17599.66
+    },
+    {
+      "date": "2026-06-02",
+      "strategy_equity": 11787.24,
+      "benchmark_equity": 17623.35
+    },
+    {
+      "date": "2026-06-03",
+      "strategy_equity": 11707.29,
+      "benchmark_equity": 17500.76
+    },
+    {
+      "date": "2026-06-04",
+      "strategy_equity": 11750.04,
+      "benchmark_equity": 17566.31
+    },
+    {
+      "date": "2026-06-05",
+      "strategy_equity": 11456.94,
+      "benchmark_equity": 17116.89
+    },
+    {
+      "date": "2026-06-08",
+      "strategy_equity": 11481.99,
+      "benchmark_equity": 17155.3
+    },
+    {
+      "date": "2026-06-09",
+      "strategy_equity": 11449.44,
+      "benchmark_equity": 17105.39
+    },
+    {
+      "date": "2026-06-10",
+      "strategy_equity": 11275.14,
+      "benchmark_equity": 16838.13
+    },
+    {
+      "date": "2026-06-11",
+      "strategy_equity": 11460.09,
+      "benchmark_equity": 17121.72
+    },
+    {
+      "date": "2026-06-12",
+      "strategy_equity": 11519.94,
+      "benchmark_equity": 17213.49
+    },
+    {
+      "date": "2026-06-15",
+      "strategy_equity": 11716.14,
+      "benchmark_equity": 17514.33
+    },
+    {
+      "date": "2026-06-16",
+      "strategy_equity": 11648.64,
+      "benchmark_equity": 17410.83
+    },
+    {
+      "date": "2026-06-17",
+      "strategy_equity": 11508.09,
+      "benchmark_equity": 17195.32
+    },
+    {
+      "date": "2026-06-18",
+      "strategy_equity": 11594.79,
+      "benchmark_equity": 17328.26
+    },
+    {
+      "date": "2026-06-22",
+      "strategy_equity": 11559.54,
+      "benchmark_equity": 17274.21
+    },
+    {
+      "date": "2026-06-23",
+      "strategy_equity": 11397.39,
+      "benchmark_equity": 17025.58
+    },
+    {
+      "date": "2026-06-24",
+      "strategy_equity": 11392.29,
+      "benchmark_equity": 17017.76
+    },
+    {
+      "date": "2026-06-25",
+      "strategy_equity": 11408.19,
+      "benchmark_equity": 17042.14
+    },
+    {
+      "date": "2026-06-26",
+      "strategy_equity": 11328.54,
+      "benchmark_equity": 16920.01
+    },
+    {
+      "date": "2026-06-29",
+      "strategy_equity": 11508.69,
+      "benchmark_equity": 17196.24
+    },
+    {
+      "date": "2026-06-30",
+      "strategy_equity": 11595.24,
+      "benchmark_equity": 17328.95
+    },
+    {
+      "date": "2026-07-01",
+      "strategy_equity": 11580.09,
+      "benchmark_equity": 17305.72
+    },
+    {
+      "date": "2026-07-02",
+      "strategy_equity": 11565.39,
+      "benchmark_equity": 17283.18
+    },
+    {
+      "date": "2026-07-06",
+      "strategy_equity": 11662.89,
+      "benchmark_equity": 17432.68
+    },
+    {
+      "date": "2026-07-07",
+      "strategy_equity": 11609.34,
+      "benchmark_equity": 17350.57
+    },
+    {
+      "date": "2026-07-08",
+      "strategy_equity": 11574.69,
+      "benchmark_equity": 17297.44
+    },
+    {
+      "date": "2026-07-09",
+      "strategy_equity": 11669.34,
+      "benchmark_equity": 17442.57
+    },
+    {
+      "date": "2026-07-10",
+      "strategy_equity": 11717.94,
+      "benchmark_equity": 17517.09
+    },
+    {
+      "date": "2026-07-13",
+      "strategy_equity": 11631.24,
+      "benchmark_equity": 17384.15
+    },
+    {
+      "date": "2026-07-14",
+      "strategy_equity": 11671.14,
+      "benchmark_equity": 17445.33
+    },
+    {
+      "date": "2026-07-15",
+      "strategy_equity": 11715.84,
+      "benchmark_equity": 17513.87
+    },
+    {
+      "date": "2026-07-16",
+      "strategy_equity": 11654.49,
+      "benchmark_equity": 17419.8
+    },
+    {
+      "date": "2026-07-17",
+      "strategy_equity": 11543.04,
+      "benchmark_equity": 17248.91
+    },
+    {
+      "date": "2026-07-20",
+      "strategy_equity": 11525.04,
+      "benchmark_equity": 17221.31
+    },
+    {
+      "date": "2026-07-21",
+      "strategy_equity": 11617.89,
+      "benchmark_equity": 17363.68
+    },
+    {
+      "date": "2026-07-22",
+      "strategy_equity": 11604.84,
+      "benchmark_equity": 17343.67
+    },
+    {
+      "date": "2026-07-23",
+      "strategy_equity": 11466.39,
+      "benchmark_equity": 17131.38
+    },
+    {
+      "date": "2026-07-24",
+      "strategy_equity": 11477.64,
+      "benchmark_equity": 17148.63
+    },
+    {
+      "date": "2026-07-27",
+      "strategy_equity": 11480.04,
+      "benchmark_equity": 17152.31
+    },
+    {
+      "date": "2026-07-28",
+      "strategy_equity": 11506.59,
+      "benchmark_equity": 17193.02
+    },
+    {
+      "date": "2026-07-29",
+      "strategy_equity": 11335.59,
+      "benchmark_equity": 16930.82
+    },
+    {
+      "date": "2026-07-30",
+      "strategy_equity": 11519.04,
+      "benchmark_equity": 17212.11
+    },
+    {
+      "date": "2026-07-31",
+      "strategy_equity": 11599.14,
+      "benchmark_equity": 17334.93
+    },
+    {
+      "date": "2026-08-03",
+      "strategy_equity": 11758.74,
+      "benchmark_equity": 17579.65
+    },
+    {
+      "date": "2026-08-04",
+      "strategy_equity": 11963.64,
+      "benchmark_equity": 17893.83
+    },
+    {
+      "date": "2026-08-05",
+      "strategy_equity": 11940.54,
+      "benchmark_equity": 17858.41
+    },
+    {
+      "date": "2026-08-06",
+      "strategy_equity": 11922.09,
+      "benchmark_equity": 17830.12
+    },
+    {
+      "date": "2026-08-07",
+      "strategy_equity": 11992.59,
+      "benchmark_equity": 17938.22
+    },
+    {
+      "date": "2026-08-10",
+      "strategy_equity": 11989.14,
+      "benchmark_equity": 17932.93
+    },
+    {
+      "date": "2026-08-11",
+      "strategy_equity": 11952.09,
+      "benchmark_equity": 17876.12
+    },
+    {
+      "date": "2026-08-12",
+      "strategy_equity": 11981.04,
+      "benchmark_equity": 17920.51
+    },
+    {
+      "date": "2026-08-13",
+      "strategy_equity": 12061.89,
+      "benchmark_equity": 18044.48
+    },
+    {
+      "date": "2026-08-14",
+      "strategy_equity": 12038.79,
+      "benchmark_equity": 18009.06
+    },
+    {
+      "date": "2026-08-17",
+      "strategy_equity": 11983.74,
+      "benchmark_equity": 17924.65
+    },
+    {
+      "date": "2026-08-18",
+      "strategy_equity": 11905.44,
+      "benchmark_equity": 17804.59
+    },
+    {
+      "date": "2026-08-19",
+      "strategy_equity": 11929.59,
+      "benchmark_equity": 17841.62
+    },
+    {
+      "date": "2026-08-20",
+      "strategy_equity": 11832.69,
+      "benchmark_equity": 17693.04
+    },
+    {
+      "date": "2026-08-21",
+      "strategy_equity": 11879.49,
+      "benchmark_equity": 17764.8
+    },
+    {
+      "date": "2026-08-24",
+      "strategy_equity": 11845.74,
+      "benchmark_equity": 17713.05
+    },
+    {
+      "date": "2026-08-25",
+      "strategy_equity": 11882.34,
+      "benchmark_equity": 17769.17
+    },
+    {
+      "date": "2026-08-26",
+      "strategy_equity": 11884.89,
+      "benchmark_equity": 17773.08
+    },
+    {
+      "date": "2026-08-27",
+      "strategy_equity": 11960.19,
+      "benchmark_equity": 17888.54
+    },
+    {
+      "date": "2026-08-28",
+      "strategy_equity": 11933.94,
+      "benchmark_equity": 17848.29
+    },
+    {
+      "date": "2026-08-31",
+      "strategy_equity": 11899.44,
+      "benchmark_equity": 17795.39
+    },
+    {
+      "date": "2026-09-01",
+      "strategy_equity": 11820.39,
+      "benchmark_equity": 17674.18
+    },
+    {
+      "date": "2026-09-02",
+      "strategy_equity": 11871.09,
+      "benchmark_equity": 17751.92
+    },
+    {
+      "date": "2026-09-03",
+      "strategy_equity": 11991.24,
+      "benchmark_equity": 17936.15
+    },
+    {
+      "date": "2026-09-04",
+      "strategy_equity": 11946.54,
+      "benchmark_equity": 17867.61
+    },
+    {
+      "date": "2026-09-08",
+      "strategy_equity": 11883.09,
+      "benchmark_equity": 17770.32
+    },
+    {
+      "date": "2026-09-09",
+      "strategy_equity": 11829.69,
+      "benchmark_equity": 17688.44
+    },
+    {
+      "date": "2026-09-10",
+      "strategy_equity": 11761.14,
+      "benchmark_equity": 17583.33
+    },
+    {
+      "date": "2026-09-11",
+      "strategy_equity": 11858.04,
+      "benchmark_equity": 17731.91
+    },
+    {
+      "date": "2026-09-14",
+      "strategy_equity": 11806.89,
+      "benchmark_equity": 17653.48
+    },
+    {
+      "date": "2026-09-15",
+      "strategy_equity": 11754.54,
+      "benchmark_equity": 17573.21
+    },
+    {
+      "date": "2026-09-16",
+      "strategy_equity": 11704.44,
+      "benchmark_equity": 17496.39
+    },
+    {
+      "date": "2026-09-17",
+      "strategy_equity": 11832.69,
+      "benchmark_equity": 17693.04
+    },
+    {
+      "date": "2026-09-18",
+      "strategy_equity": 11819.04,
+      "benchmark_equity": 17672.11
+    },
+    {
+      "date": "2026-09-21",
+      "strategy_equity": 11996.19,
+      "benchmark_equity": 17943.74
+    },
+    {
+      "date": "2026-09-22",
+      "strategy_equity": 11994.39,
+      "benchmark_equity": 17940.98
+    },
+    {
+      "date": "2026-09-23",
+      "strategy_equity": 11910.84,
+      "benchmark_equity": 17812.87
+    },
+    {
+      "date": "2026-09-24",
+      "strategy_equity": 11901.39,
+      "benchmark_equity": 17798.38
+    },
+    {
+      "date": "2026-09-25",
+      "strategy_equity": 11963.94,
+      "benchmark_equity": 17894.29
+    },
+    {
+      "date": "2026-09-28",
+      "strategy_equity": 11877.84,
+      "benchmark_equity": 17762.27
+    },
+    {
+      "date": "2026-09-29",
+      "strategy_equity": 11856.69,
+      "benchmark_equity": 17729.84
+    },
+    {
+      "date": "2026-09-30",
+      "strategy_equity": 11833.14,
+      "benchmark_equity": 17693.73
+    },
+    {
+      "date": "2026-10-01",
+      "strategy_equity": 11853.54,
+      "benchmark_equity": 17725.01
+    },
+    {
+      "date": "2026-10-02",
+      "strategy_equity": 11938.29,
+      "benchmark_equity": 17854.96
+    },
+    {
+      "date": "2026-10-05",
+      "strategy_equity": 12016.14,
+      "benchmark_equity": 17974.33
+    },
+    {
+      "date": "2026-10-06",
+      "strategy_equity": 12080.04,
+      "benchmark_equity": 18072.31
+    },
+    {
+      "date": "2026-10-07",
+      "strategy_equity": 12051.99,
+      "benchmark_equity": 18029.3
+    },
+    {
+      "date": "2026-10-08",
+      "strategy_equity": 12002.64,
+      "benchmark_equity": 17953.63
+    },
+    {
+      "date": "2026-10-09",
+      "strategy_equity": 12072.24,
+      "benchmark_equity": 18060.35
+    },
+    {
+      "date": "2026-10-12",
+      "strategy_equity": 12065.19,
+      "benchmark_equity": 18049.54
+    },
+    {
+      "date": "2026-10-13",
+      "strategy_equity": 12063.84,
+      "benchmark_equity": 18047.47
+    },
+    {
+      "date": "2026-10-14",
+      "strategy_equity": 11937.69,
+      "benchmark_equity": 17854.04
+    },
+    {
+      "date": "2026-10-15",
+      "strategy_equity": 11970.54,
+      "benchmark_equity": 17904.41
+    },
+    {
+      "date": "2026-10-16",
+      "strategy_equity": 11842.44,
+      "benchmark_equity": 17707.99
+    },
+    {
+      "date": "2026-10-19",
+      "strategy_equity": 11890.89,
+      "benchmark_equity": 17782.28
+    },
+    {
+      "date": "2026-10-20",
+      "strategy_equity": 11929.44,
+      "benchmark_equity": 17841.39
+    },
+    {
+      "date": "2026-10-21",
+      "strategy_equity": 11990.04,
+      "benchmark_equity": 17934.31
+    },
+    {
+      "date": "2026-10-22",
+      "strategy_equity": 11853.09,
+      "benchmark_equity": 17724.32
+    },
+    {
+      "date": "2026-10-23",
+      "strategy_equity": 11793.24,
+      "benchmark_equity": 17632.55
+    },
+    {
+      "date": "2026-10-26",
+      "strategy_equity": 11874.24,
+      "benchmark_equity": 17756.75
+    },
+    {
+      "date": "2026-10-27",
+      "strategy_equity": 11938.59,
+      "benchmark_equity": 17855.42
+    },
+    {
+      "date": "2026-10-28",
+      "strategy_equity": 11978.34,
+      "benchmark_equity": 17916.37
+    },
+    {
+      "date": "2026-10-29",
+      "strategy_equity": 11934.09,
+      "benchmark_equity": 17848.52
+    },
+    {
+      "date": "2026-10-30",
+      "strategy_equity": 11729.49,
+      "benchmark_equity": 17534.8
+    },
+    {
+      "date": "2026-11-02",
+      "strategy_equity": 11675.19,
+      "benchmark_equity": 17451.54
+    },
+    {
+      "date": "2026-11-03",
+      "strategy_equity": 11708.94,
+      "benchmark_equity": 17503.29
+    },
+    {
+      "date": "2026-11-04",
+      "strategy_equity": 11895.84,
+      "benchmark_equity": 17789.87
+    },
+    {
+      "date": "2026-11-05",
+      "strategy_equity": 11388.69,
+      "benchmark_equity": 17012.24
+    },
+    {
+      "date": "2026-11-06",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 17064.91
+    },
+    {
+      "date": "2026-11-09",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 17465.11
+    },
+    {
+      "date": "2026-11-10",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 17401.4
+    },
+    {
+      "date": "2026-11-11",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 17628.87
+    },
+    {
+      "date": "2026-11-12",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 17567.0
+    },
+    {
+      "date": "2026-11-13",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 17503.75
+    },
+    {
+      "date": "2026-11-16",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 17172.09
+    },
+    {
+      "date": "2026-11-17",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 16999.36
+    },
+    {
+      "date": "2026-11-18",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 16947.84
+    },
+    {
+      "date": "2026-11-19",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 16618.25
+    },
+    {
+      "date": "2026-11-20",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 16018.87
+    },
+    {
+      "date": "2026-11-23",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 16765.91
+    },
+    {
+      "date": "2026-11-24",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 16685.18
+    },
+    {
+      "date": "2026-11-25",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 16637.34
+    },
+    {
+      "date": "2026-11-27",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 16904.6
+    },
+    {
+      "date": "2026-11-30",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 17010.4
+    },
+    {
+      "date": "2026-12-01",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 17151.39
+    },
+    {
+      "date": "2026-12-02",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 17147.02
+    },
+    {
+      "date": "2026-12-03",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 17154.38
+    },
+    {
+      "date": "2026-12-04",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 16899.08
+    },
+    {
+      "date": "2026-12-07",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 16739.46
+    },
+    {
+      "date": "2026-12-08",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 16813.52
+    },
+    {
+      "date": "2026-12-09",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 16822.49
+    },
+    {
+      "date": "2026-12-10",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 16333.74
+    },
+    {
+      "date": "2026-12-11",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 16374.91
+    },
+    {
+      "date": "2026-12-14",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 16194.13
+    },
+    {
+      "date": "2026-12-15",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 15990.35
+    },
+    {
+      "date": "2026-12-16",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 16164.69
+    },
+    {
+      "date": "2026-12-17",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 16693.46
+    },
+    {
+      "date": "2026-12-18",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 16883.21
+    },
+    {
+      "date": "2026-12-21",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 16977.28
+    },
+    {
+      "date": "2026-12-22",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 16913.34
+    },
+    {
+      "date": "2026-12-23",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 17045.36
+    },
+    {
+      "date": "2026-12-24",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 17178.53
+    },
+    {
+      "date": "2026-12-28",
+      "strategy_equity": 11415.99,
+      "benchmark_equity": 17140.58
     }
   ],
   "trades": [
     {
-      "date": "2025-03-12",
+      "date": "2022-04-05",
       "side": "buy",
-      "shares": 97,
-      "fill_price": 102.55
+      "shares": 21,
+      "fill_price": 455.22
     },
     {
-      "date": "2025-04-03",
+      "date": "2022-05-03",
       "side": "sell",
-      "shares": 97,
-      "fill_price": 100.01
+      "shares": 21,
+      "fill_price": 415.01
     },
     {
-      "date": "2025-06-02",
+      "date": "2022-08-03",
       "side": "buy",
-      "shares": 95,
-      "fill_price": 101.73
+      "shares": 22,
+      "fill_price": 410.3
     },
     {
-      "date": "2025-09-18",
+      "date": "2022-09-19",
       "side": "sell",
-      "shares": 95,
-      "fill_price": 119.73
+      "shares": 22,
+      "fill_price": 382.26
     },
     {
-      "date": "2025-09-24",
+      "date": "2022-11-14",
       "side": "buy",
-      "shares": 96,
-      "fill_price": 119.17
+      "shares": 21,
+      "fill_price": 396.66
     },
     {
-      "date": "2025-11-26",
+      "date": "2023-01-04",
       "side": "sell",
-      "shares": 96,
-      "fill_price": 115.46
+      "shares": 21,
+      "fill_price": 383.18
     },
     {
-      "date": "2025-12-22",
+      "date": "2023-01-31",
       "side": "buy",
-      "shares": 88,
-      "fill_price": 125.07
+      "shares": 20,
+      "fill_price": 401.13
     },
     {
-      "date": "2026-01-26",
+      "date": "2023-03-15",
       "side": "sell",
-      "shares": 88,
-      "fill_price": 115.03
+      "shares": 20,
+      "fill_price": 385.89
+    },
+    {
+      "date": "2023-04-17",
+      "side": "buy",
+      "shares": 19,
+      "fill_price": 412.37
+    },
+    {
+      "date": "2023-08-29",
+      "side": "sell",
+      "shares": 19,
+      "fill_price": 442.65
+    },
+    {
+      "date": "2023-11-21",
+      "side": "buy",
+      "shares": 18,
+      "fill_price": 453.18
+    },
+    {
+      "date": "2024-04-26",
+      "side": "sell",
+      "shares": 18,
+      "fill_price": 506.35
+    },
+    {
+      "date": "2024-05-21",
+      "side": "buy",
+      "shares": 17,
+      "fill_price": 529.28
+    },
+    {
+      "date": "2024-08-12",
+      "side": "sell",
+      "shares": 17,
+      "fill_price": 534.21
+    },
+    {
+      "date": "2024-09-04",
+      "side": "buy",
+      "shares": 17,
+      "fill_price": 550.2
+    },
+    {
+      "date": "2025-01-14",
+      "side": "sell",
+      "shares": 17,
+      "fill_price": 584.36
+    },
+    {
+      "date": "2025-02-10",
+      "side": "buy",
+      "shares": 16,
+      "fill_price": 604.03
+    },
+    {
+      "date": "2025-03-10",
+      "side": "sell",
+      "shares": 16,
+      "fill_price": 567.59
+    },
+    {
+      "date": "2025-05-15",
+      "side": "buy",
+      "shares": 16,
+      "fill_price": 585.56
+    },
+    {
+      "date": "2026-03-02",
+      "side": "sell",
+      "shares": 16,
+      "fill_price": 678.7
+    },
+    {
+      "date": "2026-04-24",
+      "side": "buy",
+      "shares": 15,
+      "fill_price": 710.75
+    },
+    {
+      "date": "2026-11-06",
+      "side": "sell",
+      "shares": 15,
+      "fill_price": 734.82
     }
   ]
 }

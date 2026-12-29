@@ -649,8 +649,10 @@ th[aria-sort="descending"] button::after {
   color: var(--muted);
 }
 
-.columns a {
-  color: var(--text);
+.contribute {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
 }
 
 /* Tablet */

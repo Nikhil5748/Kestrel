@@ -4,8 +4,22 @@ A small trading bot prototype: a moving-average strategy and simulated order acc
 Python 3.10+ and the standard library only. Run all commands from the repo root. If your
 machine has only `python3`, use it in place of `python`.
 
+## Open the app
+
+On a Mac, double-click `Open Kestrel.command`. On any computer, run:
+
+```bash
+python app.py
+```
+
+The dashboard opens in your browser. To fetch the latest SPY prices and rerun the backtest
+first, run `python app.py --update`. This needs internet but no account, and it never places
+an order. Press Control+C in the terminal window to stop.
+
 ## Files
 
+- `app.py`: opens the dashboard, with an optional results update.
+- `Open Kestrel.command`: double-click launcher for Mac.
 - `strategy.py`: moving-average signal (strategy version `v1`).
 - `trade.py`: CLI, simulated order accounting, and historical snapshot export.
 - `contract.py`: shared JSON contract (schema version 1), validation, and snapshot writer.
@@ -24,8 +38,9 @@ machine has only `python3`, use it in place of `python`.
 
 Dashboard owner publishes the dashboard from `docs/`. Expected published link:
 <https://nikhil5748.github.io/Kestrel/> (confirm it after GitHub Pages is enabled).
-The backend never edits `docs/`. The backend exports sanitized JSON snapshots under `data/`;
-the dashboard owner copies the sanitized snapshots to `docs/data/`.
+The backend exports sanitized JSON snapshots under `data/`. `python app.py --update` checks
+them against the contract and copies them to `docs/data/`, and the dashboard owner commits
+the result. It skips a snapshot that ends earlier than the one already on the dashboard.
 
 ## Commands
 

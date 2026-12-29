@@ -204,9 +204,11 @@ function filterByRange(equity, range) {
 
 const isDemo = (data) => /\bdemo\b/i.test(data.strategy_version);
 
+// A snapshot can be exported again without new results, so judge by its last record.
 function isStale(data) {
-  if (data.mode !== "forward_paper" || data.status !== "active" || !data.updated_at) return false;
-  return Date.now() - Date.parse(data.updated_at) > STALE_AFTER_DAYS * 86400000;
+  const last = data.equity[data.equity.length - 1];
+  if (data.mode !== "forward_paper" || data.status !== "active" || !last) return false;
+  return Date.now() - parseDate(last.date) > STALE_AFTER_DAYS * 86400000;
 }
 
 /* Charts */
@@ -611,7 +613,7 @@ function renderData(data) {
   }
   if (isStale(data)) {
     notices.push({
-      text: `This snapshot was last updated on ${formatTimestamp(data.updated_at)}. Forward results are meant to update weekly, so newer results may be missing.`,
+      text: `The latest result here is from ${formatDate(data.equity[data.equity.length - 1].date)}. Forward results are meant to update weekly, so newer results may be missing.`,
     });
   }
   if (data.mode === "forward_paper" && data.status === "pending") {
