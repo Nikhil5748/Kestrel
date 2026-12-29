@@ -34,6 +34,8 @@ API_KEY_ENV = "ALPACA_API_KEY_ID"
 API_SECRET_ENV = "ALPACA_API_SECRET_KEY"
 MARKET_TZ = ZoneInfo("America/New_York")
 MAX_CLIENT_ORDER_ID = 48
+# Broker order statuses after which an order cannot fill any further.
+FINISHED_STATUSES = ("filled", "canceled", "expired")
 Transport = Callable[[str, str, Mapping[str, str], bytes | None, float], tuple[int, bytes]]
 
 
@@ -197,14 +199,22 @@ def stable_client_order_id(strategy_version: Any, symbol: Any, session_date: Any
     return value
 
 
-def build_order_payload(*, symbol: Any, qty: int, side: str, client_order_id: str) -> dict[str, Any]:
+def build_order_payload(
+    *,
+    symbol: Any,
+    qty: int,
+    side: str,
+    client_order_id: str,
+    limit_price: Decimal | None = None,
+) -> dict[str, Any]:
+    """Build a day order: a market order, or a limit order when a limit price is given."""
     if side not in ("buy", "sell"):
         raise ValueError("side must be buy or sell")
     if not isinstance(qty, int) or isinstance(qty, bool) or qty <= 0:
         raise ValueError("qty must be a positive whole number")
     if not symbol or not str(symbol).strip():
         raise ValueError("symbol is required")
-    return {
+    payload = {
         "symbol": str(symbol).upper(),
         "qty": str(qty),
         "side": side,
@@ -212,6 +222,12 @@ def build_order_payload(*, symbol: Any, qty: int, side: str, client_order_id: st
         "time_in_force": "day",
         "client_order_id": client_order_id,
     }
+    if limit_price is not None:
+        if not isinstance(limit_price, Decimal) or not limit_price.is_finite() or limit_price <= 0:
+            raise ValueError("limit_price must be a positive Decimal")
+        payload["type"] = "limit"
+        payload["limit_price"] = str(limit_price)
+    return payload
 
 
 @dataclass(frozen=True)
@@ -327,12 +343,17 @@ def format_order(order: Mapping[str, Any]) -> str:
         f"side={order.get('side', '-')} qty={order.get('qty', '-')} "
         f"filled_qty={order.get('filled_qty', '0')} "
         f"filled_avg_price={order.get('filled_avg_price', '-')}"
+        + (f" limit_price={order['limit_price']}" if order.get("limit_price") else "")
     )
 
 
 def filled_trade_record(order: Mapping[str, Any]) -> dict[str, Any] | None:
-    """Return a contract trade record for a fully filled broker order."""
-    if not isinstance(order, Mapping) or order.get("status") != "filled":
+    """Return a contract trade record for the shares a finished broker order filled.
+
+    An order that ended part filled (a limit order can expire that way) records
+    only the shares that filled.
+    """
+    if not isinstance(order, Mapping) or order.get("status") not in FINISHED_STATUSES:
         return None
     try:
         filled_qty = Decimal(str(order.get("filled_qty")))

@@ -176,9 +176,13 @@ benchmark return 71.41%, max drawdown 22.01%. Sanitized export:
 
 - Local SPY bars must have 50 warm-up bars plus completed sessions. The run refuses stale
   data (the latest bar must match the last completed US session from the broker calendar).
-- The signal uses closes through the latest completed bar. On an open market day it sends a
-  market order for the current paper session. On a closed market it sends no order: before
-  the start it exports a `pending` snapshot, and after the start it keeps the active state.
+- The signal uses closes through the latest completed bar. On an open market day it sends
+  an order for the current paper session. On a closed market it sends no order: before the
+  start it exports a `pending` snapshot, and after the start it keeps the active state.
+- A buy is a limit order priced 2% above the last close, for as many whole shares as the
+  account's cash covers at that price. The broker never fills above the limit, so a buy
+  cannot cost more than cash (no leverage). A buy that does not fill expires at the close,
+  and the next session decides again. A sell is a market order for the whole position.
 - Each intended session order uses a stable client order id
   (`kestrel-<version>-<symbol>-<session>-<side>`). The broker is looked up by that id before
   any submit or retry, so a repeated run or an ambiguous timeout cannot create a duplicate.

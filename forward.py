@@ -4,8 +4,9 @@ The tracked run starts on the first eligible open session. On each run:
 
 - local SPY bars hold 50 warm-up bars plus completed sessions;
 - the 20/50 signal uses closes through the latest completed bar;
-- a market order is sent through Alpaca paper only, with a stable client
-  order id so a repeated run or timeout cannot create a duplicate;
+- an order is sent through Alpaca paper only, with a stable client order id
+  so a repeated run or timeout cannot create a duplicate. A buy is a limit
+  order sized so that it cannot cost more than the account's cash;
 - every decision, including no-trade decisions, is written to the state file;
 - the snapshot follows the shared JSON contract (mode ``forward_paper``).
 
@@ -24,7 +25,7 @@ import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, fields
 from datetime import date, datetime, timedelta
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_DOWN, Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
@@ -37,6 +38,10 @@ from strategy import target_position
 WAITING_STATUSES = ("new", "accepted", "pending_new", "partially_filled")
 FILL_CHECKS = 5
 FILL_CHECK_DELAY = 1.0
+# A buy may pay at most this far above the last close. Shares are sized at that
+# price, so a buy cannot cost more than the cash in the account (no leverage).
+BUY_LIMIT_BUFFER = Decimal("0.02")
+CENT = Decimal("0.01")
 
 
 @dataclass
@@ -151,6 +156,7 @@ def _decision_record(
     shares: int,
     reason: str,
     client_order_id: str | None = None,
+    limit_price: Decimal | None = None,
 ) -> dict[str, Any]:
     record: dict[str, Any] = {
         "session": session_date.isoformat(),
@@ -162,7 +168,25 @@ def _decision_record(
     }
     if client_order_id is not None:
         record["client_order_id"] = client_order_id
+    if limit_price is not None:
+        record["limit_price"] = float(limit_price)
     return record
+
+
+def _buy_plan(account: Mapping[str, Any], last_close: Decimal) -> tuple[int, Decimal]:
+    """Return the whole shares to buy and the most to pay for each.
+
+    Sizing at the limit price keeps the cost within cash even when the market
+    opens above the last close.
+    """
+    limit_price = (last_close * (1 + BUY_LIMIT_BUFFER)).quantize(CENT, rounding=ROUND_DOWN)
+    try:
+        cash = Decimal(str(account.get("cash")))
+    except (InvalidOperation, ValueError):
+        return 0, limit_price
+    if not cash.is_finite() or cash <= 0 or limit_price <= 0:
+        return 0, limit_price
+    return int(cash // limit_price), limit_price
 
 
 def _session_order_id(state: ForwardState, session_date: date) -> str | None:
@@ -266,19 +290,17 @@ def run_forward(
     reason = "target_unchanged"
     shares = 0
     client_order_id: str | None = None
+    limit_price: Decimal | None = None
     if pending_orders:
         reason = "pending_order"
     elif target is None:
         reason = "no_signal"
     elif target and held <= 0:
-        try:
-            cash = Decimal(str(account.get("cash", account.get("buying_power", "0"))))
-        except (InvalidOperation, ValueError):
-            cash = Decimal("0")
-        shares = int(cash // signal_bar.close) if cash > 0 else 0
+        shares, buy_limit = _buy_plan(account, signal_bar.close)
         if shares > 0:
             action = "buy"
             reason = "target_long"
+            limit_price = buy_limit
         else:
             reason = "insufficient_cash"
     elif not target and held > 0:
@@ -295,16 +317,21 @@ def run_forward(
             working.strategy_version, working.symbol, session_date, action
         )
         payload = paper.build_order_payload(
-            symbol=working.symbol, qty=shares, side=action, client_order_id=client_order_id
+            symbol=working.symbol,
+            qty=shares,
+            side=action,
+            client_order_id=client_order_id,
+            limit_price=limit_price,
         )
         result = paper.ensure_order(client, payload, dry_run=dry_run, sleep=sleep)
         order = result.order
         lines.append(
             f"order {action} {shares} {working.symbol} "
-            f"client_order_id={client_order_id}: {result.outcome}"
+            + (f"limit {limit_price} " if limit_price is not None else "")
+            + f"client_order_id={client_order_id}: {result.outcome}"
         )
         if not dry_run and order is not None and order.get("id"):
-            # A market order usually fills within seconds, so wait briefly for it.
+            # An order usually fills within seconds, so wait briefly for it.
             for check in range(FILL_CHECKS):
                 if check:
                     sleep(FILL_CHECK_DELAY)
@@ -322,7 +349,8 @@ def run_forward(
     # A repeat run without a new order keeps the session's original order decision.
     if client_order_id is not None or placed_order_id is None:
         decision = _decision_record(
-            session_date, signal_bar.day, target, action, shares, reason, client_order_id
+            session_date, signal_bar.day, target, action, shares, reason, client_order_id,
+            limit_price,
         )
         working.decisions = _upsert_by(
             working.decisions, "session", session_date.isoformat(), decision
