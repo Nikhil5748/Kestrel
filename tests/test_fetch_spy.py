@@ -20,7 +20,7 @@ def stamp(day: date) -> int:
     return int(datetime(day.year, day.month, day.day, 14, 30, tzinfo=timezone.utc).timestamp())
 
 
-def make_payload(bars):
+def make_payload(bars, **summary):
     stamps = [stamp(day) for day, *_ in bars]
     quote = {
         "open": [values[0] for _, *values in bars],
@@ -33,7 +33,7 @@ def make_payload(bars):
         "chart": {
             "result": [
                 {
-                    "meta": {"currency": "USD", "symbol": "SPY"},
+                    "meta": {"currency": "USD", "symbol": "SPY", **summary},
                     "timestamp": stamps,
                     "indicators": {"quote": [quote]},
                 }
@@ -66,6 +66,35 @@ class ParseChartTests(unittest.TestCase):
         bars[3] = (bars[3][0], -1.0, 101.5, 99.25, 100.5, 12345.0)
         rows, _ = fetch_spy.parse_chart(make_payload(bars), cutoff=bars[-1][0])
         self.assertEqual(len(rows), 53)
+
+    def test_missing_latest_close_comes_from_the_feed_summary(self):
+        bars = sample_bars(55)
+        day = bars[-1][0]
+        bars[-1] = (day, 100.0, 103.0, 99.0, None, 12345.0)
+        session_end = stamp(day) + 6 * 3600 + 1800
+        payload = make_payload(bars, regularMarketTime=session_end, regularMarketPrice=102.75)
+        rows, _ = fetch_spy.parse_chart(payload, cutoff=day)
+        self.assertEqual(len(rows), 55)
+        self.assertEqual(rows[-1]["date"], day.isoformat())
+        self.assertEqual(rows[-1]["close"], "102.75")
+
+    def test_incomplete_latest_bar_is_an_error(self):
+        bars = sample_bars(55)
+        day = bars[-1][0]
+        bars[-1] = (day, 100.0, 103.0, 99.0, None, 12345.0)
+        earlier_session = stamp(bars[-2][0])
+        payloads = {
+            "no summary": make_payload(bars),
+            "summary for another day": make_payload(
+                bars, regularMarketTime=earlier_session, regularMarketPrice=102.75
+            ),
+        }
+        for name, payload in payloads.items():
+            with self.subTest(name), self.assertRaisesRegex(fetch_spy.FeedError, str(day)):
+                fetch_spy.parse_chart(payload, cutoff=day)
+        # The same bar is ignored when it falls after the cutoff.
+        rows, _ = fetch_spy.parse_chart(payloads["no summary"], cutoff=bars[-2][0])
+        self.assertEqual(rows[-1]["date"], bars[-2][0].isoformat())
 
     def test_too_few_rows_is_an_error(self):
         bars = sample_bars(50)

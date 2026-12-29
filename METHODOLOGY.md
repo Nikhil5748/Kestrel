@@ -24,7 +24,9 @@ The strategy rule is locked as version `v1` before viewing held-out results.
 - **Bars:** 1,254 daily bars from 2021-12-29 to 2026-12-28.
 - **Completed bar cutoff:** 2026-12-28. `fetch_spy.py` excludes the current UTC date by
   default so an in-progress session never enters the file; the recorded cutoff is the last
-  bar kept.
+  bar kept. The feed can omit the latest close for some hours after a session. The fetch
+  then takes that close from the feed's own session summary, and fails if it cannot, so it
+  never writes a series that silently stops a day early.
 - **Warm-up:** 50 bars (2021-12-29 to 2022-03-10). Warm-up bars cannot trade.
 - **Evaluation dates:** 2022-03-11 to 2026-12-28 (1,204 bars).
 - **Execution model:** the signal for each evaluation bar uses closes through the previous
@@ -66,7 +68,8 @@ fixture in `sample_data/` is only for mechanics tests.
   looked up by this id before the first submit and before every retry after a timeout. A
   repeated run reuses the existing order.
 - **Fills:** recorded from broker order status (`filled_qty`, `filled_avg_price`, `filled_at`),
-  only for fully filled orders.
+  only for fully filled orders. A run waits a few seconds for its order to fill. A fill that
+  arrives later is recorded by the next run.
 - **Equity marks:** strategy equity from the paper account; benchmark equity marked with the
   latest completed local SPY close. Returns and drawdown use the same formulas as the
   historical export.

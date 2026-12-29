@@ -55,6 +55,15 @@ def _format_price(value: float) -> str:
     return text or "0"
 
 
+def _last_session_close(meta: Any) -> tuple[date, float] | None:
+    """Return the day and closing price of the latest session in the feed summary."""
+    try:
+        moment = datetime.fromtimestamp(int(meta["regularMarketTime"]), tz=timezone.utc)
+        return moment.date(), float(meta["regularMarketPrice"])
+    except (KeyError, TypeError, ValueError, OverflowError, OSError):
+        return None
+
+
 def parse_chart(payload: dict[str, Any], *, cutoff: date) -> tuple[list[dict[str, str]], dict[str, Any]]:
     """Turn a Yahoo chart payload into canonical CSV rows plus feed metadata."""
     try:
@@ -67,12 +76,19 @@ def parse_chart(payload: dict[str, Any], *, cutoff: date) -> tuple[list[dict[str
     series = [quote.get(key) for key in ("open", "high", "low", "close", "volume")]
     if not all(isinstance(values, list) and len(values) == len(timestamps) for values in series):
         raise FeedError("chart series are missing or not aligned")
+    last_session = _last_session_close(meta)
+    latest_day: date | None = None
     rows: list[dict[str, str]] = []
     for stamp, open_, high, low, close, volume in zip(timestamps, *series):
-        if None in (open_, high, low, close, volume):
-            continue
         day = datetime.fromtimestamp(int(stamp), tz=timezone.utc).date()
         if day > cutoff:
+            continue
+        if latest_day is None or day > latest_day:
+            latest_day = day
+        # The feed can leave the close out of the latest bar for hours after a session.
+        if close is None and last_session is not None and last_session[0] == day:
+            close = last_session[1]
+        if None in (open_, high, low, close, volume):
             continue
         prices = [float(open_), float(high), float(low), float(close)]
         if any(not math.isfinite(value) or value <= 0 for value in prices):
@@ -96,6 +112,9 @@ def parse_chart(payload: dict[str, Any], *, cutoff: date) -> tuple[list[dict[str
             unique[-1] = row
         else:
             unique.append(row)
+    # Dropping the newest bar would pass off an older series as the latest one.
+    if unique and latest_day is not None and unique[-1]["date"] != latest_day.isoformat():
+        raise FeedError(f"the feed has no complete bar for {latest_day} yet; try again later")
     if len(unique) < MIN_BARS:
         raise FeedError(f"need at least {MIN_BARS} completed bars, got {len(unique)}")
     return unique, meta

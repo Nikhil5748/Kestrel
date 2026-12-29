@@ -228,6 +228,73 @@ class RunForwardTests(unittest.TestCase):
         self.assertEqual(closed_broker.submissions, [])
         self.assertIs(outcome.state, started.state)
 
+    def test_waits_briefly_for_an_order_to_fill(self):
+        class DelayedBroker(FakeBroker):
+            """Reports an order as accepted until its third status check."""
+
+            checks = 0
+
+            def get_order(self, order_id):
+                order = dict(super().get_order(order_id))
+                self.checks += 1
+                if self.checks < 3:
+                    order.update(status="accepted", filled_qty="0", filled_avg_price=None)
+                return order
+
+        waits = []
+        outcome = forward.run_forward(
+            DelayedBroker(fill_price="200.00"),
+            make_bars(last_close="200"),
+            forward.default_state(),
+            sleep=waits.append,
+        )
+        self.assertEqual(waits, [forward.FILL_CHECK_DELAY] * 2)
+        self.assertEqual(outcome.snapshot["trade_count"], 1)
+
+    def test_fill_that_arrives_after_the_run_is_recorded_later(self):
+        class SlowBroker(FakeBroker):
+            """Accepts orders at once and fills them only when fill() is called."""
+
+            def submit_order(self, payload):
+                order = super().submit_order(payload)
+                self.filled_order = dict(order)
+                order.update(status="accepted", filled_qty="0", filled_avg_price=None, filled_at=None)
+                self.open_orders = [order]
+                return order
+
+            def fill(self):
+                self.orders[self.filled_order["client_order_id"]] = self.filled_order
+                self.open_orders = []
+                self.positions = [{"symbol": "SPY", "qty": self.filled_order["qty"]}]
+                self.cash = "0.00"
+
+        bars = make_bars(last_close="200")
+        stale_bars = make_bars(last_close="200", end=date(2026, 12, 23))
+        for name, is_open, later_bars in (
+            ("market open", True, bars),
+            ("market closed", False, bars),
+            ("stale data", True, stale_bars),
+        ):
+            with self.subTest(name):
+                broker = SlowBroker(fill_price="200.00")
+                waits = []
+                first = forward.run_forward(
+                    broker, bars, forward.default_state(), sleep=waits.append
+                )
+                self.assertEqual(first.snapshot["trade_count"], 0)
+                self.assertEqual(len(waits), forward.FILL_CHECKS - 1)
+                # A repeat run while the order is open must not lose track of it.
+                waiting = forward.run_forward(broker, later_bars, first.state)
+                self.assertEqual(waiting.snapshot["trade_count"], 0)
+                self.assertEqual(waiting.state.decisions[0]["action"], "buy")
+                broker.fill()
+                broker.is_open = is_open
+                later = forward.run_forward(broker, later_bars, waiting.state)
+                contract.validate_snapshot(later.snapshot)
+                self.assertEqual(later.snapshot["trade_count"], 1)
+                self.assertEqual(len(later.state.recorded_fills), 1)
+                self.assertEqual(len(broker.submissions), 1)
+
     def test_dry_run_does_not_submit_or_mutate_state(self):
         state = forward.default_state()
         broker = FakeBroker(fill_price="200.00")
