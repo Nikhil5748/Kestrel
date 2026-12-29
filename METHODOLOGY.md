@@ -61,15 +61,23 @@ fixture in `sample_data/` is only for mechanics tests.
 - **Data:** local SPY daily bars with 50 warm-up bars plus completed sessions. The latest bar
   must equal the last completed US session from the broker calendar; otherwise no trade is
   made.
-- **Order rule:** market order for whole shares on the current paper session. Buy when the
+- **Order rule:** one day order for whole shares on the current paper session. Buy when the
   target is long and the account is flat; sell the whole position when the target is flat.
   Pending orders block new orders.
+- **No leverage:** a buy is a limit order priced 2% above the latest completed close, for
+  `floor(cash / limit price)` shares. The broker never fills above the limit, so the cost
+  stays within the account's cash even when the market opens higher. Margin buying power is
+  never used. A buy that does not fill (the price stayed more than 2% above that close)
+  expires at the session close, and the next session decides again. A sell is a market
+  order. The historical backtest sizes buys at the open instead, so a forward buy can hold
+  up to 2% more cash than the backtest would.
 - **Idempotency:** client order id `kestrel-<version>-<symbol>-<session>-<side>`. The broker is
   looked up by this id before the first submit and before every retry after a timeout. A
   repeated run reuses the existing order.
-- **Fills:** recorded from broker order status (`filled_qty`, `filled_avg_price`, `filled_at`),
-  only for fully filled orders. A run waits a few seconds for its order to fill. A fill that
-  arrives later is recorded by the next run.
+- **Fills:** recorded from broker order status (`filled_qty`, `filled_avg_price`, `filled_at`)
+  once an order is finished. A buy that expires part filled records the shares that filled.
+  A run waits a few seconds for its order to fill. A fill that arrives later is recorded by
+  the next run.
 - **Equity marks:** strategy equity from the paper account; benchmark equity marked with the
   latest completed local SPY close. Returns and drawdown use the same formulas as the
   historical export.

@@ -119,6 +119,20 @@ class OrderIdTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     paper.build_order_payload(symbol="SPY", qty=bad_qty, side="buy", client_order_id="cid")
 
+    def test_limit_price_makes_a_limit_order(self):
+        payload = paper.build_order_payload(
+            symbol="SPY", qty=5, side="buy", client_order_id="cid", limit_price=Decimal("204.00")
+        )
+        self.assertEqual(payload["type"], "limit")
+        self.assertEqual(payload["limit_price"], "204.00")
+        self.assertEqual(payload["time_in_force"], "day")
+        for bad_price in (Decimal("0"), Decimal("-1"), Decimal("NaN"), 204.0, "204.00"):
+            with self.subTest(bad_price=bad_price):
+                with self.assertRaisesRegex(ValueError, "limit_price"):
+                    paper.build_order_payload(
+                        symbol="SPY", qty=5, side="buy", client_order_id="cid", limit_price=bad_price
+                    )
+
 
 class FakeOrderClient:
     def __init__(self, *, existing=None, submit_results=()):
@@ -245,6 +259,15 @@ class CalendarAndFillTests(unittest.TestCase):
             {"date": "2026-12-28", "side": "buy", "shares": 5, "fill_price": 100.13},
         )
         self.assertIsNone(paper.filled_trade_record({**order, "status": "accepted"}))
+        self.assertIsNone(paper.filled_trade_record({**order, "status": "partially_filled"}))
+        # An order that ended part filled records the shares that filled.
+        expired = {**order, "status": "expired", "filled_at": None, "updated_at": "2026-12-28T21:00:00Z"}
+        self.assertEqual(
+            paper.filled_trade_record(expired),
+            {"date": "2026-12-28", "side": "buy", "shares": 5, "fill_price": 100.13},
+        )
+        unfilled = {**expired, "filled_qty": "0", "filled_avg_price": None}
+        self.assertIsNone(paper.filled_trade_record(unfilled))
         self.assertIsNone(paper.filled_trade_record({**order, "filled_avg_price": None}))
 
     def test_position_shares_sums_symbol(self):

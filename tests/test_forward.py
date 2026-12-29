@@ -127,7 +127,7 @@ class RunForwardTests(unittest.TestCase):
         self.assertEqual(snapshot["trade_count"], 1)
         self.assertEqual(
             snapshot["trades"],
-            [{"date": "2026-12-28", "side": "buy", "shares": 50, "fill_price": 200.0}],
+            [{"date": "2026-12-28", "side": "buy", "shares": 49, "fill_price": 200.0}],
         )
         self.assertEqual(snapshot["strategy_return_pct"], 0.0)
         self.assertEqual(snapshot["benchmark_return_pct"], 0.0)
@@ -136,8 +136,11 @@ class RunForwardTests(unittest.TestCase):
             {"date": "2026-12-28", "strategy_equity": 10000.0, "benchmark_equity": 10000.0}
         ])
         self.assertEqual(len(broker.submissions), 1)
-        self.assertEqual(broker.submissions[0]["qty"], "50")
+        # The buy is sized at its limit price (2% above the 200 close), not at the close.
+        self.assertEqual(broker.submissions[0]["qty"], "49")
         self.assertEqual(broker.submissions[0]["side"], "buy")
+        self.assertEqual(broker.submissions[0]["type"], "limit")
+        self.assertEqual(broker.submissions[0]["limit_price"], "204.00")
         self.assertEqual(outcome.state.opening_equity, 10000.0)
         self.assertEqual(outcome.state.benchmark_start_price, 200.0)
         self.assertEqual(outcome.state.benchmark_shares, 50)
@@ -146,7 +149,80 @@ class RunForwardTests(unittest.TestCase):
         self.assertEqual(decision["session"], "2026-12-28")
         self.assertEqual(decision["signal_date"], "2026-12-24")
         self.assertEqual(decision["action"], "buy")
-        self.assertEqual(decision["shares"], 50)
+        self.assertEqual(decision["shares"], 49)
+        self.assertEqual(decision["limit_price"], 204.0)
+
+    def test_buy_cannot_cost_more_than_cash(self):
+        for cash, close in (
+            ("10000.00", "200"),
+            ("10000.00", "738.58"),
+            ("9999.99", "100.01"),
+            ("204.00", "200"),
+            ("203.99", "200"),
+            ("0.00", "200"),
+        ):
+            with self.subTest(cash=cash, close=close):
+                broker = FakeBroker(cash=cash)
+                outcome = forward.run_forward(
+                    broker, make_bars(last_close=close), forward.default_state()
+                )
+                decision = outcome.state.decisions[0]
+                if not broker.submissions:
+                    self.assertEqual(decision["reason"], "insufficient_cash")
+                    self.assertLess(Decimal(cash), Decimal(close) * Decimal("1.02"))
+                    continue
+                order = broker.submissions[0]
+                limit_price = Decimal(order["limit_price"])
+                # The broker never fills a buy above its limit price.
+                self.assertLessEqual(int(order["qty"]) * limit_price, Decimal(cash))
+                self.assertGreater((int(order["qty"]) + 1) * limit_price, Decimal(cash))
+                self.assertLessEqual(limit_price, Decimal(close) * Decimal("1.02"))
+                self.assertGreater(limit_price, Decimal(close))
+
+    def test_buy_ignores_borrowing_power(self):
+        class MarginBroker(FakeBroker):
+            def get_account(self):
+                return {"equity": "10000.00", "buying_power": "20000.00"}
+
+        broker = MarginBroker()
+        outcome = forward.run_forward(broker, make_bars(last_close="200"), forward.default_state())
+        self.assertEqual(broker.submissions, [])
+        self.assertEqual(outcome.state.decisions[0]["reason"], "insufficient_cash")
+
+    def test_buy_that_ends_part_filled_records_the_filled_shares(self):
+        class PartFillBroker(FakeBroker):
+            """Accepts a buy, then lets it expire with only 20 shares filled."""
+
+            def submit_order(self, payload):
+                order = super().submit_order(payload)
+                order.update(status="accepted", filled_qty="0", filled_avg_price=None, filled_at=None)
+                self.open_orders = [order]
+                return order
+
+            def expire(self):
+                for order in self.orders.values():
+                    order.update(
+                        status="expired",
+                        filled_qty="20",
+                        filled_avg_price="203.50",
+                        updated_at="2026-12-28T21:00:00Z",
+                    )
+                self.open_orders = []
+                self.is_open = False
+
+        broker = PartFillBroker()
+        bars = make_bars(last_close="200")
+        first = forward.run_forward(
+            broker, bars, forward.default_state(), sleep=lambda seconds: None
+        )
+        self.assertEqual(first.snapshot["trade_count"], 0)
+        broker.expire()
+        later = forward.run_forward(broker, bars, first.state)
+        contract.validate_snapshot(later.snapshot)
+        self.assertEqual(
+            later.snapshot["trades"],
+            [{"date": "2026-12-28", "side": "buy", "shares": 20, "fill_price": 203.5}],
+        )
 
     def test_repeated_run_reuses_order_and_decision(self):
         state = forward.default_state()
@@ -214,6 +290,8 @@ class RunForwardTests(unittest.TestCase):
         self.assertEqual(len(broker.submissions), 1)
         self.assertEqual(broker.submissions[0]["side"], "sell")
         self.assertEqual(broker.submissions[0]["qty"], "50")
+        self.assertEqual(broker.submissions[0]["type"], "market")
+        self.assertNotIn("limit_price", broker.submissions[0])
         self.assertEqual(outcome.snapshot["trades"][0]["side"], "sell")
         self.assertEqual(outcome.snapshot["trades"][0]["shares"], 50)
 
