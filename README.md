@@ -6,10 +6,26 @@ machine has only `python3`, use it in place of `python`.
 
 ## Files
 
-- `strategy.py`: moving-average signal.
-- `trade.py`: CLI and simulated order accounting (partner-owned).
+- `strategy.py`: moving-average signal (strategy version `v1`).
+- `trade.py`: CLI, simulated order accounting, and historical snapshot export.
+- `contract.py`: shared JSON contract (schema version 1), validation, and snapshot writer.
+- `fetch_spy.py`: fetch SPY daily bars into `data/spy_daily.csv` plus a metadata file.
+- `paper.py`: Alpaca paper-only checks and idempotent order placement.
+- `forward.py`: forward paper session runner, state file, and snapshot export.
+- `weekly.py`: build a weekly results entry from a snapshot JSON.
 - `sample_data/spy_sample.csv`: synthetic demo data.
 - `tests/`: unit tests.
+- `METHODOLOGY.md`: evaluation and forward-run assumptions.
+- `CONTRIBUTING.md`: contributor rules and three bounded issues.
+- `WEEKLY_RESULTS.md`: weekly snapshot entry template and ownership.
+- `data/`: local private working files (gitignored; not committed).
+
+## Dashboard
+
+Dashboard owner publishes the dashboard from `docs/`. Expected published link:
+<https://nikhil5748.github.io/Kestrel/> (confirm it after GitHub Pages is enabled).
+The backend never edits `docs/`. The backend exports sanitized JSON snapshots under `data/`;
+the dashboard owner copies the sanitized snapshots to `docs/data/`.
 
 ## Commands
 
@@ -19,17 +35,64 @@ Run the demo:
 python trade.py --csv sample_data/spy_sample.csv
 ```
 
-Run the strategy tests:
-
-```bash
-python -B -m unittest discover -s tests -p 'test_strategy.py' -v
-```
-
 Run all tests:
 
 ```bash
 python -B -m unittest discover -s tests -v
 ```
+
+Fetch real SPY daily bars (Yahoo Finance chart API, 5 years) and write the local files:
+
+```bash
+python fetch_spy.py
+# writes data/spy_daily.csv and data/spy_daily.meta.json
+```
+
+Run the historical backtest and export its shared-contract JSON:
+
+```bash
+python trade.py --csv data/spy_daily.csv --export data/historical_backtest.json
+```
+
+Check the Alpaca paper account and preview an order (dry run is the default):
+
+```bash
+python paper.py --csv data/spy_daily.csv --side buy --qty 1 --dry-run
+```
+
+Write a pending forward snapshot without broker access (for example when the market is
+closed before the run starts):
+
+```bash
+python forward.py --pending --export data/forward_paper.json
+```
+
+Run one forward paper session on an open market day (dry run by default):
+
+```bash
+python forward.py --csv data/spy_daily.csv --dry-run
+python forward.py --csv data/spy_daily.csv --execute
+# default output: data/forward_paper.json and data/forward_state.json
+```
+
+Build a weekly results entry from a snapshot:
+
+```bash
+python weekly.py --snapshot data/historical_backtest.json
+```
+
+## Secrets
+
+Never commit credentials or account IDs. Copy `.env.example` values into your shell
+export or local untracked file:
+
+```bash
+export ALPACA_API_KEY_ID=your-paper-key-id
+export ALPACA_API_SECRET_KEY=your-paper-secret-key
+```
+
+The code forces the Alpaca paper endpoint (`https://paper-api.alpaca.markets`). It never
+prints the keys. Raw bars and account data stay under the gitignored `data/` directory.
 
 ## Demo fixture
 
@@ -63,6 +126,20 @@ passes closes through the previous bar only.
 - Average of the last 20 closes above the average of the last 50: returns `True`.
 - Otherwise, including equal averages: returns `False`.
 
+## Historical evaluation
+
+See `METHODOLOGY.md` for the full record. In short: signal v1 is fixed (20/50-day moving
+average), the feed is Yahoo Finance daily SPY bars, the first 50 bars are warm-up, and the
+signal uses completed closes through the previous bar with execution at the next open.
+Costs, slippage, interest, and dividends are excluded for both the strategy and the
+buy-and-hold benchmark. Maximum drawdown is the largest percentage decline from a prior
+peak in the strategy equity series.
+
+Local evaluation run on 2026-12-29 (UTC): 1,254 bars from 2021-12-29 to 2026-12-28,
+1,204 evaluation bars from 2022-03-11 to 2026-12-28, 22 fills, strategy return 14.16%,
+benchmark return 71.41%, max drawdown 22.01%. Sanitized export:
+`data/historical_backtest.json`.
+
 ## Simulation
 
 - Start with $10,000 in simulated cash.
@@ -75,8 +152,42 @@ passes closes through the previous bar only.
   valued at the final close.
 - There is no automatic sale at the end. The CLI prints each simulated fill and summarizes
   trade count, ending equity, dollar P&L, percentage return, and benchmark return.
-- A fixed CSV is a historical replay. For a manual forward paper run, freeze the rules, use
-  a CSV with exactly 50 warm-up bars before your declared start, then append each new
-  completed session without changing prior rows. Keep weekly output snapshots so forward
-  observations stay separate from old backtests. Each run rebuilds the same ledger plus any
-  new trades. This prototype prices fills from the CSV open and has no broker connection.
+- A fixed CSV is a historical replay. `trade.py` prices fills from the CSV open and has no
+  broker connection. Forward paper trading is separate and uses Alpaca paper only.
+
+## Forward paper run
+
+`forward.py` runs the tracked forward experiment on paper. Rules:
+
+- Local SPY bars must have 50 warm-up bars plus completed sessions. The run refuses stale
+  data (the latest bar must match the last completed US session from the broker calendar).
+- The signal uses closes through the latest completed bar. On an open market day it sends a
+  market order for the current paper session. On a closed market it sends no order: before
+  the start it exports a `pending` snapshot, and after the start it keeps the active state.
+- Each intended session order uses a stable client order id
+  (`kestrel-<version>-<symbol>-<session>-<side>`). The broker is looked up by that id before
+  any submit or retry, so a repeated run or an ambiguous timeout cannot create a duplicate.
+- The state file records the strategy version, first eligible session, opening equity,
+  benchmark start, every decision (including no-trade), broker-confirmed fills, and daily
+  equity marks. Paper orders are opt-in with `--execute`; the default is a dry-run preview.
+- The active snapshot is built from broker-confirmed fills and account equity, and validates
+  against the shared contract with `mode: forward_paper`.
+
+Smoke-test paper buys and sells outside the tracked experiment, or reset the paper account
+to a clean baseline before starting the tracked run. Never use live trading keys.
+
+## Weekly snapshots and release
+
+- **Bikesh (backend)** fetches bars, runs the paper session, and generates the sanitized
+  snapshot (`data/forward_paper.json`) plus the weekly entry (`python weekly.py ...`).
+- **Dashboard owner** copies the sanitized snapshot to `docs/data/` and publishes the
+  dashboard. Only derived metrics and simulated/paper trade summaries are published.
+- Raw data, credentials, and account IDs stay private under `data/` or the environment.
+- Release `v0.1.0` after both partners check the merged repo and published dashboard against
+  the latest snapshots. The release must run from a fresh clone with no credentials:
+  `python trade.py --csv sample_data/spy_sample.csv` and the full test suite must pass.
+
+## Contributing
+
+See `CONTRIBUTING.md` for branch rules, the contract-change process, and three bounded
+issues ready to open on GitHub.

@@ -1,0 +1,91 @@
+# Methodology
+
+This file records the assumptions for the historical evaluation and the forward paper run.
+The strategy rule is locked as version `v1` before viewing held-out results.
+
+## Strategy rule (v1, locked)
+
+- Signal: 20/50-day simple moving average crossover.
+- Long when the average of the last 20 closes is above the average of the last 50 closes.
+- Flat otherwise, including equal averages.
+- Long-only, no leverage, no shorts.
+- The signal is computed from completed closes only.
+- Execution is modeled at the next bar's open.
+- Whole shares only. A repeated target makes no trade.
+- Strategy implementation: `strategy.py` (`target_position`). The rule is not changed after
+  evaluation results are seen.
+
+## Historical evaluation
+
+- **Instrument:** SPY (SPDR S&P 500 ETF Trust).
+- **Feed:** Yahoo Finance chart API v8, `https://query2.finance.yahoo.com/v8/finance/chart/SPY`,
+  daily interval, 5-year range. Fetched by `fetch_spy.py`.
+- **Fetched at (UTC):** 2026-12-29T00:03Z.
+- **Bars:** 1,254 daily bars from 2021-12-29 to 2026-12-28.
+- **Completed bar cutoff:** 2026-12-28. `fetch_spy.py` excludes the current UTC date by
+  default so an in-progress session never enters the file; the recorded cutoff is the last
+  bar kept.
+- **Warm-up:** 50 bars (2021-12-29 to 2022-03-10). Warm-up bars cannot trade.
+- **Evaluation dates:** 2022-03-11 to 2026-12-28 (1,204 bars).
+- **Execution model:** the signal for each evaluation bar uses closes through the previous
+  bar; the resulting order fills at the current bar's open.
+- **Costs:** zero commission, zero slippage, zero interest.
+- **Dividends:** excluded. Strategy and benchmark both use price-only SPY bars (no dividend
+  reinvestment), so the comparison uses the same assumptions.
+- **Benchmark:** buy-and-hold. Starts with the same $10,000 on the first eligible execution
+  bar (2022-03-11), buys whole shares at that bar's open, keeps leftover cash, and is valued
+  at each close on the same evaluation dates.
+- **Starting cash:** $10,000.
+- **Max drawdown:** largest percentage decline from any prior peak in the strategy equity
+  series, reported as a nonnegative magnitude in percentage points.
+- **No automatic sale:** open holdings at the end are valued at the final close.
+- **Reproduce:** `python fetch_spy.py`, then
+  `python trade.py --csv data/spy_daily.csv --export data/historical_backtest.json`.
+
+Result (from the export above): 22 fills, strategy return 14.16%, benchmark return 71.41%,
+max drawdown 22.01%. The CSV is a real SPY daily series from Yahoo Finance; the synthetic
+fixture in `sample_data/` is only for mechanics tests.
+
+## Forward paper run
+
+- **Broker:** Alpaca paper only (`https://paper-api.alpaca.markets`). The client rejects any
+  other base URL.
+- **Credentials:** environment variables `ALPACA_API_KEY_ID` and
+  `ALPACA_API_SECRET_KEY`. Keys are never stored in source, fixtures, exports, or output.
+- **Start:** the first eligible open market session processed by `forward.py --execute`.
+- **Recorded baseline in `data/forward_state.json`:** strategy version, start date, opening
+  equity (paper account equity), benchmark start price (latest completed SPY close before
+  the first eligible session), benchmark shares and cash, decisions, fills, and equity marks.
+- **Data:** local SPY daily bars with 50 warm-up bars plus completed sessions. The latest bar
+  must equal the last completed US session from the broker calendar; otherwise no trade is
+  made.
+- **Order rule:** market order for whole shares on the current paper session. Buy when the
+  target is long and the account is flat; sell the whole position when the target is flat.
+  Pending orders block new orders.
+- **Idempotency:** client order id `kestrel-<version>-<symbol>-<session>-<side>`. The broker is
+  looked up by this id before the first submit and before every retry after a timeout. A
+  repeated run reuses the existing order.
+- **Fills:** recorded from broker order status (`filled_qty`, `filled_avg_price`, `filled_at`),
+  only for fully filled orders.
+- **Equity marks:** strategy equity from the paper account; benchmark equity marked with the
+  latest completed local SPY close. Returns and drawdown use the same formulas as the
+  historical export.
+- **Snapshots:** `data/forward_paper.json` follows `contract.py` (`schema_version` 1). When
+  the market is closed before the run starts, the snapshot is `pending` with null metrics and
+  empty series. After a run it is `active`, even with zero fills.
+- **Weekly handoff:** Bikesh generates the snapshot and weekly entry; the dashboard owner
+  copies the sanitized snapshot to `docs/data/` and publishes it.
+
+## Paper smoke check (manual, credentials required)
+
+```bash
+export ALPACA_API_KEY_ID=...
+export ALPACA_API_SECRET_KEY=...
+python paper.py --csv data/spy_daily.csv --side buy --qty 1 --dry-run
+# Review market state, freshness, holdings, and pending orders, then:
+python paper.py --csv data/spy_daily.csv --side buy --qty 1 --execute
+python paper.py --csv data/spy_daily.csv --side sell --qty 1 --execute
+```
+
+Run smoke tests outside the tracked experiment, or reset the paper account to a clean
+baseline before starting the tracked forward run.

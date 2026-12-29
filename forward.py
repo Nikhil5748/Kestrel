@@ -1,0 +1,410 @@
+"""Forward paper runner and snapshot export for the tracked Kestrel run.
+
+The tracked run starts on the first eligible open session. On each run:
+
+- local SPY bars hold 50 warm-up bars plus completed sessions;
+- the 20/50 signal uses closes through the latest completed bar;
+- a market order is sent through Alpaca paper only, with a stable client
+  order id so a repeated run or timeout cannot create a duplicate;
+- every decision, including no-trade decisions, is written to the state file;
+- the snapshot follows the shared JSON contract (mode ``forward_paper``).
+
+When the market is closed, no order is sent. Before the run starts, export a
+pending snapshot. ``--pending`` writes a pending snapshot without broker access.
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import os
+import sys
+import time
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field, fields
+from datetime import date, datetime, timedelta
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+from typing import Any
+
+import contract
+import paper
+import trade
+from strategy import target_position
+
+
+@dataclass
+class ForwardState:
+    symbol: str = "SPY"
+    strategy_version: str = "v1"
+    start_date: str | None = None
+    opening_equity: float | None = None
+    benchmark_shares: int = 0
+    benchmark_cash: float = 0.0
+    benchmark_start_price: float | None = None
+    last_session: str | None = None
+    equity: list[dict[str, Any]] = field(default_factory=list)
+    recorded_fills: dict[str, dict[str, Any]] = field(default_factory=dict)
+    decisions: list[dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class ForwardOutcome:
+    snapshot: dict[str, Any] | None
+    state: ForwardState
+    lines: list[str]
+    is_pending: bool = False
+
+
+def default_state(symbol: str = "SPY", strategy_version: str = "v1") -> ForwardState:
+    return ForwardState(symbol=symbol.upper(), strategy_version=strategy_version)
+
+
+def load_state(path: Path, *, symbol: str = "SPY", strategy_version: str = "v1") -> ForwardState:
+    path = Path(path)
+    if not path.exists():
+        return default_state(symbol, strategy_version)
+    with path.open(encoding="utf-8") as handle:
+        data = json.load(handle)
+    if not isinstance(data, Mapping):
+        raise ValueError(f"state file {path} must hold a JSON object")
+    known = {item.name for item in fields(ForwardState)}
+    state = ForwardState(**{key: value for key, value in data.items() if key in known})
+    if state.symbol != symbol.upper() or state.strategy_version != strategy_version:
+        raise ValueError(
+            f"state belongs to {state.symbol}/{state.strategy_version}, "
+            f"not {symbol.upper()}/{strategy_version}"
+        )
+    return state
+
+
+def save_state(path: Path, state: ForwardState) -> None:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "symbol": state.symbol,
+        "strategy_version": state.strategy_version,
+        "start_date": state.start_date,
+        "opening_equity": state.opening_equity,
+        "benchmark_shares": state.benchmark_shares,
+        "benchmark_cash": state.benchmark_cash,
+        "benchmark_start_price": state.benchmark_start_price,
+        "last_session": state.last_session,
+        "equity": state.equity,
+        "recorded_fills": state.recorded_fills,
+        "decisions": state.decisions,
+    }
+    temp = path.with_name(path.name + ".tmp")
+    with temp.open("w", encoding="utf-8", newline="\n") as handle:
+        json.dump(payload, handle, indent=2)
+        handle.write("\n")
+    os.replace(temp, path)
+
+
+def pending_export(strategy_version: str, *, updated_at: str | None = None) -> dict[str, Any]:
+    return contract.pending_snapshot(contract.MODE_FORWARD, strategy_version, updated_at=updated_at)
+
+
+def build_active_snapshot(state: ForwardState, *, updated_at: str | None = None) -> dict[str, Any]:
+    if state.start_date is None or state.opening_equity is None or not state.equity:
+        raise ValueError("cannot build an active snapshot before the first session is recorded")
+    if state.opening_equity <= 0:
+        raise ValueError("opening equity must be positive")
+    opening = Decimal(str(state.opening_equity))
+    latest = state.equity[-1]
+    strategy_return = (Decimal(str(latest["strategy_equity"])) - opening) / opening * Decimal("100")
+    benchmark_return = (Decimal(str(latest["benchmark_equity"])) - opening) / opening * Decimal("100")
+    drawdown = contract.max_drawdown_pct([item["strategy_equity"] for item in state.equity])
+    trades = sorted(state.recorded_fills.values(), key=lambda item: item["date"])
+    return contract.snapshot(
+        mode=contract.MODE_FORWARD,
+        status=contract.STATUS_ACTIVE,
+        strategy_version=state.strategy_version,
+        start_date=state.start_date,
+        updated_at=updated_at,
+        strategy_return_pct=strategy_return,
+        benchmark_return_pct=benchmark_return,
+        max_drawdown_pct=drawdown,
+        equity=list(state.equity),
+        trades=trades,
+    )
+
+
+def _upsert_by(records: list[dict[str, Any]], key: str, value: str, record: dict[str, Any]) -> list[dict[str, Any]]:
+    updated = [item for item in records if item.get(key) != value]
+    updated.append(record)
+    updated.sort(key=lambda item: str(item.get(key, "")))
+    return updated
+
+
+def _decision_record(
+    session_date: date,
+    signal_date: date,
+    target: bool | None,
+    action: str,
+    shares: int,
+    reason: str,
+    client_order_id: str | None = None,
+) -> dict[str, Any]:
+    record: dict[str, Any] = {
+        "session": session_date.isoformat(),
+        "signal_date": signal_date.isoformat(),
+        "target": target,
+        "action": action,
+        "shares": shares,
+        "reason": reason,
+    }
+    if client_order_id is not None:
+        record["client_order_id"] = client_order_id
+    return record
+
+
+def run_forward(
+    client: Any,
+    bars: Sequence[trade.Bar],
+    state: ForwardState,
+    *,
+    dry_run: bool = False,
+    calendar: Sequence[Mapping[str, Any]] | None = None,
+    sleep: Callable[[float], Any] = time.sleep,
+) -> ForwardOutcome:
+    """Process one forward session and return a contract snapshot."""
+    lines: list[str] = []
+    clock = client.get_clock()
+    clock_now = paper.parse_timestamp(clock.get("timestamp", ""))
+    market_open = bool(clock.get("is_open"))
+    lines.append(f"market open: {market_open} (clock {clock_now.isoformat().replace('+00:00', 'Z')})")
+
+    if not market_open:
+        if state.start_date is None:
+            lines.append("market is closed and the forward run has not started: pending snapshot")
+            return ForwardOutcome(pending_export(state.strategy_version), state, lines, is_pending=True)
+        lines.append("market is closed: exporting the current active snapshot")
+        return ForwardOutcome(build_active_snapshot(state), state, lines)
+
+    if len(bars) < trade.MIN_BARS:
+        raise ValueError(f"need at least {trade.MIN_BARS} completed bars, got {len(bars)}")
+    session_date = clock_now.astimezone(paper.MARKET_TZ).date()
+    signal_bar = bars[-1]
+    closes = [float(bar.close) for bar in bars]
+    target = target_position(closes)
+    working = copy.deepcopy(state)
+
+    if calendar is None:
+        calendar = client.get_calendar(session_date - timedelta(days=14), session_date)
+    expected = paper.latest_completed_session(calendar, clock_now)
+    if expected is None or signal_bar.day != expected:
+        lines.append(
+            f"data freshness: STALE (latest bar {signal_bar.day}, last completed session {expected})"
+        )
+        if working.start_date is None:
+            lines.append("not starting the run on stale data: pending snapshot")
+            return ForwardOutcome(pending_export(working.strategy_version), state, lines, is_pending=True)
+        decision = _decision_record(session_date, signal_bar.day, target, "no_trade", 0, "stale_data")
+        working.decisions = _upsert_by(working.decisions, "session", session_date.isoformat(), decision)
+        lines.append("no trade: stale data")
+        return ForwardOutcome(build_active_snapshot(working), state if dry_run else working, lines)
+
+    positions = client.get_positions()
+    account = client.get_account()
+    open_orders = client.get_open_orders()
+    held = paper.position_shares(positions, working.symbol)
+    pending_orders = [
+        order for order in open_orders if str(order.get("symbol", "")).upper() == working.symbol
+    ]
+    lines.append(f"session: {session_date}, signal date: {signal_bar.day}, target: {target}")
+    lines.append(f"position: {held} {working.symbol}, pending orders: {len(pending_orders)}")
+
+    action = "no_trade"
+    reason = "target_unchanged"
+    shares = 0
+    client_order_id: str | None = None
+    if pending_orders:
+        reason = "pending_order"
+    elif target is None:
+        reason = "no_signal"
+    elif target and held <= 0:
+        try:
+            cash = Decimal(str(account.get("cash", account.get("buying_power", "0"))))
+        except (InvalidOperation, ValueError):
+            cash = Decimal("0")
+        shares = int(cash // signal_bar.close) if cash > 0 else 0
+        if shares > 0:
+            action = "buy"
+            reason = "target_long"
+        else:
+            reason = "insufficient_cash"
+    elif not target and held > 0:
+        shares = int(held)
+        if shares > 0:
+            action = "sell"
+            reason = "target_flat"
+        else:
+            reason = "non_whole_position"
+
+    order: Mapping[str, Any] | None = None
+    if action in ("buy", "sell"):
+        client_order_id = paper.stable_client_order_id(
+            working.strategy_version, working.symbol, session_date, action
+        )
+        payload = paper.build_order_payload(
+            symbol=working.symbol, qty=shares, side=action, client_order_id=client_order_id
+        )
+        result = paper.ensure_order(client, payload, dry_run=dry_run, sleep=sleep)
+        order = result.order
+        lines.append(
+            f"order {action} {shares} {working.symbol} "
+            f"client_order_id={client_order_id}: {result.outcome}"
+        )
+        if not dry_run and order is not None and order.get("id"):
+            try:
+                refreshed = client.get_order(str(order["id"]))
+            except (paper.BrokerError, TimeoutError) as error:
+                lines.append(f"warning: cannot refresh order status: {error}")
+                refreshed = None
+            if refreshed:
+                order = refreshed
+            lines.append("  " + paper.format_order(order))
+
+    decision = _decision_record(
+        session_date, signal_bar.day, target, action, shares, reason, client_order_id
+    )
+    working.decisions = _upsert_by(working.decisions, "session", session_date.isoformat(), decision)
+
+    if dry_run:
+        lines.append("dry-run: no order sent and no state written")
+        return ForwardOutcome(None, state, lines)
+
+    if order is not None and client_order_id is not None:
+        fill = paper.filled_trade_record(order)
+        if fill is not None:
+            working.recorded_fills[client_order_id] = fill
+            lines.append(
+                f"recorded fill: {fill['date']} {fill['side']} "
+                f"{fill['shares']} @ {fill['fill_price']}"
+            )
+
+    if working.start_date is None:
+        try:
+            opening = Decimal(str(account.get("equity")))
+        except (InvalidOperation, ValueError):
+            raise paper.BrokerError("account equity is missing or invalid") from None
+        if not opening.is_finite() or opening <= 0:
+            raise paper.BrokerError("account equity must be positive to start the forward run")
+        price = signal_bar.close
+        benchmark_shares = int(opening // price)
+        benchmark_cash = opening - benchmark_shares * price
+        working.start_date = session_date.isoformat()
+        working.opening_equity = float(opening)
+        working.benchmark_shares = benchmark_shares
+        working.benchmark_cash = round(float(benchmark_cash), 2)
+        working.benchmark_start_price = round(float(price), 4)
+        lines.append(
+            f"forward run started: date={working.start_date}, "
+            f"opening_equity={working.opening_equity}, "
+            f"benchmark_start_price={working.benchmark_start_price}"
+        )
+
+    try:
+        post_account = client.get_account()
+    except (paper.BrokerError, TimeoutError):
+        post_account = account
+    try:
+        strategy_equity = Decimal(str(post_account.get("equity", account.get("equity"))))
+    except (InvalidOperation, ValueError):
+        raise paper.BrokerError("account equity is missing or invalid") from None
+    benchmark_equity = (
+        Decimal(str(working.benchmark_cash))
+        + Decimal(working.benchmark_shares) * signal_bar.close
+    )
+    record = contract.equity_record(session_date, strategy_equity, benchmark_equity)
+    working.equity = _upsert_by(working.equity, "date", record["date"], record)
+    working.last_session = session_date.isoformat()
+
+    snapshot = build_active_snapshot(working)
+    lines.append(
+        f"snapshot: status=active start_date={working.start_date} "
+        f"trades={len(working.recorded_fills)}"
+    )
+    return ForwardOutcome(snapshot, working, lines)
+
+
+def main(argv: Sequence[str] | None = None, *, client: Any = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Run the tracked forward paper session and export its snapshot."
+    )
+    parser.add_argument("--symbol", default="SPY")
+    parser.add_argument("--csv", type=Path, default=Path("data/spy_daily.csv"), metavar="PATH")
+    parser.add_argument("--state", type=Path, default=Path("data/forward_state.json"), metavar="PATH")
+    parser.add_argument("--export", type=Path, default=Path("data/forward_paper.json"), metavar="PATH")
+    parser.add_argument("--strategy-version", default="v1")
+    parser.add_argument(
+        "--pending",
+        action="store_true",
+        help="write a pending snapshot without broker access",
+    )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="preview without sending orders or writing files (default)",
+    )
+    mode.add_argument(
+        "--execute",
+        action="store_true",
+        help="send paper orders and write state and export",
+    )
+    args = parser.parse_args(argv)
+    dry_run = not args.execute
+
+    if args.pending:
+        snapshot = pending_export(args.strategy_version)
+        try:
+            contract.write_snapshot(args.export, snapshot)
+        except (OSError, ValueError) as error:
+            print(f"error: cannot write {args.export}: {error}", file=sys.stderr)
+            return 1
+        print(f"pending snapshot written to {args.export}")
+        return 0
+
+    try:
+        state = load_state(args.state, symbol=args.symbol, strategy_version=args.strategy_version)
+        bars = trade.load_bars(args.csv)
+    except OSError as error:
+        print(f"error: cannot read {args.csv}: {error.strerror or error}", file=sys.stderr)
+        return 1
+    except (trade.CsvError, ValueError, json.JSONDecodeError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+
+    try:
+        broker = client if client is not None else paper.build_client()
+        outcome = run_forward(broker, bars, state, dry_run=dry_run)
+    except (paper.BrokerError, TimeoutError, ValueError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+
+    for line in outcome.lines:
+        print(line)
+    if dry_run:
+        print("dry-run: no orders sent and no files written")
+        return 0
+    try:
+        if outcome.snapshot is not None:
+            contract.write_snapshot(args.export, outcome.snapshot)
+            print(
+                f"snapshot written to {args.export} "
+                f"(status={outcome.snapshot['status']}, start_date={outcome.snapshot['start_date']})"
+            )
+        if outcome.state is not state:
+            save_state(args.state, outcome.state)
+            print(f"state written to {args.state}")
+    except (OSError, ValueError) as error:
+        print(f"error: cannot write output: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

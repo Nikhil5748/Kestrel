@@ -10,7 +10,9 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import Callable, Sequence
+from typing import Any, Callable, Sequence
+
+import contract
 
 HEADER = ["date", "open", "high", "low", "close", "volume"]
 WARMUP_BARS = 50
@@ -44,6 +46,13 @@ class Fill:
 
 
 @dataclass(frozen=True)
+class EquityPoint:
+    day: date
+    strategy_equity: Decimal
+    benchmark_equity: Decimal
+
+
+@dataclass(frozen=True)
 class Result:
     fills: list[Fill]
     starting_cash: Decimal
@@ -52,6 +61,7 @@ class Result:
     ending_equity: Decimal
     benchmark_shares: int
     benchmark_equity: Decimal
+    equity: list[EquityPoint]
 
     @property
     def pnl(self) -> Decimal:
@@ -150,30 +160,37 @@ def replay(
     shares = 0
     last_target: bool | None = None
     fills: list[Fill] = []
+    equity: list[EquityPoint] = []
 
-    for index in range(WARMUP_BARS, len(bars)):
-        target = signal(closes[:index])
-        if target is None or target == last_target:
-            continue
-        last_target = target
-        bar = bars[index]
-        if target:
-            quantity = int(cash // bar.open)
-            if quantity == 0:
-                continue
-            cash -= quantity * bar.open
-            shares = quantity
-            fills.append(Fill(bar.day, "BUY", quantity, bar.open, cash))
-        elif shares:
-            cash += shares * bar.open
-            fills.append(Fill(bar.day, "SELL", shares, bar.open, cash))
-            shares = 0
-
-    final_close = bars[-1].close
     benchmark_open = bars[WARMUP_BARS].open
     benchmark_shares = int(starting_cash // benchmark_open)
     benchmark_cash = starting_cash - benchmark_shares * benchmark_open
 
+    for index in range(WARMUP_BARS, len(bars)):
+        target = signal(closes[:index])
+        if target is not None and target != last_target:
+            last_target = target
+            bar = bars[index]
+            if target:
+                quantity = int(cash // bar.open)
+                if quantity:
+                    cash -= quantity * bar.open
+                    shares = quantity
+                    fills.append(Fill(bar.day, "BUY", quantity, bar.open, cash))
+            elif shares:
+                cash += shares * bar.open
+                fills.append(Fill(bar.day, "SELL", shares, bar.open, cash))
+                shares = 0
+        bar = bars[index]
+        equity.append(
+            EquityPoint(
+                bar.day,
+                cash + shares * bar.close,
+                benchmark_cash + benchmark_shares * bar.close,
+            )
+        )
+
+    final_close = bars[-1].close
     return Result(
         fills=fills,
         starting_cash=starting_cash,
@@ -182,6 +199,38 @@ def replay(
         ending_equity=cash + shares * final_close,
         benchmark_shares=benchmark_shares,
         benchmark_equity=benchmark_cash + benchmark_shares * final_close,
+        equity=equity,
+    )
+
+
+def build_export(
+    bars: Sequence[Bar],
+    result: Result,
+    *,
+    strategy_version: str = "v1",
+    updated_at: str | None = None,
+) -> dict[str, Any]:
+    """Build the historical backtest snapshot that follows the JSON contract."""
+    equity_records = [
+        contract.equity_record(point.day, point.strategy_equity, point.benchmark_equity)
+        for point in result.equity
+    ]
+    trades = [
+        contract.trade_record(fill.day, fill.side.lower(), fill.shares, fill.price)
+        for fill in result.fills
+    ]
+    drawdown = contract.max_drawdown_pct([point.strategy_equity for point in result.equity])
+    return contract.snapshot(
+        mode=contract.MODE_HISTORICAL,
+        status=contract.STATUS_ACTIVE,
+        strategy_version=strategy_version,
+        start_date=bars[WARMUP_BARS].day.isoformat(),
+        updated_at=updated_at,
+        strategy_return_pct=result.return_pct,
+        benchmark_return_pct=result.benchmark_return_pct,
+        max_drawdown_pct=drawdown,
+        equity=equity_records,
+        trades=trades,
     )
 
 
@@ -236,6 +285,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         metavar="PATH",
         help=f"daily bars with the header {','.join(HEADER)}",
     )
+    parser.add_argument(
+        "--export",
+        type=Path,
+        metavar="PATH",
+        help="write the backtest snapshot to PATH as JSON",
+    )
+    parser.add_argument(
+        "--strategy-version",
+        default="v1",
+        metavar="VERSION",
+        help="strategy version label (default: v1)",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -249,7 +310,22 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     from strategy import target_position
 
-    print(format_report(bars, replay(bars, target_position)))
+    result = replay(bars, target_position)
+    if args.export is not None:
+        snapshot = build_export(bars, result, strategy_version=args.strategy_version)
+        try:
+            contract.write_snapshot(args.export, snapshot)
+        except OSError as error:
+            print(
+                f"error: cannot write {args.export}: {error.strerror or error}",
+                file=sys.stderr,
+            )
+            return 1
+        except ValueError as error:
+            print(f"error: invalid snapshot: {error}", file=sys.stderr)
+            return 1
+
+    print(format_report(bars, result))
     return 0
 
 
