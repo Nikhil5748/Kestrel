@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "mode": "forward_paper",
+  "status": "active",
+  "strategy_version": "v1-demo",
+  "start_date": "2026-11-02",
+  "updated_at": "2026-11-20T21:30:00Z",
+  "strategy_return_pct": -0.968,
+  "benchmark_return_pct": 4.582,
+  "max_drawdown_pct": 0.968,
+  "trade_count": 1,
+  "equity": [
+    {
+      "date": "2026-11-02",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10018.56
+    },
+    {
+      "date": "2026-11-03",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10174.0
+    },
+    {
+      "date": "2026-11-04",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10373.52
+    },
+    {
+      "date": "2026-11-05",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10454.72
+    },
+    {
+      "date": "2026-11-06",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10491.84
+    },
+    {
+      "date": "2026-11-09",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10443.12
+    },
+    {
+      "date": "2026-11-10",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10611.32
+    },
+    {
+      "date": "2026-11-11",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10624.08
+    },
+    {
+      "date": "2026-11-12",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10640.32
+    },
+    {
+      "date": "2026-11-13",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10693.68
+    },
+    {
+      "date": "2026-11-16",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10533.6
+    },
+    {
+      "date": "2026-11-17",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10620.6
+    },
+    {
+      "date": "2026-11-18",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10679.76
+    },
+    {
+      "date": "2026-11-19",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10512.72
+    },
+    {
+      "date": "2026-11-20",
+      "strategy_equity": 9903.2,
+      "benchmark_equity": 10458.2
+    }
+  ],
+  "trades": [
+    {
+      "date": "2026-11-20",
+      "side": "buy",
+      "shares": 110,
+      "fill_price": 90.58
+    }
+  ]
+}

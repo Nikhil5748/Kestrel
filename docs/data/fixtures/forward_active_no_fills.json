@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "mode": "forward_paper",
+  "status": "active",
+  "strategy_version": "v1-demo",
+  "start_date": "2026-12-07",
+  "updated_at": "2026-12-28T21:30:00Z",
+  "strategy_return_pct": 0.0,
+  "benchmark_return_pct": -1.1628,
+  "max_drawdown_pct": 0.0,
+  "trade_count": 0,
+  "equity": [
+    {
+      "date": "2026-12-07",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 9868.9
+    },
+    {
+      "date": "2026-12-08",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10009.12
+    },
+    {
+      "date": "2026-12-09",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10062.7
+    },
+    {
+      "date": "2026-12-10",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 9987.46
+    },
+    {
+      "date": "2026-12-11",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 9949.84
+    },
+    {
+      "date": "2026-12-14",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10082.08
+    },
+    {
+      "date": "2026-12-15",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10148.2
+    },
+    {
+      "date": "2026-12-16",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10114.0
+    },
+    {
+      "date": "2026-12-17",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10087.78
+    },
+    {
+      "date": "2026-12-18",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 9963.52
+    },
+    {
+      "date": "2026-12-21",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 9891.7
+    },
+    {
+      "date": "2026-12-22",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10009.12
+    },
+    {
+      "date": "2026-12-23",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10014.82
+    },
+    {
+      "date": "2026-12-24",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10014.82
+    },
+    {
+      "date": "2026-12-25",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10067.26
+    },
+    {
+      "date": "2026-12-28",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 9883.72
+    }
+  ],
+  "trades": []
+}

@@ -1,0 +1,759 @@
+"use strict";
+
+const DATA_FILES = {
+  historical_backtest: "data/historical_backtest.json",
+  forward_paper: "data/forward_paper.json",
+};
+
+// Open index.html?fixture=<name> to check a state without touching the real files.
+const FIXTURES = {
+  forward_pending: "forward_paper",
+  forward_active_no_fills: "forward_paper",
+  forward_active_fills: "forward_paper",
+  forward_stale: "forward_paper",
+  historical_negative: "historical_backtest",
+};
+
+const MODE_LABELS = {
+  historical_backtest: "Historical backtest",
+  forward_paper: "Forward paper",
+};
+
+// Forward snapshots are weekly, with one day of slack.
+const STALE_AFTER_DAYS = 8;
+const ROWS_SHOWN = 10;
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+const $ = (id) => document.getElementById(id);
+
+const state = {
+  mode: "historical_backtest",
+  data: null,
+  range: "all",
+  sort: { key: "date", direction: -1 },
+  showAll: false,
+  request: 0,
+};
+
+/* Formatting */
+
+const parseDate = (text) => new Date(`${text}T00:00:00Z`);
+
+const dateFormat = (options) =>
+  new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...options });
+const longDate = dateFormat({ year: "numeric", month: "short", day: "numeric" });
+const shortDate = dateFormat({ month: "short", day: "numeric" });
+const monthDate = dateFormat({ year: "numeric", month: "short" });
+const timeOfDay = dateFormat({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+const formatDate = (text) => longDate.format(parseDate(text));
+
+function formatTimestamp(text) {
+  const time = new Date(text);
+  return `${longDate.format(time)}, ${timeOfDay.format(time)} UTC`;
+}
+
+const formatMoney = (value, digits = 2) =>
+  value.toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+
+function formatSigned(value, unit) {
+  const rounded = Number(value.toFixed(2));
+  const sign = rounded > 0 ? "+" : rounded < 0 ? "−" : "";
+  const digits = Math.abs(rounded).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  return `${sign}${digits}${unit}`;
+}
+
+function toneOf(value) {
+  const rounded = Number(value.toFixed(2));
+  return rounded > 0 ? "positive" : rounded < 0 ? "negative" : "";
+}
+
+/* DOM helpers */
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function svg(tag, attributes, text) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function setText(id, text, tone = "") {
+  const node = $(id);
+  node.textContent = text;
+  node.classList.remove("positive", "negative", "unavailable");
+  if (tone) node.classList.add(tone);
+}
+
+/* Data */
+
+const isNumber = (value) => typeof value === "number" && Number.isFinite(value);
+const isNumberOrNull = (value) => value === null || isNumber(value);
+const isDate = (value) =>
+  typeof value === "string" &&
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  !Number.isNaN(parseDate(value).getTime());
+
+/** Return a description of the first contract problem, or null if the data is valid. */
+function findProblem(data, mode) {
+  if (data === null || typeof data !== "object") return "the file is not a JSON object";
+  if (data.schema_version !== 1) return "schema_version must be 1";
+  if (data.mode !== mode) return `mode must be ${mode}`;
+  if (!["pending", "active"].includes(data.status)) return "status must be pending or active";
+  if (typeof data.strategy_version !== "string") return "strategy_version must be text";
+  if (data.start_date !== null && !isDate(data.start_date)) {
+    return "start_date must be YYYY-MM-DD or null";
+  }
+  if (
+    data.updated_at !== null &&
+    (typeof data.updated_at !== "string" || Number.isNaN(Date.parse(data.updated_at)))
+  ) {
+    return "updated_at must be an ISO 8601 timestamp or null";
+  }
+  for (const key of ["strategy_return_pct", "benchmark_return_pct", "max_drawdown_pct"]) {
+    if (!isNumberOrNull(data[key])) return `${key} must be a number or null`;
+  }
+  if (data.max_drawdown_pct < 0) return "max_drawdown_pct must not be negative";
+  if (!Number.isInteger(data.trade_count) || data.trade_count < 0) {
+    return "trade_count must be a nonnegative integer";
+  }
+  if (!Array.isArray(data.equity)) return "equity must be a list";
+  if (!Array.isArray(data.trades)) return "trades must be a list";
+  for (const [index, record] of data.equity.entries()) {
+    if (
+      !isDate(record?.date) ||
+      !isNumber(record.strategy_equity) ||
+      !isNumber(record.benchmark_equity)
+    ) {
+      return `equity record ${index + 1} is incomplete`;
+    }
+    if (index > 0 && record.date <= data.equity[index - 1].date) {
+      return `equity record ${index + 1} is out of date order`;
+    }
+  }
+  for (const [index, fill] of data.trades.entries()) {
+    if (
+      !isDate(fill?.date) ||
+      !["buy", "sell"].includes(fill.side) ||
+      !isNumber(fill.shares) ||
+      !isNumber(fill.fill_price)
+    ) {
+      return `trade record ${index + 1} is incomplete`;
+    }
+  }
+  return null;
+}
+
+async function loadData(mode, path) {
+  let response;
+  try {
+    response = await fetch(path, { cache: "no-cache" });
+  } catch {
+    throw new Error(
+      location.protocol === "file:"
+        ? "Browsers block data files when the page is opened directly. Serve the docs folder over HTTP instead."
+        : "The data file could not be reached. Check your connection and reload the page."
+    );
+  }
+  if (!response.ok) {
+    throw new Error(`The data file ${path} could not be loaded (HTTP ${response.status}).`);
+  }
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error(`The data file ${path} is not valid JSON.`);
+  }
+  const problem = findProblem(data, mode);
+  if (problem) throw new Error(`The data file ${path} does not match the contract: ${problem}.`);
+  return data;
+}
+
+function drawdownSeries(equity) {
+  let peak = -Infinity;
+  return equity.map((record) => {
+    peak = Math.max(peak, record.strategy_equity);
+    const drawdown = peak > 0 ? ((peak - record.strategy_equity) / peak) * 100 : 0;
+    return { date: record.date, drawdown };
+  });
+}
+
+function filterByRange(equity, range) {
+  if (range === "all" || equity.length === 0) return equity;
+  const last = parseDate(equity[equity.length - 1].date);
+  const cutoff = new Date(last);
+  cutoff.setUTCMonth(cutoff.getUTCMonth() - Number(range));
+  // Subtracting a month from the 31st can roll forward, so clamp to month end.
+  if (cutoff.getUTCDate() !== last.getUTCDate()) cutoff.setUTCDate(0);
+  return equity.filter((record) => parseDate(record.date) >= cutoff);
+}
+
+const isDemo = (data) => /\bdemo\b/i.test(data.strategy_version);
+
+function isStale(data) {
+  if (data.mode !== "forward_paper" || data.status !== "active" || !data.updated_at) return false;
+  return Date.now() - Date.parse(data.updated_at) > STALE_AFTER_DAYS * 86400000;
+}
+
+/* Charts */
+
+function niceTicks(min, max, count) {
+  const raw = (max - min) / count;
+  const magnitude = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].find((factor) => factor * magnitude >= raw) * magnitude;
+  const ticks = [];
+  for (let n = Math.ceil(min / step); n * step <= max + step * 1e-9; n += 1) ticks.push(n * step);
+  return ticks;
+}
+
+/**
+ * Draw a responsive SVG line chart that can be read by mouse, touch or arrow keys.
+ * Each series is { key, label, name }, where name picks the CSS classes.
+ */
+function createChart(host, { label, series, domain, inverted, area, tickCount, formatTick, formatValue }) {
+  let records = [];
+  let emptyText = "";
+  let layout = null;
+
+  function draw() {
+    host.replaceChildren();
+    layout = null;
+    if (records.length === 0) {
+      host.append(element("p", "chart-empty", emptyText));
+      return;
+    }
+
+    const width = host.clientWidth;
+    const height = host.clientHeight;
+    if (width === 0) return;
+
+    const [min, max] = domain(records);
+    const ticks = niceTicks(min, max, tickCount);
+    const tickLabels = ticks.map(formatTick);
+    const left = Math.max(...tickLabels.map((text) => text.length)) * 6.6 + 16;
+    const right = width - 8;
+    const top = 10;
+    const bottom = height - 26;
+
+    const x = (index) =>
+      records.length === 1
+        ? (left + right) / 2
+        : left + (index / (records.length - 1)) * (right - left);
+    const y = (value) => {
+      const share = (value - min) / (max - min);
+      return top + (inverted ? share : 1 - share) * (bottom - top);
+    };
+
+    const root = svg("svg", {
+      viewBox: `0 0 ${width} ${height}`,
+      tabindex: 0,
+      role: "slider",
+      "aria-label": `${label}. Use the arrow keys to read each day.`,
+      "aria-valuemin": 1,
+      "aria-valuemax": records.length,
+    });
+
+    ticks.forEach((tick, index) => {
+      root.append(
+        svg("line", { class: "gridline", x1: left, x2: right, y1: y(tick), y2: y(tick) }),
+        svg("text", { x: left - 8, y: y(tick) + 4, "text-anchor": "end" }, tickLabels[index])
+      );
+    });
+
+    const spanDays =
+      (parseDate(records[records.length - 1].date) - parseDate(records[0].date)) / 86400000;
+    const axisDate = spanDays > 200 ? monthDate : shortDate;
+    const slots = Math.min(records.length, Math.max(2, Math.floor((right - left) / 95)));
+    for (let slot = 0; slot < slots; slot += 1) {
+      const index = slots === 1 ? 0 : Math.round((slot / (slots - 1)) * (records.length - 1));
+      const anchor =
+        records.length === 1 ? "middle" : slot === 0 ? "start" : slot === slots - 1 ? "end" : "middle";
+      root.append(
+        svg(
+          "text",
+          { x: x(index), y: height - 6, "text-anchor": anchor },
+          axisDate.format(parseDate(records[index].date))
+        )
+      );
+    }
+
+    // Draw in reverse so that the first series sits on top.
+    for (const { key, name } of [...series].reverse()) {
+      const points = records.map(
+        (record, index) => `${x(index).toFixed(1)},${y(record[key]).toFixed(1)}`
+      );
+      if (area) {
+        const base = y(0).toFixed(1);
+        root.append(
+          svg("polygon", {
+            class: `area-${name}`,
+            points: `${x(0)},${base} ${points.join(" ")} ${x(records.length - 1)},${base}`,
+          })
+        );
+      }
+      root.append(
+        svg("polyline", { class: `line line-${name}`, points: points.join(" ") }),
+        svg("circle", {
+          class: `dot-${name}`,
+          cx: x(records.length - 1),
+          cy: y(records[records.length - 1][key]),
+          r: 3.5,
+        })
+      );
+    }
+
+    const marker = svg("g", { visibility: "hidden" });
+    const crosshair = svg("line", { class: "crosshair", y1: top, y2: bottom });
+    const dots = series.map(({ name }) => svg("circle", { class: `dot-${name}`, r: 4.5 }));
+    marker.append(crosshair, ...dots);
+    root.append(marker);
+
+    const tooltip = element("div", "tooltip");
+    tooltip.hidden = true;
+    tooltip.setAttribute("aria-hidden", "true");
+    host.append(root, tooltip);
+
+    layout = { root, marker, crosshair, dots, tooltip, x, y, left, right, width, index: 0 };
+    select(records.length - 1, false);
+    attachEvents();
+  }
+
+  function select(index, visible = true) {
+    const { root, marker, crosshair, dots, tooltip, x, y, width } = layout;
+    const record = records[index];
+    const lines = series.map(({ key, label: name }) => `${name}: ${formatValue(record[key])}`);
+    layout.index = index;
+    root.setAttribute("aria-valuenow", index + 1);
+    root.setAttribute("aria-valuetext", [formatDate(record.date), ...lines].join(", "));
+    if (!visible) return;
+
+    crosshair.setAttribute("x1", x(index));
+    crosshair.setAttribute("x2", x(index));
+    dots.forEach((dot, position) => {
+      dot.setAttribute("cx", x(index));
+      dot.setAttribute("cy", y(record[series[position].key]));
+    });
+    marker.setAttribute("visibility", "visible");
+
+    tooltip.replaceChildren(
+      ...[formatDate(record.date), ...lines].map((line) => element("div", "", line))
+    );
+    tooltip.hidden = false;
+    const room = width - tooltip.offsetWidth;
+    const beside =
+      x(index) > width / 2 ? x(index) - tooltip.offsetWidth - 12 : x(index) + 12;
+    tooltip.style.left = `${Math.max(0, Math.min(room, beside))}px`;
+  }
+
+  function hide() {
+    layout.marker.setAttribute("visibility", "hidden");
+    layout.tooltip.hidden = true;
+  }
+
+  function attachEvents() {
+    const { root } = layout;
+
+    const followPointer = (event) => {
+      const { left, right } = layout;
+      const offset = event.clientX - root.getBoundingClientRect().left;
+      const share = Math.max(0, Math.min(1, (offset - left) / (right - left)));
+      select(Math.round(share * (records.length - 1)));
+    };
+
+    root.addEventListener("pointermove", followPointer);
+    root.addEventListener("pointerdown", followPointer);
+    root.addEventListener("pointerleave", hide);
+    root.addEventListener("focus", () => {
+      if (root.matches(":focus-visible")) select(layout.index);
+    });
+    root.addEventListener("blur", hide);
+    root.addEventListener("keydown", (event) => {
+      const last = records.length - 1;
+      const targets = {
+        ArrowLeft: layout.index - 1,
+        ArrowDown: layout.index - 1,
+        ArrowRight: layout.index + 1,
+        ArrowUp: layout.index + 1,
+        PageDown: layout.index - 20,
+        PageUp: layout.index + 20,
+        Home: 0,
+        End: last,
+      };
+      if (event.key === "Escape") {
+        hide();
+      } else if (event.key in targets) {
+        event.preventDefault();
+        select(Math.max(0, Math.min(last, targets[event.key])));
+      }
+    });
+  }
+
+  let drawnWidth = host.clientWidth;
+  new ResizeObserver(() => {
+    if (host.clientWidth === drawnWidth) return;
+    drawnWidth = host.clientWidth;
+    draw();
+  }).observe(host);
+
+  return {
+    update(nextRecords, nextEmptyText) {
+      records = nextRecords;
+      emptyText = nextEmptyText;
+      draw();
+    },
+  };
+}
+
+const equityChart = createChart($("equity-chart"), {
+  label: "Strategy and benchmark equity",
+  series: [
+    { key: "strategy_equity", label: "Strategy", name: "strategy" },
+    { key: "benchmark_equity", label: "Benchmark", name: "benchmark" },
+  ],
+  domain(records) {
+    const values = records.flatMap((record) => [record.strategy_equity, record.benchmark_equity]);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const padding = (max - min) * 0.08 || Math.abs(max) * 0.01 || 1;
+    return [min - padding, max + padding];
+  },
+  tickCount: 5,
+  formatTick: (value) => formatMoney(value, 0),
+  formatValue: (value) => formatMoney(value),
+});
+
+const drawdownChart = createChart($("drawdown-chart"), {
+  label: "Strategy drawdown from its peak",
+  series: [{ key: "drawdown", label: "Drawdown", name: "drawdown" }],
+  domain: (records) => [0, Math.max(1, ...records.map((record) => record.drawdown)) * 1.08],
+  inverted: true,
+  area: true,
+  tickCount: 3,
+  formatTick: (value) => `${Number(value.toFixed(2))}%`,
+  formatValue: (value) => `${value.toFixed(2)}%`,
+});
+
+/* Rendering */
+
+function renderPercent(id, value, unit = "%") {
+  if (value === null) setText(id, "Pending", "unavailable");
+  else setText(id, formatSigned(value, unit), toneOf(value));
+}
+
+function describeStatus(data) {
+  if (data.status === "pending") return { state: "pending", text: "Not started" };
+  if (isStale(data)) return { state: "stale", text: "Active, but the snapshot is out of date" };
+  if (data.mode === "historical_backtest") return { state: "active", text: "Backtest results loaded" };
+  return {
+    state: "active",
+    text: data.trade_count === 0 ? "Active, no fills yet" : "Active",
+  };
+}
+
+function setStatus({ state: name, text }) {
+  $("run-status").dataset.state = name;
+  $("run-status").textContent = text;
+}
+
+function showNotices(notices) {
+  $("notices").replaceChildren(
+    ...notices.map(({ text, error }) => {
+      const node = element("p", error ? "notice notice-error" : "notice", text);
+      if (error) node.setAttribute("role", "alert");
+      return node;
+    })
+  );
+}
+
+function renderEquityChart() {
+  const { data, range } = state;
+  const records = data ? filterByRange(data.equity, range) : [];
+  for (const button of document.querySelectorAll("[data-range]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.range === range));
+    button.disabled = records.length === 0;
+  }
+  $("range-label").textContent = records.length
+    ? `Showing ${formatDate(records[0].date)} to ${formatDate(records[records.length - 1].date)}.`
+    : "";
+  equityChart.update(records, emptyMessage("The equity chart"));
+}
+
+function emptyMessage(subject) {
+  if (!state.data) return "Unavailable";
+  return state.data.status === "pending"
+    ? `${subject} will appear once the run starts.`
+    : `${subject} will appear after the first daily record.`;
+}
+
+function renderFills() {
+  const { data, sort, showAll } = state;
+  const fills = data ? data.trades : [];
+
+  for (const button of document.querySelectorAll("[data-sort]")) {
+    const heading = button.closest("th");
+    if (button.dataset.sort !== sort.key) heading.removeAttribute("aria-sort");
+    else heading.setAttribute("aria-sort", sort.direction > 0 ? "ascending" : "descending");
+  }
+
+  const sorted = [...fills].sort((a, b) => {
+    const [first, second] = [a[sort.key], b[sort.key]];
+    return (first < second ? -1 : first > second ? 1 : 0) * sort.direction;
+  });
+  const visible = showAll ? sorted : sorted.slice(0, ROWS_SHOWN);
+
+  $("show-all").hidden = fills.length <= ROWS_SHOWN;
+  $("show-all").textContent = showAll ? `Show first ${ROWS_SHOWN}` : `Show all ${fills.length}`;
+
+  if (visible.length === 0) {
+    const cell = element("td", "table-empty", fillsMessage());
+    cell.colSpan = 4;
+    const row = element("tr");
+    row.append(cell);
+    $("fills-body").replaceChildren(row);
+    return;
+  }
+
+  $("fills-body").replaceChildren(
+    ...visible.map((fill) => {
+      const row = element("tr");
+      row.append(
+        element("td", "", formatDate(fill.date)),
+        element("td", "", fill.side === "buy" ? "Buy" : "Sell"),
+        element("td", "num", fill.shares.toLocaleString("en-US")),
+        element("td", "num", formatMoney(fill.fill_price))
+      );
+      return row;
+    })
+  );
+}
+
+function fillsMessage() {
+  if (!state.data) return "Unavailable";
+  if (state.data.status === "pending") return "No fills, because this run has not started.";
+  return state.data.trade_count === 0
+    ? "The run is active, but no simulated orders have filled yet."
+    : "Fill details are not included in this snapshot.";
+}
+
+function renderMetrics(data) {
+  const pending = data.status === "pending";
+  const waiting = "Run not started";
+
+  renderPercent("m-strategy", data.strategy_return_pct);
+  setText("m-strategy-note", pending ? waiting : "Simulated, full run");
+  renderPercent("m-benchmark", data.benchmark_return_pct);
+  setText("m-benchmark-note", pending ? waiting : "Buy and hold, full run");
+
+  if (data.max_drawdown_pct === null) setText("m-drawdown", "Pending", "unavailable");
+  else setText("m-drawdown", `${data.max_drawdown_pct.toFixed(2)}%`);
+  setText("m-drawdown-note", pending ? waiting : "Largest fall from a peak");
+
+  if (pending) {
+    setText("m-fills", "Pending", "unavailable");
+    setText("m-fills-note", waiting);
+  } else {
+    setText("m-fills", data.trade_count.toLocaleString("en-US"));
+    setText("m-fills-note", data.trade_count === 0 ? "Run is active" : "Simulated orders filled");
+  }
+}
+
+function renderDetails(data) {
+  const last = data.equity[data.equity.length - 1];
+  const optional = (id, value) =>
+    value === null ? setText(id, "Pending", "unavailable") : setText(id, value);
+
+  setText("o-mode", MODE_LABELS[data.mode]);
+  optional("o-start", data.start_date && formatDate(data.start_date));
+  optional("o-end", last ? formatDate(last.date) : null);
+  setText("o-version", data.strategy_version);
+  setText(
+    "o-status",
+    isDemo(data)
+      ? "Demo data"
+      : data.status === "pending"
+        ? "Not started"
+        : isStale(data)
+          ? "Out of date"
+          : data.mode === "historical_backtest"
+            ? "Simulated history"
+            : "Paper snapshot"
+  );
+
+  const hasBoth = data.strategy_return_pct !== null && data.benchmark_return_pct !== null;
+  renderPercent(
+    "r-excess",
+    hasBoth ? data.strategy_return_pct - data.benchmark_return_pct : null,
+    " pp"
+  );
+  optional("r-equity", last ? formatMoney(last.strategy_equity) : null);
+}
+
+function renderData(data) {
+  const notices = [];
+  if (isDemo(data)) {
+    notices.push({
+      text: "Demo data. These figures come from made-up prices and only show how the dashboard works. They are not strategy results.",
+    });
+  }
+  if (isStale(data)) {
+    notices.push({
+      text: `This snapshot was last updated on ${formatTimestamp(data.updated_at)}. Forward results are meant to update weekly, so newer results may be missing.`,
+    });
+  }
+  if (data.mode === "forward_paper" && data.status === "pending") {
+    notices.push({
+      text: "The forward paper run has not started. Results will appear here after its first market session.",
+    });
+  }
+  showNotices(notices);
+  setStatus(describeStatus(data));
+  $("updated").textContent = data.updated_at
+    ? `Updated ${formatTimestamp(data.updated_at)}`
+    : "No snapshot yet";
+  renderMetrics(data);
+  renderDetails(data);
+  renderEquityChart();
+  drawdownChart.update(drawdownSeries(data.equity), emptyMessage("Drawdown"));
+  renderFills();
+}
+
+const VALUE_IDS = [
+  "m-strategy", "m-benchmark", "m-drawdown", "m-fills",
+  "o-start", "o-end", "o-version", "o-status", "r-excess", "r-equity",
+];
+const NOTE_IDS = ["m-strategy-note", "m-benchmark-note", "m-drawdown-note", "m-fills-note"];
+
+function renderPlaceholder(text) {
+  for (const id of VALUE_IDS) setText(id, text, "unavailable");
+  for (const id of NOTE_IDS) setText(id, "");
+  setText("o-mode", MODE_LABELS[state.mode]);
+}
+
+async function showMode(mode) {
+  const request = (state.request += 1);
+  state.mode = mode;
+  state.data = null;
+  state.range = "all";
+  state.showAll = false;
+
+  for (const button of document.querySelectorAll("[data-mode]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
+  }
+  $("results").setAttribute("aria-busy", "true");
+  $("updated").textContent = "Loading";
+  setStatus({ state: "loading", text: `Loading ${MODE_LABELS[mode].toLowerCase()} results` });
+  showNotices([]);
+  renderPlaceholder("Loading");
+
+  try {
+    const data = await loadData(mode, dataPath(mode));
+    if (request !== state.request) return;
+    state.data = data;
+    renderData(data);
+  } catch (error) {
+    if (request !== state.request) return;
+    state.data = null;
+    $("updated").textContent = "Update time unavailable";
+    setStatus({ state: "error", text: "Results could not be loaded" });
+    showNotices([{ text: error.message, error: true }]);
+    renderPlaceholder("Unavailable");
+    renderEquityChart();
+    drawdownChart.update([], "Unavailable");
+    renderFills();
+  }
+  $("results").setAttribute("aria-busy", "false");
+}
+
+/* Page setup */
+
+const params = new URLSearchParams(location.search);
+const fixture = Object.hasOwn(FIXTURES, params.get("fixture") ?? "") ? params.get("fixture") : null;
+
+const dataPath = (mode) =>
+  fixture && FIXTURES[fixture] === mode ? `data/fixtures/${fixture}.json` : DATA_FILES[mode];
+
+for (const button of document.querySelectorAll("[data-mode]")) {
+  button.addEventListener("click", () => {
+    const url = new URL(location.href);
+    url.searchParams.set("mode", button.dataset.mode);
+    history.replaceState(null, "", url);
+    showMode(button.dataset.mode);
+  });
+}
+
+for (const button of document.querySelectorAll("[data-range]")) {
+  button.addEventListener("click", () => {
+    state.range = button.dataset.range;
+    renderEquityChart();
+  });
+}
+
+for (const button of document.querySelectorAll("[data-sort]")) {
+  button.addEventListener("click", () => {
+    const key = button.dataset.sort;
+    const direction = state.sort.key === key ? -state.sort.direction : key === "date" ? -1 : 1;
+    state.sort = { key, direction };
+    renderFills();
+  });
+}
+
+$("show-all").addEventListener("click", () => {
+  state.showAll = !state.showAll;
+  renderFills();
+});
+
+const navLinks = [...document.querySelectorAll(".rail a")];
+const navSections = navLinks.map((link) => document.querySelector(link.hash));
+let ignoreScrollUntil = 0;
+
+function setActiveLink(active) {
+  for (const link of navLinks) {
+    if (link === active) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
+  }
+}
+
+for (const link of navLinks) {
+  link.addEventListener("click", () => {
+    setActiveLink(link);
+    // Keep the clicked item active while the page scrolls to it.
+    ignoreScrollUntil = Date.now() + 1000;
+  });
+}
+
+addEventListener(
+  "scroll",
+  () => {
+    if (Date.now() < ignoreScrollUntil) return;
+    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    const line = innerHeight * 0.4;
+    const current = navSections.findLastIndex(
+      (section) => section.getBoundingClientRect().top <= line
+    );
+    setActiveLink(navLinks[atEnd ? navLinks.length - 1 : Math.max(0, current)]);
+  },
+  { passive: true }
+);
+
+const requestedMode = params.get("mode");
+showMode(
+  Object.hasOwn(DATA_FILES, requestedMode ?? "")
+    ? requestedMode
+    : fixture
+      ? FIXTURES[fixture]
+      : "historical_backtest"
+);

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kestrel research dashboard</title>
+  <meta name="description" content="Simulated results for the Kestrel moving-average strategy compared with buy and hold.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23171817'/%3E%3Cpath d='M7 19 13 12l4 5 8-8' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to results</a>
+
+  <nav class="rail" aria-label="Dashboard sections">
+    <span class="rail-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32"><path d="M7 19 13 12l4 5 8-8"/></svg>
+    </span>
+    <ul>
+      <li>
+        <a href="#summary" aria-current="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+          <span>Summary</span>
+        </a>
+      </li>
+      <li>
+        <a href="#performance">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-6 4 4 7-9"/></svg>
+          <span>Performance</span>
+        </a>
+      </li>
+      <li>
+        <a href="#fills">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>
+          <span>Fills</span>
+        </a>
+      </li>
+      <li>
+        <a href="#methodology">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h9l4 4v12H6zM9 12h7M9 16h5"/></svg>
+          <span>Method</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <header class="top">
+      <h1><span>Kestrel</span> Research dashboard</h1>
+      <div class="top-meta">
+        <span class="chip" id="updated">Loading</span>
+        <a class="chip chip-link" href="https://github.com/Nikhil5748/Kestrel">GitHub</a>
+      </div>
+      <div class="segmented" role="group" aria-label="Results to show">
+        <button type="button" data-mode="historical_backtest" aria-pressed="true">Historical backtest</button>
+        <button type="button" data-mode="forward_paper" aria-pressed="false">Forward paper</button>
+      </div>
+      <p class="run-status" id="run-status" role="status"></p>
+    </header>
+
+    <noscript><p class="notice notice-error">This dashboard needs JavaScript to load its results.</p></noscript>
+    <div id="notices"></div>
+
+    <div class="grid" id="results" aria-busy="true">
+      <section class="metrics" id="summary" aria-labelledby="summary-title">
+        <h2 class="visually-hidden" id="summary-title">Full-run summary</h2>
+        <article class="card metric tint-blue">
+          <h3>Strategy return</h3>
+          <p class="metric-value" id="m-strategy">Loading</p>
+          <p class="metric-note" id="m-strategy-note"></p>
+        </article>
+        <article class="card metric tint-sand">
+          <h3>Benchmark return</h3>
+          <p class="metric-value" id="m-benchmark">Loading</p>
+          <p class="metric-note" id="m-benchmark-note"></p>
+        </article>
+        <article class="card metric tint-rose">
+          <h3>Max drawdown</h3>
+          <p class="metric-value" id="m-drawdown">Loading</p>
+          <p class="metric-note" id="m-drawdown-note"></p>
+        </article>
+        <article class="card metric tint-mint">
+          <h3>Fills</h3>
+          <p class="metric-value" id="m-fills">Loading</p>
+          <p class="metric-note" id="m-fills-note"></p>
+        </article>
+      </section>
+
+      <section class="card overview" aria-labelledby="overview-title">
+        <h2 id="overview-title">Run overview</h2>
+        <dl class="facts">
+          <div><dt>Mode</dt><dd id="o-mode"></dd></div>
+          <div><dt>Start date</dt><dd id="o-start"></dd></div>
+          <div><dt>Last record</dt><dd id="o-end"></dd></div>
+          <div><dt>Strategy version</dt><dd id="o-version"></dd></div>
+          <div><dt>Data status</dt><dd id="o-status"></dd></div>
+        </dl>
+      </section>
+
+      <section class="card performance" id="performance" aria-labelledby="performance-title">
+        <div class="card-head">
+          <h2 id="performance-title">Equity performance</h2>
+          <div class="segmented segmented-small" role="group" aria-label="Chart date range">
+            <button type="button" data-range="1" aria-pressed="false">1M</button>
+            <button type="button" data-range="3" aria-pressed="false">3M</button>
+            <button type="button" data-range="6" aria-pressed="false">6M</button>
+            <button type="button" data-range="all" aria-pressed="true">All</button>
+          </div>
+        </div>
+        <ul class="legend">
+          <li><i class="key key-strategy"></i>Strategy</li>
+          <li><i class="key key-benchmark"></i>Buy-and-hold benchmark</li>
+        </ul>
+        <div class="chart" id="equity-chart"></div>
+        <p class="caption"><span id="range-label"></span> The date range changes this chart only. All other figures cover the full run.</p>
+      </section>
+
+      <section class="card risk" id="risk" aria-labelledby="risk-title">
+        <h2 id="risk-title">Risk overview</h2>
+        <h3 class="chart-title">Drawdown from peak</h3>
+        <div class="chart chart-small" id="drawdown-chart"></div>
+        <dl class="facts">
+          <div><dt>Excess return</dt><dd id="r-excess"></dd></div>
+          <div><dt>Latest equity</dt><dd id="r-equity"></dd></div>
+        </dl>
+        <p class="caption">Excess return is strategy minus benchmark, in percentage points (pp).</p>
+      </section>
+
+      <section class="card fills" id="fills" aria-labelledby="fills-title">
+        <div class="card-head">
+          <h2 id="fills-title">Recent simulated fills</h2>
+          <button type="button" class="chip chip-link" id="show-all" hidden></button>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="fills-title">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" aria-sort="descending"><button type="button" data-sort="date">Date</button></th>
+                <th scope="col"><button type="button" data-sort="side">Side</button></th>
+                <th scope="col" class="num"><button type="button" data-sort="shares">Shares</button></th>
+                <th scope="col" class="num"><button type="button" data-sort="fill_price">Fill price</button></th>
+              </tr>
+            </thead>
+            <tbody id="fills-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card methodology" id="methodology" aria-labelledby="methodology-title">
+        <h2 id="methodology-title">Methodology</h2>
+        <div class="columns">
+          <div>
+            <h3>Strategy</h3>
+            <p>Hold the asset when its average close over the last 20 days is above its average over the last 50. Otherwise hold cash. Each signal uses closes through the previous day and fills at the next open, in whole shares, with no leverage or shorting.</p>
+          </div>
+          <div>
+            <h3>Benchmark</h3>
+            <p>Buy and hold. It starts with the same $10,000 of simulated cash, buys whole shares at the first open the strategy could trade, and keeps the leftover cash.</p>
+          </div>
+          <div>
+            <h3>Limitations</h3>
+            <p>Every result is simulated, and no real money is traded. Fees, slippage, dividends and interest are all treated as zero, so real results would differ. Past results do not predict future ones.</p>
+          </div>
+          <div>
+            <h3>Contribute</h3>
+            <p>Kestrel is open to feedback. <a href="https://github.com/Nikhil5748/Kestrel">Read the code</a> or <a href="https://github.com/Nikhil5748/Kestrel/issues">open an issue</a> on GitHub.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
