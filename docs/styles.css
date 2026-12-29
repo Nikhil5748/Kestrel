@@ -357,8 +357,55 @@ h1 span {
 }
 
 .fills,
-.methodology {
+.methodology,
+.market {
   grid-column: span 12;
+}
+
+.market-price {
+  margin: 14px 0 4px;
+  font-size: 36px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.market-change {
+  min-height: 21px;
+  margin-bottom: 8px;
+}
+
+.market .caption {
+  margin-bottom: 8px;
+}
+
+#sp500-chart {
+  height: 240px;
+}
+
+.line-sp500 {
+  fill: none;
+  stroke: var(--negative);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.line-sp500.up {
+  stroke: var(--positive);
+}
+
+.area-sp500 {
+  fill: var(--negative);
+  opacity: 0.12;
+}
+
+.area-sp500.up {
+  fill: var(--positive);
+}
+
+.sp500-prev {
+  stroke: #b7bbbf;
+  stroke-dasharray: 4 4;
 }
 
 .tint-blue {
@@ -468,7 +515,7 @@ h1 span {
 }
 
 .key-benchmark {
-  border-top: 2px dashed var(--benchmark);
+  border-top: 2px dashed #5f656c;
 }
 
 .chart {
@@ -515,8 +562,9 @@ h1 span {
 }
 
 .line-benchmark {
-  stroke: var(--benchmark);
-  stroke-dasharray: 5 4;
+  stroke: #5f656c;
+  stroke-width: 2.5;
+  stroke-dasharray: 6 4;
 }
 
 .line-drawdown {
@@ -534,7 +582,9 @@ h1 span {
 }
 
 .dot-benchmark {
-  fill: var(--benchmark);
+  fill: #fff;
+  stroke: #5f656c;
+  stroke-width: 2;
 }
 
 .dot-drawdown {
@@ -774,6 +824,10 @@ th[aria-sort="descending"] button::after {
 
   .chart-small {
     height: 150px;
+  }
+
+  #sp500-chart {
+    height: 220px;
   }
 }
 
