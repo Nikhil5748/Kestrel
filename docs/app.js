@@ -61,6 +61,12 @@ const formatMoney = (value, digits = 2) =>
     maximumFractionDigits: digits,
   });
 
+function formatSignedMoney(value) {
+  const rounded = Number(value.toFixed(2));
+  const sign = rounded > 0 ? "+" : rounded < 0 ? "−" : "";
+  return `${sign}${formatMoney(Math.abs(rounded))}`;
+}
+
 function formatSigned(value, unit) {
   const rounded = Number(value.toFixed(2));
   const sign = rounded > 0 ? "+" : rounded < 0 ? "−" : "";
@@ -551,14 +557,29 @@ function fillsMessage() {
     : "Fill details are not included in this snapshot.";
 }
 
+// Returns are measured from the $10,000 start, so P&L is that same change in dollars.
+const STARTING_CASH = 10000;
+
+function profitLoss(equity) {
+  return equity - STARTING_CASH;
+}
+
+function renderProfitLoss(id, equity) {
+  if (equity === null) setText(id, "Pending", "unavailable");
+  else setText(id, formatSignedMoney(profitLoss(equity)), toneOf(profitLoss(equity)));
+}
+
 function renderMetrics(data) {
   const pending = data.status === "pending";
   const waiting = "Run not started";
+  const last = data.equity[data.equity.length - 1];
 
   renderPercent("m-strategy", data.strategy_return_pct);
   setText("m-strategy-note", pending ? waiting : "Simulated, full run");
+  renderProfitLoss("m-strategy-pnl", last ? last.strategy_equity : null);
   renderPercent("m-benchmark", data.benchmark_return_pct);
-  setText("m-benchmark-note", pending ? waiting : "Buy and hold, full run");
+  setText("m-benchmark-note", pending ? waiting : "S&P 500 buy and hold, full run");
+  renderProfitLoss("m-benchmark-pnl", last ? last.benchmark_equity : null);
 
   if (data.max_drawdown_pct === null) setText("m-drawdown", "Pending", "unavailable");
   else setText("m-drawdown", `${data.max_drawdown_pct.toFixed(2)}%`);
@@ -601,6 +622,13 @@ function renderDetails(data) {
     hasBoth ? data.strategy_return_pct - data.benchmark_return_pct : null,
     " pp"
   );
+  if (last) {
+    setText("r-strategy-pnl", formatSignedMoney(profitLoss(last.strategy_equity)), toneOf(profitLoss(last.strategy_equity)));
+    setText("r-benchmark-pnl", formatSignedMoney(profitLoss(last.benchmark_equity)), toneOf(profitLoss(last.benchmark_equity)));
+  } else {
+    setText("r-strategy-pnl", "Pending", "unavailable");
+    setText("r-benchmark-pnl", "Pending", "unavailable");
+  }
   optional("r-equity", last ? formatMoney(last.strategy_equity) : null);
 }
 
@@ -635,9 +663,13 @@ function renderData(data) {
 
 const VALUE_IDS = [
   "m-strategy", "m-benchmark", "m-drawdown", "m-fills",
-  "o-start", "o-end", "o-version", "o-status", "r-excess", "r-equity",
+  "o-start", "o-end", "o-version", "o-status",
+  "r-strategy-pnl", "r-benchmark-pnl", "r-excess", "r-equity",
 ];
-const NOTE_IDS = ["m-strategy-note", "m-benchmark-note", "m-drawdown-note", "m-fills-note"];
+const NOTE_IDS = [
+  "m-strategy-note", "m-benchmark-note", "m-drawdown-note", "m-fills-note",
+  "m-strategy-pnl", "m-benchmark-pnl",
+];
 
 function renderPlaceholder(text) {
   for (const id of VALUE_IDS) setText(id, text, "unavailable");

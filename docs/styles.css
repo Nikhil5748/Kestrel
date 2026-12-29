@@ -301,6 +301,12 @@ h1 span {
   background: var(--negative);
 }
 
+.intro {
+  grid-column: 1 / -1;
+  max-width: 72ch;
+  color: var(--muted);
+}
+
 .notice {
   margin-bottom: var(--gap);
   padding: 12px 18px;
@@ -380,12 +386,14 @@ h1 span {
 }
 
 .metric-note,
+.metric-pnl,
 .caption {
   color: var(--muted);
   font-size: 12px;
 }
 
-.metric-note {
+.metric-note,
+.metric-pnl {
   min-height: 18px;
 }
 

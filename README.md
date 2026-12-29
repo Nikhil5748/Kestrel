@@ -12,9 +12,10 @@ On a Mac, double-click `Open Kestrel.command`. On any computer, run:
 python app.py
 ```
 
-The dashboard opens in your browser. To fetch the latest SPY prices and rerun the backtest
-first, run `python app.py --update`. This needs internet but no account, and it never places
-an order. Press Control+C in the terminal window to stop.
+The dashboard opens in your browser. It shows the strategy beside a buy-and-hold of SPY,
+the S&P 500 fund it trades, and the profit or loss from $10,000. To fetch the latest SPY
+prices and rerun the backtest first, run `python app.py --update`. This needs internet but
+no account, and it never places an order. Press Control+C in the terminal window to stop.
 
 ## Files
 
