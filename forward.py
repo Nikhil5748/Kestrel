@@ -33,6 +33,11 @@ import paper
 import trade
 from strategy import target_position
 
+# Broker order statuses that can still turn into a fill.
+WAITING_STATUSES = ("new", "accepted", "pending_new", "partially_filled")
+FILL_CHECKS = 5
+FILL_CHECK_DELAY = 1.0
+
 
 @dataclass
 class ForwardState:
@@ -160,6 +165,37 @@ def _decision_record(
     return record
 
 
+def _session_order_id(state: ForwardState, session_date: date) -> str | None:
+    """Return the client order id already placed for a session, if any."""
+    for decision in state.decisions:
+        if decision["session"] == session_date.isoformat():
+            return decision.get("client_order_id")
+    return None
+
+
+def _record_late_fills(client: Any, state: ForwardState, lines: list[str]) -> bool:
+    """Record fills for earlier orders that had not filled when they were placed."""
+    found = False
+    for decision in state.decisions:
+        client_order_id = decision.get("client_order_id")
+        if client_order_id is None or client_order_id in state.recorded_fills:
+            continue
+        try:
+            order = client.get_order_by_client_order_id(client_order_id)
+        except (paper.BrokerError, TimeoutError) as error:
+            lines.append(f"warning: cannot check order {client_order_id}: {error}")
+            continue
+        fill = paper.filled_trade_record(order)
+        if fill is not None:
+            state.recorded_fills[client_order_id] = fill
+            lines.append(
+                f"recorded late fill: {fill['date']} {fill['side']} "
+                f"{fill['shares']} @ {fill['fill_price']}"
+            )
+            found = True
+    return found
+
+
 def run_forward(
     client: Any,
     bars: Sequence[trade.Bar],
@@ -176,12 +212,16 @@ def run_forward(
     market_open = bool(clock.get("is_open"))
     lines.append(f"market open: {market_open} (clock {clock_now.isoformat().replace('+00:00', 'Z')})")
 
+    working = copy.deepcopy(state)
+    has_late_fills = _record_late_fills(client, working, lines)
+
     if not market_open:
         if state.start_date is None:
             lines.append("market is closed and the forward run has not started: pending snapshot")
             return ForwardOutcome(pending_export(state.strategy_version), state, lines, is_pending=True)
         lines.append("market is closed: exporting the current active snapshot")
-        return ForwardOutcome(build_active_snapshot(state), state, lines)
+        changed = has_late_fills and not dry_run
+        return ForwardOutcome(build_active_snapshot(working), working if changed else state, lines)
 
     if len(bars) < trade.MIN_BARS:
         raise ValueError(f"need at least {trade.MIN_BARS} completed bars, got {len(bars)}")
@@ -189,7 +229,7 @@ def run_forward(
     signal_bar = bars[-1]
     closes = [float(bar.close) for bar in bars]
     target = target_position(closes)
-    working = copy.deepcopy(state)
+    placed_order_id = _session_order_id(working, session_date)
 
     if calendar is None:
         calendar = client.get_calendar(session_date - timedelta(days=14), session_date)
@@ -201,8 +241,14 @@ def run_forward(
         if working.start_date is None:
             lines.append("not starting the run on stale data: pending snapshot")
             return ForwardOutcome(pending_export(working.strategy_version), state, lines, is_pending=True)
-        decision = _decision_record(session_date, signal_bar.day, target, "no_trade", 0, "stale_data")
-        working.decisions = _upsert_by(working.decisions, "session", session_date.isoformat(), decision)
+        # Keep the decision of an order that has not filled, so a later run can find the fill.
+        if placed_order_id is None or placed_order_id in working.recorded_fills:
+            decision = _decision_record(
+                session_date, signal_bar.day, target, "no_trade", 0, "stale_data"
+            )
+            working.decisions = _upsert_by(
+                working.decisions, "session", session_date.isoformat(), decision
+            )
         lines.append("no trade: stale data")
         return ForwardOutcome(build_active_snapshot(working), state if dry_run else working, lines)
 
@@ -258,19 +304,29 @@ def run_forward(
             f"client_order_id={client_order_id}: {result.outcome}"
         )
         if not dry_run and order is not None and order.get("id"):
-            try:
-                refreshed = client.get_order(str(order["id"]))
-            except (paper.BrokerError, TimeoutError) as error:
-                lines.append(f"warning: cannot refresh order status: {error}")
-                refreshed = None
-            if refreshed:
-                order = refreshed
+            # A market order usually fills within seconds, so wait briefly for it.
+            for check in range(FILL_CHECKS):
+                if check:
+                    sleep(FILL_CHECK_DELAY)
+                try:
+                    refreshed = client.get_order(str(order["id"]))
+                except (paper.BrokerError, TimeoutError) as error:
+                    lines.append(f"warning: cannot refresh order status: {error}")
+                    break
+                if refreshed:
+                    order = refreshed
+                if order.get("status") not in WAITING_STATUSES:
+                    break
             lines.append("  " + paper.format_order(order))
 
-    decision = _decision_record(
-        session_date, signal_bar.day, target, action, shares, reason, client_order_id
-    )
-    working.decisions = _upsert_by(working.decisions, "session", session_date.isoformat(), decision)
+    # A repeat run without a new order keeps the session's original order decision.
+    if client_order_id is not None or placed_order_id is None:
+        decision = _decision_record(
+            session_date, signal_bar.day, target, action, shares, reason, client_order_id
+        )
+        working.decisions = _upsert_by(
+            working.decisions, "session", session_date.isoformat(), decision
+        )
 
     if dry_run:
         lines.append("dry-run: no order sent and no state written")
