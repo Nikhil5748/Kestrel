@@ -56,6 +56,7 @@
         <button type="button" data-mode="forward_paper" aria-pressed="false">Forward paper</button>
       </div>
       <p class="run-status" id="run-status" role="status"></p>
+      <p class="intro" id="intro">This bot follows one fund only: SPY, which tracks the S&amp;P 500. It does not choose stocks. It holds SPY when the recent trend is up, and otherwise holds cash. Every figure is simulated. Profit or loss is measured from $10,000, and the comparison is buying and holding SPY over the same period.</p>
     </header>
 
     <noscript><p class="notice notice-error">This dashboard needs JavaScript to load its results.</p></noscript>
@@ -68,11 +69,13 @@
           <h3>Strategy return</h3>
           <p class="metric-value" id="m-strategy">Loading</p>
           <p class="metric-note" id="m-strategy-note"></p>
+          <p class="metric-pnl" id="m-strategy-pnl"></p>
         </article>
         <article class="card metric tint-sand">
-          <h3>Benchmark return</h3>
+          <h3>S&amp;P 500 return</h3>
           <p class="metric-value" id="m-benchmark">Loading</p>
           <p class="metric-note" id="m-benchmark-note"></p>
+          <p class="metric-pnl" id="m-benchmark-pnl"></p>
         </article>
         <article class="card metric tint-rose">
           <h3>Max drawdown</h3>
@@ -110,7 +113,7 @@
         </div>
         <ul class="legend">
           <li><i class="key key-strategy"></i>Strategy</li>
-          <li><i class="key key-benchmark"></i>Buy-and-hold benchmark</li>
+          <li><i class="key key-benchmark"></i>S&amp;P 500 (buy and hold SPY)</li>
         </ul>
         <div class="chart" id="equity-chart"></div>
         <p class="caption"><span id="range-label"></span> The date range changes this chart only. All other figures cover the full run.</p>
@@ -121,10 +124,12 @@
         <h3 class="chart-title">Drawdown from peak</h3>
         <div class="chart chart-small" id="drawdown-chart"></div>
         <dl class="facts">
+          <div><dt>Strategy P&amp;L</dt><dd id="r-strategy-pnl"></dd></div>
+          <div><dt>S&amp;P 500 P&amp;L</dt><dd id="r-benchmark-pnl"></dd></div>
           <div><dt>Excess return</dt><dd id="r-excess"></dd></div>
           <div><dt>Latest equity</dt><dd id="r-equity"></dd></div>
         </dl>
-        <p class="caption">Excess return is strategy minus benchmark, in percentage points (pp).</p>
+        <p class="caption">P&amp;L is the profit or loss from $10,000 at the latest record. Excess return is the strategy return minus the S&amp;P 500 return, in percentage points (pp).</p>
       </section>
 
       <section class="card fills" id="fills" aria-labelledby="fills-title">
@@ -156,15 +161,15 @@
           </div>
           <div>
             <h3>Historical backtest</h3>
-            <p>Replays daily SPY prices from Yahoo Finance with $10,000 of simulated cash. Each signal uses closes through the previous day and fills at the next open. The benchmark buys SPY at the first open the strategy could trade, then holds it.</p>
+            <p>Replays daily SPY prices from Yahoo Finance with $10,000 of simulated cash. Each signal uses closes through the previous day and fills at the next open. The S&amp;P 500 comparison buys SPY at the first open the strategy could trade, then holds it.</p>
           </div>
           <div>
             <h3>Forward paper</h3>
-            <p>Sends practice orders to an Alpaca paper account on open market days, and reports that account's value and fills. The benchmark starts with the same amount, buys SPY at the last close before the run began, then holds it.</p>
+            <p>Sends practice orders to an Alpaca paper account on open market days, and reports that account's value and fills. The S&amp;P 500 comparison starts with the same amount, buys SPY at the last close before the run began, then holds it.</p>
           </div>
           <div>
             <h3>Limitations</h3>
-            <p>Every result is simulated, and no real money is traded. The backtest leaves out fees, slippage, dividends and interest for both the strategy and the benchmark, so real results would differ. Past results do not predict future ones.</p>
+            <p>Every result is simulated, and no real money is traded. The backtest leaves out fees, slippage, dividends and interest for both the strategy and the S&amp;P 500 comparison, so real results would differ. Past results do not predict future ones.</p>
           </div>
         </div>
         <p class="contribute">Kestrel is open to feedback. <a href="https://github.com/Nikhil5748/Kestrel/blob/main/METHODOLOGY.md">Read the full methodology</a>, <a href="https://github.com/Nikhil5748/Kestrel">see the code</a> or <a href="https://github.com/Nikhil5748/Kestrel/issues">open an issue</a> on GitHub.</p>
