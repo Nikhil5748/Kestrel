@@ -1,4 +1,4 @@
-# Kestrel
+# Kestrel. -----> LIVE AT https://kestrel-snowy-pi.vercel.app/
 
 A small trading bot prototype: a moving-average strategy and simulated order accounting.
 Python 3.10+ and the standard library only. Run all commands from the repo root. If your
