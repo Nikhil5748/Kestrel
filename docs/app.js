@@ -427,10 +427,10 @@ function createChart(host, { label, series, domain, inverted, area, tickCount, f
 }
 
 const equityChart = createChart($("equity-chart"), {
-  label: "Strategy and benchmark equity",
+  label: "Strategy and S&P 500 equity",
   series: [
     { key: "strategy_equity", label: "Strategy", name: "strategy" },
-    { key: "benchmark_equity", label: "Benchmark", name: "benchmark" },
+    { key: "benchmark_equity", label: "S&P 500", name: "benchmark" },
   ],
   domain(records) {
     const values = records.flatMap((record) => [record.strategy_equity, record.benchmark_equity]);
