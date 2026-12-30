@@ -197,16 +197,18 @@ async function loadData(mode, path) {
   return data;
 }
 
-/** Prefer the latest forward result on GitHub, and fall back to the copy beside this page. */
+/** Prefer the newest forward result from GitHub or the copy beside this page. */
 async function loadResults(mode) {
-  if (mode === "forward_paper") {
-    try {
-      return await loadData(mode, `${LATEST_FORWARD}?ts=${Date.now()}`);
-    } catch {
-      // GitHub is unreachable or the file is invalid, so use the local copy.
-    }
-  }
-  return loadData(mode, DATA_FILES[mode]);
+  if (mode !== "forward_paper") return loadData(mode, DATA_FILES[mode]);
+  const stamp = Date.now();
+  const loaded = await Promise.allSettled([
+    loadData(mode, `${LATEST_FORWARD}?ts=${stamp}`),
+    loadData(mode, `${DATA_FILES[mode]}?ts=${stamp}`),
+  ]);
+  const snapshots = loaded.filter((item) => item.status === "fulfilled").map((item) => item.value);
+  if (snapshots.length === 0) throw loaded[0].reason;
+  snapshots.sort((left, right) => String(right.updated_at || "").localeCompare(String(left.updated_at || "")));
+  return snapshots[0];
 }
 
 /** Return the bot's daily decisions, or an empty list if they cannot be read. */
