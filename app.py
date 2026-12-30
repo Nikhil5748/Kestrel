@@ -3,7 +3,8 @@
   python app.py            open the dashboard
   python app.py --update   fetch SPY prices, rerun the backtest, then open it
 
-Nothing here contacts a broker or places an order.
+Nothing here contacts a broker or places an order. The Forward paper view can ask
+this server for the latest S&P 500 quote. That quote is market data, not a bot result.
 """
 
 from __future__ import annotations
@@ -11,17 +12,91 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
+import urllib.error
+import urllib.request
 import webbrowser
 from collections.abc import Sequence
+from datetime import datetime, timezone
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent
 DOCS = ROOT / "docs"
 DATA = ROOT / "data"
 FIRST_PORT = 8000
 PORTS_TO_TRY = 20
+SP500_URL = (
+    "https://query2.finance.yahoo.com/v8/finance/chart/%5EGSPC?interval=5m&range=1d"
+)
+SP500_CACHE_SECONDS = 30
+_sp500_cache: dict[str, Any] = {"at": 0.0, "payload": None}
+
+
+class QuoteError(RuntimeError):
+    """The S&P 500 quote could not be read."""
+
+
+def parse_sp500(payload: dict[str, Any]) -> dict[str, Any]:
+    """Return the latest S&P 500 level and today's prices from a Yahoo chart."""
+    try:
+        result = payload["chart"]["result"][0]
+        meta = result["meta"]
+        price = float(meta["regularMarketPrice"])
+        previous = float(meta["previousClose"] if "previousClose" in meta else meta["chartPreviousClose"])
+        moment = datetime.fromtimestamp(int(meta["regularMarketTime"]), tz=timezone.utc)
+    except (KeyError, IndexError, TypeError, ValueError, OSError) as error:
+        raise QuoteError(f"unexpected S&P 500 quote: {error}") from error
+    if price <= 0 or previous <= 0:
+        raise QuoteError("S&P 500 quote is missing a price")
+
+    points = []
+    timestamps = result.get("timestamp") or []
+    closes = ((result.get("indicators") or {}).get("quote") or [{}])[0].get("close") or []
+    for stamp, close in zip(timestamps, closes):
+        if close is None:
+            continue
+        points.append(
+            {
+                "time": datetime.fromtimestamp(int(stamp), tz=timezone.utc).strftime(
+                    "%Y-%m-%dT%H:%M:%SZ"
+                ),
+                "price": round(float(close), 2),
+            }
+        )
+
+    change = price - previous
+    return {
+        "name": "S&P 500",
+        "symbol": "^GSPC",
+        "price": round(price, 2),
+        "previous_close": round(previous, 2),
+        "change": round(change, 2),
+        "change_pct": round(change / previous * 100, 2),
+        "as_of": moment.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "points": points,
+    }
+
+
+def sp500_quote() -> dict[str, Any]:
+    """Fetch the S&P 500 quote, reusing a reading for a few seconds."""
+    now = time.time()
+    cached = _sp500_cache["payload"]
+    if cached is not None and now - _sp500_cache["at"] < SP500_CACHE_SECONDS:
+        return cached
+    request = urllib.request.Request(
+        SP500_URL, headers={"User-Agent": "Mozilla/5.0 (Kestrel dashboard)"}
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            payload = parse_sp500(json.loads(response.read().decode("utf-8")))
+    except (urllib.error.URLError, TimeoutError, OSError, UnicodeDecodeError, json.JSONDecodeError, QuoteError) as error:
+        raise QuoteError(f"cannot read the S&P 500 quote: {error}") from error
+    _sp500_cache["at"] = now
+    _sp500_cache["payload"] = payload
+    return payload
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -29,6 +104,26 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
     def log_message(self, format: str, *args: object) -> None:
         pass
+
+    def do_GET(self) -> None:
+        if self.path.split("?", 1)[0] == "/api/sp500":
+            self.send_sp500()
+            return
+        super().do_GET()
+
+    def send_sp500(self) -> None:
+        try:
+            body = json.dumps(sp500_quote()).encode("utf-8")
+            status = 200
+        except QuoteError as error:
+            body = json.dumps({"error": str(error)}).encode("utf-8")
+            status = 502
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
 
 class DashboardServer(ThreadingHTTPServer):

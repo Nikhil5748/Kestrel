@@ -49,6 +49,64 @@ class ServerTests(unittest.TestCase):
     def test_uses_another_port_when_one_is_taken(self):
         self.assertNotEqual(self.start().server_port, self.start().server_port)
 
+    def test_sp500_quote_is_market_data_not_a_bot_result(self):
+        quote = {
+            "name": "S&P 500",
+            "symbol": "^GSPC",
+            "price": 7393.4,
+            "previous_close": 7418.97,
+            "change": -25.57,
+            "change_pct": -0.34,
+            "as_of": "2026-12-29T21:36:57Z",
+            "points": [{"time": "2026-12-29T14:30:00Z", "price": 7414.19}],
+        }
+        server = self.start()
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        with mock.patch.object(app, "sp500_quote", return_value=quote):
+            with urllib.request.urlopen(
+                f"http://127.0.0.1:{server.server_port}/api/sp500", timeout=5
+            ) as reply:
+                self.assertEqual(reply.status, 200)
+                self.assertEqual(json.loads(reply.read().decode("utf-8")), quote)
+
+    def test_sp500_quote_failure_is_reported(self):
+        server = self.start()
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        with mock.patch.object(app, "sp500_quote", side_effect=app.QuoteError("feed down")):
+            with self.assertRaises(urllib.error.HTTPError) as caught:
+                urllib.request.urlopen(
+                    f"http://127.0.0.1:{server.server_port}/api/sp500", timeout=5
+                )
+            self.assertEqual(caught.exception.code, 502)
+            caught.exception.close()
+
+
+class QuoteParseTests(unittest.TestCase):
+    def test_parse_sp500_reads_price_change_and_points(self):
+        payload = {
+            "chart": {
+                "result": [
+                    {
+                        "meta": {
+                            "regularMarketPrice": 7393.4,
+                            "previousClose": 7418.97,
+                            "regularMarketTime": 1798580217,
+                        },
+                        "timestamp": [1798551000, 1798551300],
+                        "indicators": {"quote": [{"close": [7414.19, None]}]},
+                    }
+                ]
+            }
+        }
+        quote = app.parse_sp500(payload)
+        self.assertEqual(quote["price"], 7393.4)
+        self.assertEqual(quote["previous_close"], 7418.97)
+        self.assertEqual(quote["change"], -25.57)
+        self.assertEqual(quote["change_pct"], -0.34)
+        self.assertEqual(quote["points"], [{"time": "2026-12-29T13:30:00Z", "price": 7414.19}])
+
 
 class PublishTests(unittest.TestCase):
     def setUp(self):

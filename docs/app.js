@@ -313,13 +313,15 @@ function createChart(host, { label, series, domain, inverted, area, tickCount, f
           })
         );
       }
+      root.append(svg("polyline", { class: `line line-${name}`, points: points.join(" ") }));
+      // A line needs two days. One day is only a dot, and a matching S&P 500 value
+      // would sit under the strategy dot, so the S&P 500 mark is a ring around it.
       root.append(
-        svg("polyline", { class: `line line-${name}`, points: points.join(" ") }),
         svg("circle", {
           class: `dot-${name}`,
           cx: x(records.length - 1),
           cy: y(records[records.length - 1][key]),
-          r: 3.5,
+          r: name === "benchmark" ? 6 : 3.5,
         })
       );
     }
@@ -632,6 +634,30 @@ function renderDetails(data) {
   optional("r-equity", last ? formatMoney(last.strategy_equity) : null);
 }
 
+function moneyResult(pnl) {
+  const rounded = Number(pnl.toFixed(2));
+  if (rounded > 0) return `made ${formatMoney(rounded)}`;
+  if (rounded < 0) return `lost ${formatMoney(Math.abs(rounded))}`;
+  return "is even at $0.00";
+}
+
+function renderDayResult(data) {
+  const banner = $("day-result");
+  const last = data.equity[data.equity.length - 1];
+  if (data.mode !== "forward_paper" || data.status !== "active" || !last) {
+    banner.hidden = true;
+    banner.textContent = "";
+    return;
+  }
+  const day = data.equity.length;
+  const pnl = profitLoss(last.strategy_equity);
+  banner.hidden = false;
+  banner.classList.remove("positive", "negative");
+  const tone = toneOf(pnl);
+  if (tone) banner.classList.add(tone);
+  banner.textContent = `Day ${day} results · ${formatDate(last.date)} · The bot ${moneyResult(pnl)}.`;
+}
+
 function renderData(data) {
   const notices = [];
   if (isDemo(data)) {
@@ -654,6 +680,7 @@ function renderData(data) {
   $("updated").textContent = data.updated_at
     ? `Updated ${formatTimestamp(data.updated_at)}`
     : "No snapshot yet";
+  renderDayResult(data);
   renderMetrics(data);
   renderDetails(data);
   renderEquityChart();
@@ -675,6 +702,8 @@ function renderPlaceholder(text) {
   for (const id of VALUE_IDS) setText(id, text, "unavailable");
   for (const id of NOTE_IDS) setText(id, "");
   setText("o-mode", MODE_LABELS[state.mode]);
+  $("day-result").hidden = true;
+  $("day-result").textContent = "";
 }
 
 async function showMode(mode) {
@@ -688,6 +717,8 @@ async function showMode(mode) {
     button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
   }
   $("results").setAttribute("aria-busy", "true");
+  if (mode === "forward_paper") startSp500();
+  else stopSp500();
   $("updated").textContent = "Loading";
   setStatus({ state: "loading", text: `Loading ${MODE_LABELS[mode].toLowerCase()} results` });
   showNotices([]);
@@ -710,6 +741,131 @@ async function showMode(mode) {
     renderFills();
   }
   $("results").setAttribute("aria-busy", "false");
+}
+
+/* Live S&P 500 quote, Forward paper only. This is market data, not a bot result. */
+
+const SP500_REFRESH_MS = 60000;
+let sp500Timer = 0;
+
+function stopSp500() {
+  clearInterval(sp500Timer);
+  sp500Timer = 0;
+  $("market").hidden = true;
+}
+
+const marketTime = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+function drawSp500Chart(points, previousClose, rising) {
+  const host = $("sp500-chart");
+  host.replaceChildren();
+  if (points.length < 2) {
+    host.append(element("p", "chart-empty", "Today's S&P 500 chart will appear when prices are available."));
+    return;
+  }
+  const width = host.clientWidth || 600;
+  const height = host.clientHeight || 220;
+  const prices = points.map((point) => point.price);
+  const low = Math.min(previousClose, ...prices);
+  const high = Math.max(previousClose, ...prices);
+  const pad = (high - low) * 0.12 || 1;
+  const min = low - pad;
+  const max = high + pad;
+  const ticks = niceTicks(min, max, 4);
+  const tickLabels = ticks.map((tick) => tick.toLocaleString("en-US", { maximumFractionDigits: 0 }));
+  const left = Math.max(...tickLabels.map((text) => text.length)) * 7 + 12;
+  const right = width - 12;
+  const top = 12;
+  const bottom = height - 28;
+  const x = (index) => left + (index / (points.length - 1)) * (right - left);
+  const y = (price) => top + (1 - (price - min) / (max - min)) * (bottom - top);
+  const line = points.map((point, index) => `${x(index).toFixed(1)},${y(point.price).toFixed(1)}`);
+  const tone = rising ? "up" : "down";
+  const root = svg("svg", {
+    viewBox: `0 0 ${width} ${height}`,
+    role: "img",
+    "aria-label": "S&P 500 prices today",
+  });
+
+  ticks.forEach((tick, index) => {
+    root.append(
+      svg("line", { class: "gridline", x1: left, x2: right, y1: y(tick), y2: y(tick) }),
+      svg("text", { x: left - 8, y: y(tick) + 4, "text-anchor": "end" }, tickLabels[index])
+    );
+  });
+
+  const slots = Math.min(points.length, Math.max(2, Math.floor((right - left) / 90)));
+  for (let slot = 0; slot < slots; slot += 1) {
+    const index = Math.round((slot / (slots - 1)) * (points.length - 1));
+    const anchor = slot === 0 ? "start" : slot === slots - 1 ? "end" : "middle";
+    root.append(
+      svg(
+        "text",
+        { x: x(index), y: height - 8, "text-anchor": anchor },
+        marketTime.format(new Date(points[index].time))
+      )
+    );
+  }
+
+  root.append(
+    svg("line", {
+      class: "sp500-prev",
+      x1: left,
+      x2: right,
+      y1: y(previousClose),
+      y2: y(previousClose),
+    }),
+    svg("polygon", {
+      class: `area-sp500 ${tone}`,
+      points: `${x(0).toFixed(1)},${bottom} ${line.join(" ")} ${x(points.length - 1).toFixed(1)},${bottom}`,
+    }),
+    svg("polyline", { class: `line-sp500 ${tone}`, points: line.join(" ") })
+  );
+  host.append(root);
+}
+
+function renderSp500(quote) {
+  const rising = quote.change > 0;
+  const falling = quote.change < 0;
+  setText("sp500-price", quote.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  const change = `${formatSigned(quote.change, "")} today (${formatSigned(quote.change_pct, "%")})`;
+  setText("sp500-change", change, rising ? "positive" : falling ? "negative" : "");
+  $("sp500-status").textContent = `Updated ${formatTimestamp(quote.as_of)}`;
+  $("sp500-note").textContent =
+    `Previous close ${quote.previous_close.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}. ` +
+    "This is the live S&P 500 index, not the bot's result. The bot trades SPY, which tracks this index. The chart refreshes about once a minute.";
+  drawSp500Chart(quote.points || [], quote.previous_close, rising);
+}
+
+async function loadSp500() {
+  if (state.mode !== "forward_paper") return;
+  $("market").hidden = false;
+  try {
+    const response = await fetch("api/sp500", { cache: "no-store" });
+    const quote = await response.json();
+    if (!response.ok) throw new Error(quote.error || "The S&P 500 quote could not be loaded.");
+    if (state.mode !== "forward_paper") return;
+    renderSp500(quote);
+  } catch {
+    if (state.mode !== "forward_paper") return;
+    setText("sp500-price", "Unavailable", "unavailable");
+    setText("sp500-change", "");
+    $("sp500-status").textContent = "Quote unavailable";
+    $("sp500-note").textContent =
+      "The live S&P 500 quote could not be loaded. The bot results below are unchanged.";
+    $("sp500-chart").replaceChildren(element("p", "chart-empty", "Today's S&P 500 chart is unavailable."));
+  }
+}
+
+function startSp500() {
+  stopSp500();
+  if (state.mode !== "forward_paper") return;
+  loadSp500();
+  sp500Timer = setInterval(loadSp500, SP500_REFRESH_MS);
 }
 
 /* Page setup */

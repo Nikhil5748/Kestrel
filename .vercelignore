@@ -1,0 +1,10 @@
+/data/
+.env
+.env.local
+.venv/
+__pycache__/
+*.pyc
+.git/
+tests/
+!docs/data/
+!docs/data/**

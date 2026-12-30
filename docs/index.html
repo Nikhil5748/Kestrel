@@ -6,8 +6,8 @@
   <title>Kestrel research dashboard</title>
   <meta name="description" content="Simulated results for the Kestrel moving-average strategy compared with buy and hold.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23171817'/%3E%3Cpath d='M7 19 13 12l4 5 8-8' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=day-box">
+  <script src="app.js?v=day-box" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to results</a>
@@ -56,6 +56,7 @@
         <button type="button" data-mode="forward_paper" aria-pressed="false">Forward paper</button>
       </div>
       <p class="run-status" id="run-status" role="status"></p>
+      <p class="day-result" id="day-result" hidden></p>
       <p class="intro" id="intro">This bot follows one fund only: SPY, which tracks the S&amp;P 500. It does not choose stocks. It holds SPY when the recent trend is up, and otherwise holds cash. Every figure is simulated. Profit or loss is measured from $10,000, and the comparison is buying and holding SPY over the same period.</p>
     </header>
 
@@ -63,6 +64,17 @@
     <div id="notices"></div>
 
     <div class="grid" id="results" aria-busy="true">
+      <section class="card market" id="market" hidden aria-labelledby="market-title">
+        <div class="card-head">
+          <h2 id="market-title">S&amp;P 500 now</h2>
+          <span class="chip" id="sp500-status">Loading</span>
+        </div>
+        <p class="market-price" id="sp500-price">Loading</p>
+        <p class="market-change" id="sp500-change"></p>
+        <p class="caption" id="sp500-note">This is the live S&amp;P 500 index, not the bot's result. The bot trades SPY, which tracks this index.</p>
+        <div class="chart chart-small" id="sp500-chart"></div>
+      </section>
+
       <section class="metrics" id="summary" aria-labelledby="summary-title">
         <h2 class="visually-hidden" id="summary-title">Full-run summary</h2>
         <article class="card metric tint-blue">
@@ -116,7 +128,7 @@
           <li><i class="key key-benchmark"></i>S&amp;P 500 (buy and hold SPY)</li>
         </ul>
         <div class="chart" id="equity-chart"></div>
-        <p class="caption"><span id="range-label"></span> The date range changes this chart only. All other figures cover the full run.</p>
+        <p class="caption"><span id="range-label"></span> The date range changes this chart only. All other figures cover the full run. The S&amp;P 500 is the gray dashed line. With only one day, it is the ring around the blue strategy dot.</p>
       </section>
 
       <section class="card risk" id="risk" aria-labelledby="risk-title">
