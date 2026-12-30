@@ -14,10 +14,10 @@ python app.py
 
 The dashboard opens in your browser. It shows the strategy beside a buy-and-hold of SPY,
 the S&P 500 fund it trades, and the profit or loss from $10,000. On Forward paper it also
-shows the latest S&P 500 index level and today's chart, refreshed about once a minute.
-That quote is market data, not a bot result. To fetch the latest SPY prices and rerun the
-backtest first, run `python app.py --update`. This needs internet but no account, and it
-never places an order. Press Control+C in the terminal window to stop.
+shows the latest day's result and the live S&P 500 index level and today's chart, refreshed
+about once a minute. That quote is market data, not a bot result. To fetch the latest SPY
+prices and rerun the backtest first, run `python app.py --update`. This needs internet but
+no account, and it never places an order. Press Control+C in the terminal window to stop.
 
 ## Files
 
@@ -35,15 +35,17 @@ never places an order. Press Control+C in the terminal window to stop.
 - `METHODOLOGY.md`: evaluation and forward-run assumptions.
 - `CONTRIBUTING.md`: contributor rules and three bounded issues.
 - `WEEKLY_RESULTS.md`: weekly snapshot entry template and ownership.
+- `vercel.json` and `api/sp500.js`: public dashboard deploy and the live S&P 500 quote.
 - `data/`: local private working files (gitignored; not committed).
 
 ## Dashboard
 
-Dashboard owner publishes the dashboard from `docs/`. Expected published link:
-<https://nikhil5748.github.io/Kestrel/> (confirm it after GitHub Pages is enabled).
+The public dashboard is at <https://kestrel-snowy-pi.vercel.app/>.
+Dashboard owner publishes the dashboard from `docs/`.
 The backend exports sanitized JSON snapshots under `data/`. `python app.py --update` checks
 them against the contract and copies them to `docs/data/`, and the dashboard owner commits
 the result. It skips a snapshot that ends earlier than the one already on the dashboard.
+A new daily result stays on this computer until that snapshot is published again.
 
 ## Commands
 
