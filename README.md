@@ -90,13 +90,14 @@ closed before the run starts):
 python forward.py --pending --export data/forward_paper.json
 ```
 
-Run one forward paper session on an open market day (dry run by default):
+Preview a forward paper session (sends no order and writes no files):
 
 ```bash
-python forward.py --csv data/spy_daily.csv --dry-run
-python forward.py --csv data/spy_daily.csv --execute
-# default output: data/forward_paper.json and data/forward_state.json
+python forward.py --csv data/spy_daily.csv --state run/forward_state.json --dry-run
 ```
+
+Do not run `forward.py --execute` by hand for the tracked run. The GitHub job does that on
+weekdays and keeps the only up-to-date state in `run/forward_state.json`.
 
 Build a weekly results entry from a snapshot:
 
@@ -205,10 +206,11 @@ to a clean baseline before starting the tracked run. Never use live trading keys
 
 ## Weekly snapshots and release
 
-- **Bikesh (backend)** fetches bars, runs the paper session, and generates the sanitized
-  snapshot (`data/forward_paper.json`) plus the weekly entry (`python weekly.py ...`).
-- **Dashboard owner** copies the sanitized snapshot to `docs/data/` and publishes the
-  dashboard. Only derived metrics and simulated/paper trade summaries are published.
+- **GitHub Actions** fetches bars, runs the paper session on weekdays, and commits the
+  sanitized snapshot to `docs/data/forward_paper.json`. The public dashboard reads it there.
+- **Bikesh (backend)** pulls `main` and builds the weekly entry with
+  `python weekly.py --snapshot docs/data/forward_paper.json`.
+- **Dashboard owner** publishes dashboard changes. Only derived metrics and simulated/paper trade summaries are published.
 - Raw data, credentials, and account IDs stay private under `data/` or the environment.
 - Release `v0.1.0` after both partners check the merged repo and published dashboard against
   the latest snapshots. The release must run from a fresh clone with no credentials:

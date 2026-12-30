@@ -2,11 +2,11 @@
 
 ## Ownership
 
-- **Bikesh (backend)** generates the sanitized snapshot after each eligible forward paper
-  session and produces the weekly entry with
-  `python weekly.py --snapshot data/forward_paper.json`.
-- **Dashboard owner** copies the sanitized snapshot to `docs/data/` and publishes the
-  dashboard and weekly entry.
+- **GitHub Actions** runs each weekday paper session and commits the sanitized snapshot to
+  `docs/data/forward_paper.json`.
+- **Bikesh (backend)** pulls `main` and produces the weekly entry with
+  `python weekly.py --snapshot docs/data/forward_paper.json`.
+- **Dashboard owner** publishes the weekly entry and dashboard changes.
 - Publish only derived metrics and paper/simulated trade summaries. Never publish
   credentials, account IDs, or raw broker data.
 
@@ -38,5 +38,5 @@ Run `python weekly.py --snapshot <snapshot.json>` to fill the values from a vali
 - Number of fills: 22
 - Snapshot: `data/historical_backtest.json`
 
-The first forward paper snapshot is `data/forward_paper.json`. Until the first eligible
+The forward paper snapshot is `docs/data/forward_paper.json`. Until the first eligible
 open session runs, its status is `pending` and the weekly entry fields are `n/a`.

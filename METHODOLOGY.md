@@ -55,7 +55,7 @@ fixture in `sample_data/` is only for mechanics tests.
 - **Credentials:** environment variables `ALPACA_API_KEY_ID` and
   `ALPACA_API_SECRET_KEY`. Keys are never stored in source, fixtures, exports, or output.
 - **Start:** the first eligible open market session processed by `forward.py --execute`.
-- **Recorded baseline in `data/forward_state.json`:** strategy version, start date, opening
+- **Recorded baseline in `run/forward_state.json`:** strategy version, start date, opening
   equity (paper account equity), benchmark start price (latest completed SPY close before
   the first eligible session), benchmark shares and cash, decisions, fills, and equity marks.
 - **Data:** local SPY daily bars with 50 warm-up bars plus completed sessions. The latest bar
@@ -84,8 +84,8 @@ fixture in `sample_data/` is only for mechanics tests.
 - **Snapshots:** `data/forward_paper.json` follows `contract.py` (`schema_version` 1). When
   the market is closed before the run starts, the snapshot is `pending` with null metrics and
   empty series. After a run it is `active`, even with zero fills.
-- **Weekly handoff:** Bikesh generates the snapshot and weekly entry; the dashboard owner
-  copies the sanitized snapshot to `docs/data/` and publishes it.
+- **Daily run:** GitHub Actions runs the session on weekdays and commits the sanitized
+  snapshot to `docs/data/`. Bikesh builds the weekly entry from that snapshot.
 
 ## Paper smoke check (manual, credentials required)
 
