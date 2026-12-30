@@ -1,0 +1,61 @@
+name: Daily paper run
+
+on:
+  schedule:
+    # Weekdays during US market hours. GitHub times are UTC, so these cover
+    # both Pacific standard time and daylight time.
+    - cron: "7 15 * * 1-5"
+    - cron: "7 17 * * 1-5"
+    - cron: "7 19 * * 1-5"
+    - cron: "37 20 * * 1-5"
+  workflow_dispatch:
+
+concurrency:
+  group: kestrel-daily
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+        with:
+          # A queued run must start from the state the previous run pushed.
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch SPY prices and run the paper session
+        env:
+          ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
+          ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if python -B fetch_spy.py; then break; fi
+            if [ "$attempt" = 5 ]; then exit 1; fi
+            sleep 60
+          done
+          python -B forward.py --csv data/spy_daily.csv --state run/forward_state.json --export data/forward_paper.json --execute
+          python -B -c "import app; app.publish_snapshots()"
+
+      - name: Publish the sanitized snapshot
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add run/forward_state.json docs/data/forward_paper.json
+          if git diff --cached --quiet; then
+            echo "No dashboard change to publish."
+            exit 0
+          fi
+          git commit -m "Publish the latest forward paper result"
+          git pull --rebase origin main
+          git push origin HEAD:main

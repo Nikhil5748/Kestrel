@@ -5,6 +5,10 @@ const DATA_FILES = {
   forward_paper: "data/forward_paper.json",
 };
 
+// The weekday cloud run commits its result here, so the page needs no redeploy.
+const LATEST_FORWARD =
+  "https://raw.githubusercontent.com/Nikhil5748/Kestrel/main/docs/data/forward_paper.json";
+
 // Open index.html?fixture=<name> to check a state without touching the real files.
 const FIXTURES = {
   forward_pending: "forward_paper",
@@ -187,6 +191,18 @@ async function loadData(mode, path) {
   const problem = findProblem(data, mode);
   if (problem) throw new Error(`The data file ${path} does not match the contract: ${problem}.`);
   return data;
+}
+
+/** Prefer the latest forward result on GitHub, and fall back to the copy beside this page. */
+async function loadResults(mode) {
+  if (mode === "forward_paper" && !fixture) {
+    try {
+      return await loadData(mode, LATEST_FORWARD);
+    } catch {
+      // GitHub is unreachable or the file is invalid, so use the local copy.
+    }
+  }
+  return loadData(mode, dataPath(mode));
 }
 
 function drawdownSeries(equity) {
@@ -725,7 +741,7 @@ async function showMode(mode) {
   renderPlaceholder("Loading");
 
   try {
-    const data = await loadData(mode, dataPath(mode));
+    const data = await loadResults(mode);
     if (request !== state.request) return;
     state.data = data;
     renderData(data);
