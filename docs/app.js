@@ -634,6 +634,30 @@ function renderDetails(data) {
   optional("r-equity", last ? formatMoney(last.strategy_equity) : null);
 }
 
+function moneyResult(pnl) {
+  const rounded = Number(pnl.toFixed(2));
+  if (rounded > 0) return `made ${formatMoney(rounded)}`;
+  if (rounded < 0) return `lost ${formatMoney(Math.abs(rounded))}`;
+  return "is even at $0.00";
+}
+
+function renderDayResult(data) {
+  const banner = $("day-result");
+  const last = data.equity[data.equity.length - 1];
+  if (data.mode !== "forward_paper" || data.status !== "active" || !last) {
+    banner.hidden = true;
+    banner.textContent = "";
+    return;
+  }
+  const day = data.equity.length;
+  const pnl = profitLoss(last.strategy_equity);
+  banner.hidden = false;
+  banner.classList.remove("positive", "negative");
+  const tone = toneOf(pnl);
+  if (tone) banner.classList.add(tone);
+  banner.textContent = `Day ${day} results · ${formatDate(last.date)} · The bot ${moneyResult(pnl)}.`;
+}
+
 function renderData(data) {
   const notices = [];
   if (isDemo(data)) {
@@ -656,6 +680,7 @@ function renderData(data) {
   $("updated").textContent = data.updated_at
     ? `Updated ${formatTimestamp(data.updated_at)}`
     : "No snapshot yet";
+  renderDayResult(data);
   renderMetrics(data);
   renderDetails(data);
   renderEquityChart();
@@ -677,6 +702,8 @@ function renderPlaceholder(text) {
   for (const id of VALUE_IDS) setText(id, text, "unavailable");
   for (const id of NOTE_IDS) setText(id, "");
   setText("o-mode", MODE_LABELS[state.mode]);
+  $("day-result").hidden = true;
+  $("day-result").textContent = "";
 }
 
 async function showMode(mode) {
@@ -829,7 +856,7 @@ async function loadSp500() {
     setText("sp500-change", "");
     $("sp500-status").textContent = "Quote unavailable";
     $("sp500-note").textContent =
-      "The live S&P 500 quote needs the Kestrel app and an internet connection. The bot results below are unchanged.";
+      "The live S&P 500 quote could not be loaded. The bot results below are unchanged.";
     $("sp500-chart").replaceChildren(element("p", "chart-empty", "Today's S&P 500 chart is unavailable."));
   }
 }

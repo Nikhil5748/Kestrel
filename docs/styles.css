@@ -307,6 +307,16 @@ h1 span {
   color: var(--muted);
 }
 
+.day-result {
+  grid-column: 1 / -1;
+  padding: 18px 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+
 .notice {
   margin-bottom: var(--gap);
   padding: 12px 18px;
