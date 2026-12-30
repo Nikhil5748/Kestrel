@@ -10,7 +10,7 @@
   "equity": [
     {
       "date": "2026-12-30",
-      "strategy_equity": 10026.91,
+      "strategy_equity": 10016.71,
       "benchmark_equity": 10000.0
     }
   ],
@@ -20,6 +20,12 @@
       "side": "buy",
       "shares": 13,
       "fill_price": 728.22
+    },
+    "kestrel-v1-SPY-2026-12-30-sell": {
+      "date": "2026-12-30",
+      "side": "sell",
+      "shares": 13,
+      "fill_price": 729.51
     }
   },
   "decisions": [
