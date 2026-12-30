@@ -50,6 +50,10 @@ fixture in `sample_data/` is only for mechanics tests.
 
 ## Forward paper run
 
+- **One-day exception (2026-12-30):** at the owner's request, `day_test.py` paused v1 for
+  this session, bought SPY, and sold it two minutes before the close. That day's result
+  stays in the record and is not a v1 result. v1 resumes on the next session.
+
 - **Broker:** Alpaca paper only (`https://paper-api.alpaca.markets`). The client rejects any
   other base URL.
 - **Credentials:** environment variables `ALPACA_API_KEY_ID` and

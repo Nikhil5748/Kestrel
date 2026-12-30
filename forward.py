@@ -42,6 +42,8 @@ FILL_CHECK_DELAY = 1.0
 # price, so a buy cannot cost more than the cash in the account (no leverage).
 BUY_LIMIT_BUFFER = Decimal("0.02")
 CENT = Decimal("0.01")
+# Decision reason for the one-off test in day_test.py.
+DAY_TEST_REASON = "day_test"
 
 
 @dataclass
@@ -200,8 +202,12 @@ def _session_order_id(state: ForwardState, session_date: date) -> str | None:
 def _record_late_fills(client: Any, state: ForwardState, lines: list[str]) -> bool:
     """Record fills for earlier orders that had not filled when they were placed."""
     found = False
-    for decision in state.decisions:
-        client_order_id = decision.get("client_order_id")
+    order_ids = [
+        decision.get(key)
+        for decision in state.decisions
+        for key in ("client_order_id", "exit_client_order_id")
+    ]
+    for client_order_id in order_ids:
         if client_order_id is None or client_order_id in state.recorded_fills:
             continue
         try:
@@ -250,6 +256,14 @@ def run_forward(
     if len(bars) < trade.MIN_BARS:
         raise ValueError(f"need at least {trade.MIN_BARS} completed bars, got {len(bars)}")
     session_date = clock_now.astimezone(paper.MARKET_TZ).date()
+    if any(
+        item["session"] == session_date.isoformat() and item.get("reason") == DAY_TEST_REASON
+        for item in working.decisions
+    ):
+        # A one-day test owns this session, so the normal rule stays out of it.
+        lines.append("one-day test in progress: leaving this session alone")
+        changed = has_late_fills and not dry_run
+        return ForwardOutcome(build_active_snapshot(working), working if changed else state, lines)
     signal_bar = bars[-1]
     closes = [float(bar.close) for bar in bars]
     target = target_position(closes)

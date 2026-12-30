@@ -12,6 +12,7 @@ const LATEST_FORWARD =
 // The same run records what the bot decided each day.
 const DAILY_RECORD =
   "https://api.github.com/repos/Nikhil5748/Kestrel/contents/run/forward_state.json?ref=main";
+const RAW_FILES = "https://raw.githubusercontent.com/Nikhil5748/Kestrel/main/";
 
 const MODE_LABELS = {
   historical_backtest: "Historical backtest",
@@ -208,7 +209,10 @@ async function loadResults(mode) {
   if (mode !== "forward_paper") return loadData(mode, DATA_FILES[mode]);
   const stamp = Date.now();
   const loaded = await Promise.allSettled([
-    loadData(mode, `${LATEST_FORWARD}&ts=${stamp}`),
+    // The API allows 60 requests an hour, so fall back to the slower raw copy.
+    loadData(mode, `${LATEST_FORWARD}&ts=${stamp}`).catch(() =>
+      loadData(mode, `${RAW_FILES}docs/data/forward_paper.json`)
+    ),
     loadData(mode, `${DATA_FILES[mode]}?ts=${stamp}`),
   ]);
   const snapshots = loaded.filter((item) => item.status === "fulfilled").map((item) => item.value);
@@ -221,11 +225,17 @@ async function loadResults(mode) {
 async function loadDecisions(mode) {
   if (mode !== "forward_paper") return [];
   try {
-    const response = await fetch(`${DAILY_RECORD}&ts=${Date.now()}`, {
+    let response = await fetch(`${DAILY_RECORD}&ts=${Date.now()}`, {
       cache: "no-cache",
       headers: { Accept: "application/vnd.github.raw" },
       signal: AbortSignal.timeout(6000),
-    });
+    }).catch(() => null);
+    if (!response?.ok) {
+      response = await fetch(`${RAW_FILES}run/forward_state.json`, {
+        cache: "no-cache",
+        signal: AbortSignal.timeout(6000),
+      });
+    }
     if (!response.ok) return [];
     const { decisions } = await response.json();
     return Array.isArray(decisions)
@@ -706,7 +716,11 @@ function describeDay(day, trades) {
   const lines = [];
   const fills = trades.filter((trade) => trade.date === day.date);
 
-  if (decision) {
+  const dayTest = decision?.reason === "day_test";
+  if (dayTest) {
+    lines.push("One-day test: the normal rule was paused so the bot could buy SPY and hold it until just before the market close.");
+    if (!fills.some((fill) => fill.side === "buy")) lines.push("The buy order has not filled yet.");
+  } else if (decision) {
     lines.push(`Checked SPY's closing prices through ${formatDate(decision.signal_date)}.`);
     if (decision.reason === "stale_data") {
       lines.push("The price data was out of date, so it did not trade.");
@@ -739,6 +753,9 @@ function describeDay(day, trades) {
     .filter((trade) => trade.date <= day.date)
     .reduce((total, trade) => total + (trade.side === "buy" ? trade.shares : -trade.shares), 0);
   lines.push(held > 0 ? `Holding ${formatShares(held)}.` : "Holding cash only.");
+  if (dayTest && held > 0) {
+    lines.push("It will sell about 2 minutes before the close. This value updates about every 10 minutes; refresh to see the latest.");
+  }
   return lines;
 }
 

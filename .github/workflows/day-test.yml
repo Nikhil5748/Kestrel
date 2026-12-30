@@ -1,0 +1,48 @@
+name: One-day hold test
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  # Holding this group keeps the normal daily run out until the test ends.
+  group: kestrel-daily
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Buy, hold, and sell before the close
+        env:
+          ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
+          ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cat > "$RUNNER_TEMP/publish.sh" <<'EOF'
+          set -euo pipefail
+          git add run/forward_state.json docs/data/forward_paper.json
+          git diff --cached --quiet || git commit -m "Publish the one-day hold test"
+          git pull --rebase origin main || { git rebase --abort || true; exit 1; }
+          git push origin HEAD:main
+          EOF
+          for attempt in 1 2 3; do
+            if python -B fetch_spy.py; then break; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            sleep 20
+          done
+          python -B -u day_test.py --csv data/spy_daily.csv --state run/forward_state.json \
+            --export docs/data/forward_paper.json --publish "bash $RUNNER_TEMP/publish.sh"
