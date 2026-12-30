@@ -11,6 +11,7 @@ import threading
 import unittest
 import urllib.error
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -70,6 +71,38 @@ class ServerTests(unittest.TestCase):
                 self.assertEqual(reply.status, 200)
                 self.assertEqual(json.loads(reply.read().decode("utf-8")), quote)
 
+    def test_live_account_omits_broker_ids(self):
+        payload = {
+            "equity": 10012.34,
+            "cash": 540.12,
+            "shares": 13,
+            "price": 728.55,
+            "as_of": "2026-12-30T20:16:00Z",
+        }
+        server = self.start()
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        with mock.patch.object(app, "live_account", return_value=payload):
+            with urllib.request.urlopen(
+                f"http://127.0.0.1:{server.server_port}/api/account", timeout=5
+            ) as reply:
+                body = json.loads(reply.read().decode("utf-8"))
+        self.assertEqual(body, payload)
+        self.assertNotIn("id", body)
+        self.assertNotIn("account_number", body)
+
+    def test_live_account_failure_is_reported(self):
+        server = self.start()
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        with mock.patch.object(app, "live_account", side_effect=app.AccountError("not configured")):
+            with self.assertRaises(urllib.error.HTTPError) as caught:
+                urllib.request.urlopen(
+                    f"http://127.0.0.1:{server.server_port}/api/account", timeout=5
+                )
+            self.assertEqual(caught.exception.code, 502)
+            caught.exception.close()
+
     def test_sp500_quote_failure_is_reported(self):
         server = self.start()
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -106,6 +139,33 @@ class QuoteParseTests(unittest.TestCase):
         self.assertEqual(quote["change"], -25.57)
         self.assertEqual(quote["change_pct"], -0.34)
         self.assertEqual(quote["points"], [{"time": "2026-12-29T13:30:00Z", "price": 7414.19}])
+
+    def test_parse_live_account_keeps_only_display_fields(self):
+        account = {
+            "id": "secret-account",
+            "account_number": "PA123",
+            "equity": "10012.344",
+            "cash": "540.1",
+        }
+        positions = [
+            {"symbol": "QQQ", "qty": "2", "current_price": "400"},
+            {"symbol": "SPY", "qty": "13", "current_price": "728.554"},
+        ]
+        reading = app.parse_live_account(
+            account, positions, as_of=datetime(2026, 12, 30, 20, 16, tzinfo=timezone.utc)
+        )
+        self.assertEqual(
+            reading,
+            {
+                "equity": 10012.34,
+                "cash": 540.1,
+                "shares": 13,
+                "price": 728.55,
+                "as_of": "2026-12-30T20:16:00Z",
+            },
+        )
+        self.assertNotIn("secret-account", json.dumps(reading))
+        self.assertNotIn("PA123", json.dumps(reading))
 
 
 class PublishTests(unittest.TestCase):

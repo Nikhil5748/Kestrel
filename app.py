@@ -3,14 +3,16 @@
   python app.py            open the dashboard
   python app.py --update   fetch SPY prices, rerun the backtest, then open it
 
-Nothing here contacts a broker or places an order. The Forward paper view can ask
-this server for the latest S&P 500 quote. That quote is market data, not a bot result.
+This server never places an order. The Forward paper view can ask it for the latest
+S&P 500 quote, which is market data, and for the paper account's current value.
+The account reading is for display only and leaves out account ids.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 import urllib.error
@@ -32,11 +34,18 @@ SP500_URL = (
     "https://query2.finance.yahoo.com/v8/finance/chart/%5EGSPC?interval=5m&range=1d"
 )
 SP500_CACHE_SECONDS = 30
+PAPER_BASE_URL = "https://paper-api.alpaca.markets"
+ACCOUNT_CACHE_SECONDS = 1
 _sp500_cache: dict[str, Any] = {"at": 0.0, "payload": None}
+_account_cache: dict[str, Any] = {"at": 0.0, "payload": None}
 
 
 class QuoteError(RuntimeError):
     """The S&P 500 quote could not be read."""
+
+
+class AccountError(RuntimeError):
+    """The paper account value could not be read."""
 
 
 def parse_sp500(payload: dict[str, Any]) -> dict[str, Any]:
@@ -80,6 +89,82 @@ def parse_sp500(payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _money(value: Any, label: str) -> float:
+    try:
+        amount = float(value)
+    except (TypeError, ValueError) as error:
+        raise AccountError(f"paper account is missing {label}") from error
+    if amount != amount:  # NaN
+        raise AccountError(f"paper account is missing {label}")
+    return round(amount, 2)
+
+
+def parse_live_account(
+    account: dict[str, Any], positions: list[dict[str, Any]] | None, as_of: datetime | None = None
+) -> dict[str, Any]:
+    """Return the display fields only. Account ids and raw broker rows stay out."""
+    equity = _money(account.get("equity"), "a value")
+    if equity <= 0:
+        raise AccountError("paper account is missing a value")
+    cash = _money(account.get("cash"), "cash")
+    shares = 0
+    price = None
+    for position in positions or []:
+        if position.get("symbol") != "SPY":
+            continue
+        try:
+            shares = int(round(float(position.get("qty"))))
+        except (TypeError, ValueError) as error:
+            raise AccountError("paper account is missing its SPY shares") from error
+        if position.get("current_price") not in (None, ""):
+            price = _money(position.get("current_price"), "the SPY price")
+    moment = as_of or datetime.now(timezone.utc)
+    return {
+        "equity": equity,
+        "cash": cash,
+        "shares": shares,
+        "price": price,
+        "as_of": moment.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+
+
+def _alpaca_get(path: str) -> Any:
+    key = os.environ.get("ALPACA_API_KEY_ID", "").strip()
+    secret = os.environ.get("ALPACA_API_SECRET_KEY", "").strip()
+    if not key or not secret:
+        raise AccountError("the live paper account is not configured")
+    request = urllib.request.Request(
+        PAPER_BASE_URL + path,
+        headers={
+            "APCA-API-KEY-ID": key,
+            "APCA-API-SECRET-KEY": secret,
+            "Accept": "application/json",
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise AccountError(f"cannot read the paper account: {error}") from error
+
+
+def live_account() -> dict[str, Any]:
+    """Read the paper account value, reusing a reading for one second."""
+    now = time.time()
+    cached = _account_cache["payload"]
+    if cached is not None and now - _account_cache["at"] < ACCOUNT_CACHE_SECONDS:
+        return cached
+    try:
+        payload = parse_live_account(_alpaca_get("/v2/account"), _alpaca_get("/v2/positions"))
+    except AccountError:
+        raise
+    except (TypeError, ValueError, KeyError) as error:
+        raise AccountError(f"cannot read the paper account: {error}") from error
+    _account_cache["at"] = now
+    _account_cache["payload"] = payload
+    return payload
+
+
 def sp500_quote() -> dict[str, Any]:
     """Fetch the S&P 500 quote, reusing a reading for a few seconds."""
     now = time.time()
@@ -106,8 +191,12 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
     def do_GET(self) -> None:
-        if self.path.split("?", 1)[0] == "/api/sp500":
+        path = self.path.split("?", 1)[0]
+        if path == "/api/sp500":
             self.send_sp500()
+            return
+        if path == "/api/account":
+            self.send_account()
             return
         super().do_GET()
 
@@ -116,6 +205,20 @@ class QuietHandler(SimpleHTTPRequestHandler):
             body = json.dumps(sp500_quote()).encode("utf-8")
             status = 200
         except QuoteError as error:
+            body = json.dumps({"error": str(error)}).encode("utf-8")
+            status = 502
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def send_account(self) -> None:
+        try:
+            body = json.dumps(live_account()).encode("utf-8")
+            status = 200
+        except AccountError as error:
             body = json.dumps({"error": str(error)}).encode("utf-8")
             status = 502
         self.send_response(status)

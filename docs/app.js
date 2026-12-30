@@ -754,7 +754,7 @@ function describeDay(day, trades) {
     .reduce((total, trade) => total + (trade.side === "buy" ? trade.shares : -trade.shares), 0);
   lines.push(held > 0 ? `Holding ${formatShares(held)}.` : "Holding cash only.");
   if (dayTest && held > 0) {
-    lines.push("It will sell about 2 minutes before the close. This value updates about every 10 minutes; refresh to see the latest.");
+    lines.push("It will sell about 2 minutes before the close. While this page is open, the account value follows the paper account.");
   }
   return lines;
 }
@@ -762,6 +762,8 @@ function describeDay(day, trades) {
 function hideDays() {
   state.days = [];
   $("day-result").hidden = true;
+  $("day-live").hidden = true;
+  $("day-live").textContent = "";
 }
 
 function renderDay() {
@@ -785,12 +787,15 @@ function renderDay() {
     isLatest && state.data.updated_at
       ? `Bot last checked in: ${localTime.format(new Date(state.data.updated_at))} (your time).`
       : "";
+  applyLiveAccount();
 }
 
 function renderWaitingDay() {
   state.days = [];
   state.dayIndex = 0;
   $("day-result").hidden = false;
+  $("day-live").hidden = true;
+  $("day-live").textContent = "";
   $("day-title").textContent = "Waiting for Day 1 · Wed, Dec 30, 2026";
   $("day-previous").disabled = true;
   $("day-next").disabled = true;
@@ -885,8 +890,13 @@ async function showMode(mode) {
     button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
   }
   $("results").setAttribute("aria-busy", "true");
-  if (mode === "forward_paper") startSp500();
-  else stopSp500();
+  if (mode === "forward_paper") {
+    startSp500();
+    startLiveAccount();
+  } else {
+    stopSp500();
+    stopLiveAccount();
+  }
   $("updated").textContent = "Loading";
   setStatus({ state: "loading", text: `Loading ${MODE_LABELS[mode].toLowerCase()} results` });
   showNotices([]);
@@ -898,6 +908,7 @@ async function showMode(mode) {
     state.data = data;
     state.decisions = decisions;
     renderData(data);
+    applyLiveAccount();
   } catch (error) {
     if (request !== state.request) return;
     state.data = null;
@@ -1036,6 +1047,108 @@ function startSp500() {
   loadSp500();
   sp500Timer = setInterval(loadSp500, SP500_REFRESH_MS);
 }
+
+/* Live paper-account value, Forward paper only. Display only; the saved record is unchanged. */
+
+const ACCOUNT_REFRESH_MS = 2000;
+let accountTimer = 0;
+let liveAccount = null;
+let liveAccountFailed = false;
+
+function stopLiveAccount() {
+  clearInterval(accountTimer);
+  accountTimer = 0;
+  liveAccount = null;
+  liveAccountFailed = false;
+  $("day-live").hidden = true;
+  $("day-live").textContent = "";
+}
+
+function viewingLatestDay() {
+  return state.days.length > 0 && state.dayIndex === state.days.length - 1;
+}
+
+function applyLiveAccount() {
+  const liveLine = $("day-live");
+  if (state.mode !== "forward_paper" || !state.data || state.data.status !== "active") {
+    liveLine.hidden = true;
+    return;
+  }
+  if (!liveAccount) {
+    if (liveAccountFailed && viewingLatestDay()) {
+      liveLine.hidden = false;
+      liveLine.textContent = "The live paper account value is unavailable. The saved result is unchanged.";
+    } else {
+      liveLine.hidden = true;
+    }
+    return;
+  }
+
+  const equity = liveAccount.equity;
+  const pnl = profitLoss(equity);
+  const pct = (equity / STARTING_CASH - 1) * 100;
+  renderPercent("m-strategy", pct);
+  renderProfitLoss("m-strategy-pnl", equity);
+  setText("r-strategy-pnl", formatSignedMoney(pnl), toneOf(pnl));
+  setText("r-equity", formatMoney(equity));
+  if (state.data.benchmark_return_pct !== null) {
+    renderPercent("r-excess", pct - state.data.benchmark_return_pct, " pp");
+  }
+
+  if (!viewingLatestDay()) {
+    liveLine.hidden = true;
+    return;
+  }
+
+  const prior = state.dayIndex === 0 ? STARTING_CASH : state.days[state.dayIndex - 1].equity ?? STARTING_CASH;
+  const change = equity - prior;
+  setText("day-money", `The bot ${moneyResult(change)} this day.`, toneOf(change));
+  $("day-total").textContent =
+    `Total since the start: ${formatSignedMoney(pnl)}. Account value: ${formatMoney(equity)}.`;
+
+  const holding = [...$("day-log").children].find((item) => item.textContent.startsWith("Holding "));
+  if (holding) {
+    holding.textContent = liveAccount.shares > 0 ? `Holding ${formatShares(liveAccount.shares)}.` : "Holding cash only.";
+  }
+
+  liveLine.hidden = false;
+  const held = liveAccount.shares > 0
+    ? `Holding ${formatShares(liveAccount.shares)}${liveAccount.price ? ` at ${formatMoney(liveAccount.price)}` : ""}.`
+    : "Holding cash only.";
+  liveLine.textContent =
+    `Live paper account: ${formatMoney(equity)}. ${held} Updated ${localTime.format(new Date(liveAccount.as_of))} (your time).`;
+}
+
+async function loadLiveAccount() {
+  if (state.mode !== "forward_paper" || document.hidden) return;
+  try {
+    const response = await fetch("api/account", { cache: "no-store" });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || "The paper account could not be loaded.");
+    if (state.mode !== "forward_paper") return;
+    if (!(payload.equity > 0) || !Number.isFinite(payload.shares)) {
+      throw new Error("The paper account value could not be read.");
+    }
+    liveAccount = payload;
+    liveAccountFailed = false;
+    applyLiveAccount();
+  } catch {
+    if (state.mode !== "forward_paper") return;
+    if (!liveAccount) liveAccountFailed = true;
+    applyLiveAccount();
+  }
+}
+
+function startLiveAccount() {
+  stopLiveAccount();
+  if (state.mode !== "forward_paper") return;
+  loadLiveAccount();
+  accountTimer = setInterval(loadLiveAccount, ACCOUNT_REFRESH_MS);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && state.mode === "forward_paper") loadLiveAccount();
+});
 
 /* Page setup */
 

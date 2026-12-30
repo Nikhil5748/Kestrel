@@ -14,8 +14,8 @@ python app.py
 
 The dashboard opens in your browser. It shows the strategy beside a buy-and-hold of SPY,
 the S&P 500 fund it trades, and the profit or loss from $10,000. On Forward paper it also
-shows each day's result from Day 1 on Dec 30, 2026, what the bot did that day, and the live S&P 500 index level and today's chart, refreshed
-about once a minute. That quote is market data, not a bot result. To fetch the latest SPY
+shows each day's result from Day 1 on Dec 30, 2026, what the bot did that day, the live S&P 500 index level and today's chart, refreshed
+about once a minute, and the paper account's current value, refreshed about every 2 seconds while the page is open. That quote is market data, not a bot result. The live account value is for display only. The saved daily record is unchanged. To fetch the latest SPY
 prices and rerun the backtest first, run `python app.py --update`. This needs internet but
 no account, and it never places an order. Press Control+C in the terminal window to stop.
 
@@ -35,7 +35,7 @@ no account, and it never places an order. Press Control+C in the terminal window
 - `METHODOLOGY.md`: evaluation and forward-run assumptions.
 - `CONTRIBUTING.md`: contributor rules and three bounded issues.
 - `WEEKLY_RESULTS.md`: weekly snapshot entry template and ownership.
-- `vercel.json` and `api/sp500.js`: public dashboard deploy and the live S&P 500 quote.
+- `vercel.json`, `api/sp500.js`, and `api/account.js`: public dashboard deploy, the live S&P 500 quote, and the live paper-account value.
 - `run/forward_state.json`: sanitized forward-run state used by the cloud daily job.
 - `.github/workflows/daily.yml`: weekday paper run on GitHub, with no local computer needed.
 - `data/`: local private working files (gitignored; not committed).
