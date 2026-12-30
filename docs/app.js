@@ -201,7 +201,7 @@ async function loadData(mode, path) {
 async function loadResults(mode) {
   if (mode === "forward_paper") {
     try {
-      return await loadData(mode, LATEST_FORWARD);
+      return await loadData(mode, `${LATEST_FORWARD}?ts=${Date.now()}`);
     } catch {
       // GitHub is unreachable or the file is invalid, so use the local copy.
     }
@@ -213,7 +213,7 @@ async function loadResults(mode) {
 async function loadDecisions(mode) {
   if (mode !== "forward_paper") return [];
   try {
-    const response = await fetch(DAILY_RECORD, { cache: "no-cache", signal: AbortSignal.timeout(6000) });
+    const response = await fetch(`${DAILY_RECORD}?ts=${Date.now()}`, { cache: "no-cache", signal: AbortSignal.timeout(6000) });
     if (!response.ok) return [];
     const { decisions } = await response.json();
     return Array.isArray(decisions)
