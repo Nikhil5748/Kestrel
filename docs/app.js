@@ -12,15 +12,6 @@ const LATEST_FORWARD =
 const DAILY_RECORD =
   "https://raw.githubusercontent.com/Nikhil5748/Kestrel/main/run/forward_state.json";
 
-// Open index.html?fixture=<name> to check a state without touching the real files.
-const FIXTURES = {
-  forward_pending: "forward_paper",
-  forward_active_no_fills: "forward_paper",
-  forward_active_fills: "forward_paper",
-  forward_stale: "forward_paper",
-  historical_negative: "historical_backtest",
-};
-
 const MODE_LABELS = {
   historical_backtest: "Historical backtest",
   forward_paper: "Forward paper",
@@ -208,19 +199,19 @@ async function loadData(mode, path) {
 
 /** Prefer the latest forward result on GitHub, and fall back to the copy beside this page. */
 async function loadResults(mode) {
-  if (mode === "forward_paper" && !fixture) {
+  if (mode === "forward_paper") {
     try {
       return await loadData(mode, LATEST_FORWARD);
     } catch {
       // GitHub is unreachable or the file is invalid, so use the local copy.
     }
   }
-  return loadData(mode, dataPath(mode));
+  return loadData(mode, DATA_FILES[mode]);
 }
 
 /** Return the bot's daily decisions, or an empty list if they cannot be read. */
 async function loadDecisions(mode) {
-  if (mode !== "forward_paper" || fixture) return [];
+  if (mode !== "forward_paper") return [];
   try {
     const response = await fetch(DAILY_RECORD, { cache: "no-cache", signal: AbortSignal.timeout(6000) });
     if (!response.ok) return [];
@@ -504,8 +495,8 @@ const drawdownChart = createChart($("drawdown-chart"), {
 /* Rendering */
 
 function renderPercent(id, value, unit = "%") {
-  if (value === null) setText(id, "Pending", "unavailable");
-  else setText(id, formatSigned(value, unit), toneOf(value));
+  const shown = value === null ? 0 : value;
+  setText(id, formatSigned(shown, unit), toneOf(shown));
 }
 
 function describeStatus(data) {
@@ -549,7 +540,7 @@ function renderEquityChart() {
 function emptyMessage(subject) {
   if (!state.data) return "Unavailable";
   return state.data.status === "pending"
-    ? `${subject} will appear once the run starts.`
+    ? `${subject} will appear after Day 1.`
     : `${subject} will appear after the first daily record.`;
 }
 
@@ -597,7 +588,7 @@ function renderFills() {
 
 function fillsMessage() {
   if (!state.data) return "Unavailable";
-  if (state.data.status === "pending") return "No fills, because this run has not started.";
+  if (state.data.status === "pending") return "0 fills. Day 1 starts Wednesday, Dec 30, 2026.";
   return state.data.trade_count === 0
     ? "The run is active, but no simulated orders have filled yet."
     : "Fill details are not included in this snapshot.";
@@ -611,8 +602,8 @@ function profitLoss(equity) {
 }
 
 function renderProfitLoss(id, equity) {
-  if (equity === null) setText(id, "Pending", "unavailable");
-  else setText(id, formatSignedMoney(profitLoss(equity)), toneOf(profitLoss(equity)));
+  const pnl = equity === null ? 0 : profitLoss(equity);
+  setText(id, formatSignedMoney(pnl), toneOf(pnl));
 }
 
 function renderMetrics(data) {
@@ -627,23 +618,19 @@ function renderMetrics(data) {
   setText("m-benchmark-note", pending ? waiting : "S&P 500 buy and hold, full run");
   renderProfitLoss("m-benchmark-pnl", last ? last.benchmark_equity : null);
 
-  if (data.max_drawdown_pct === null) setText("m-drawdown", "Pending", "unavailable");
-  else setText("m-drawdown", `${data.max_drawdown_pct.toFixed(2)}%`);
+  setText("m-drawdown", `${(data.max_drawdown_pct ?? 0).toFixed(2)}%`);
   setText("m-drawdown-note", pending ? waiting : "Largest fall from a peak");
-
-  if (pending) {
-    setText("m-fills", "Pending", "unavailable");
-    setText("m-fills-note", waiting);
-  } else {
-    setText("m-fills", data.trade_count.toLocaleString("en-US"));
-    setText("m-fills-note", data.trade_count === 0 ? "Run is active" : "Simulated orders filled");
-  }
+  setText("m-fills", data.trade_count.toLocaleString("en-US"));
+  setText(
+    "m-fills-note",
+    pending ? waiting : data.trade_count === 0 ? "Run is active" : "Simulated orders filled"
+  );
 }
 
 function renderDetails(data) {
   const last = data.equity[data.equity.length - 1];
   const optional = (id, value) =>
-    value === null ? setText(id, "Pending", "unavailable") : setText(id, value);
+    value === null ? setText(id, "N/A", "unavailable") : setText(id, value);
 
   setText("o-mode", MODE_LABELS[data.mode]);
   optional("o-start", data.start_date && formatDate(data.start_date));
@@ -672,10 +659,10 @@ function renderDetails(data) {
     setText("r-strategy-pnl", formatSignedMoney(profitLoss(last.strategy_equity)), toneOf(profitLoss(last.strategy_equity)));
     setText("r-benchmark-pnl", formatSignedMoney(profitLoss(last.benchmark_equity)), toneOf(profitLoss(last.benchmark_equity)));
   } else {
-    setText("r-strategy-pnl", "Pending", "unavailable");
-    setText("r-benchmark-pnl", "Pending", "unavailable");
+    setText("r-strategy-pnl", formatSignedMoney(0));
+    setText("r-benchmark-pnl", formatSignedMoney(0));
   }
-  optional("r-equity", last ? formatMoney(last.strategy_equity) : null);
+  optional("r-equity", last ? formatMoney(last.strategy_equity) : formatMoney(0));
 }
 
 function moneyResult(pnl) {
@@ -771,11 +758,34 @@ function renderDay() {
       : "";
 }
 
+function renderWaitingDay() {
+  state.days = [];
+  state.dayIndex = 0;
+  $("day-result").hidden = false;
+  $("day-title").textContent = "Waiting for Day 1 · Wed, Dec 30, 2026";
+  $("day-previous").disabled = true;
+  $("day-next").disabled = true;
+  setText("day-money", "$0.00");
+  $("day-total").textContent = "Total since the start: $0.00. Account value: $0.00.";
+  $("day-log").replaceChildren(
+    element("li", "", "The real countdown starts Wednesday, Dec 30, 2026."),
+    element("li", "", "No trades yet.")
+  );
+  $("day-checked").textContent = "";
+}
+
 function renderDayResult(data) {
-  state.days =
-    data.mode === "forward_paper" && data.status === "active" ? buildDays(data, state.decisions) : [];
-  if (state.days.length === 0) {
+  if (data.mode !== "forward_paper") {
     hideDays();
+    return;
+  }
+  if (data.status !== "active") {
+    renderWaitingDay();
+    return;
+  }
+  state.days = buildDays(data, state.decisions);
+  if (state.days.length === 0) {
+    renderWaitingDay();
     return;
   }
   state.dayIndex = state.days.length - 1;
@@ -1001,11 +1011,6 @@ function startSp500() {
 /* Page setup */
 
 const params = new URLSearchParams(location.search);
-const fixture = Object.hasOwn(FIXTURES, params.get("fixture") ?? "") ? params.get("fixture") : null;
-
-const dataPath = (mode) =>
-  fixture && FIXTURES[fixture] === mode ? `data/fixtures/${fixture}.json` : DATA_FILES[mode];
-
 for (const button of document.querySelectorAll("[data-mode]")) {
   button.addEventListener("click", () => {
     const url = new URL(location.href);
@@ -1073,10 +1078,4 @@ addEventListener(
 );
 
 const requestedMode = params.get("mode");
-showMode(
-  Object.hasOwn(DATA_FILES, requestedMode ?? "")
-    ? requestedMode
-    : fixture
-      ? FIXTURES[fixture]
-      : "forward_paper"
-);
+showMode(Object.hasOwn(DATA_FILES, requestedMode ?? "") ? requestedMode : "forward_paper");

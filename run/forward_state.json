@@ -1,28 +1,13 @@
 {
   "symbol": "SPY",
   "strategy_version": "v1",
-  "start_date": "2026-12-29",
-  "opening_equity": 10000.0,
-  "benchmark_shares": 13,
-  "benchmark_cash": 398.46,
-  "benchmark_start_price": 738.58,
-  "last_session": "2026-12-29",
-  "equity": [
-    {
-      "date": "2026-12-29",
-      "strategy_equity": 10000.0,
-      "benchmark_equity": 10000.0
-    }
-  ],
+  "start_date": null,
+  "opening_equity": null,
+  "benchmark_shares": 0,
+  "benchmark_cash": 0.0,
+  "benchmark_start_price": null,
+  "last_session": null,
+  "equity": [],
   "recorded_fills": {},
-  "decisions": [
-    {
-      "session": "2026-12-29",
-      "signal_date": "2026-12-28",
-      "target": false,
-      "action": "no_trade",
-      "shares": 0,
-      "reason": "target_unchanged"
-    }
-  ]
+  "decisions": []
 }
