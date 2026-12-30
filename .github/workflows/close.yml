@@ -1,0 +1,58 @@
+name: Close mark
+
+on:
+  schedule:
+    # After the US close in both Pacific standard time and daylight time.
+    # The earlier run exits quietly when the close is not in yet.
+    - cron: "20 20 * * 1-5"
+    - cron: "25 21 * * 1-5"
+  workflow_dispatch:
+
+concurrency:
+  group: kestrel-daily
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  mark:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Mark the buy-and-hold comparison at the close
+        env:
+          ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
+          ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if python -B fetch_spy.py; then break; fi
+            if [ "$attempt" = 5 ]; then exit 1; fi
+            sleep 60
+          done
+          python -B forward.py --csv data/spy_daily.csv --state run/forward_state.json --export data/forward_paper.json --mark-close --execute
+          python -B -c "import app; app.publish_snapshots()"
+
+      - name: Publish the sanitized snapshot
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add run/forward_state.json docs/data/forward_paper.json
+          if git diff --cached --quiet; then
+            echo "No dashboard change to publish."
+            exit 0
+          fi
+          git commit -m "Publish the close mark"
+          git pull --rebase origin main
+          git push origin HEAD:main

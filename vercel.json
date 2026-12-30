@@ -6,6 +6,14 @@
     {
       "path": "/api/daily",
       "schedule": "17 15 * * 1-5"
+    },
+    {
+      "path": "/api/close",
+      "schedule": "20 20 * * 1-5"
+    },
+    {
+      "path": "/api/close",
+      "schedule": "25 21 * * 1-5"
     }
   ]
 }

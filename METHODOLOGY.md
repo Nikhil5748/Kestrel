@@ -83,10 +83,12 @@ fixture in `sample_data/` is only for mechanics tests.
   A run waits a few seconds for its order to fill. A fill that arrives later is recorded by
   the next run.
 - **Equity marks:** strategy equity from the paper account; benchmark equity marked with the
-  latest completed local SPY close. Returns and drawdown use the same formulas as the
-  historical export. While the dashboard is open, it can also show the paper account's
-  current value about every 2 seconds. That live reading is display only and does not
-  change the saved daily record.
+  latest completed local SPY close. After each session closes, the same day's record is
+  marked again at that day's SPY close, so the buy-and-hold comparison includes the day
+  that just finished. Returns and drawdown use the same formulas as the historical export.
+  While the dashboard is open, it can also show the paper account's current value about
+  every 2 seconds. That live reading is display only and does not change the saved daily
+  record.
 - **Snapshots:** `data/forward_paper.json` follows `contract.py` (`schema_version` 1). When
   the market is closed before the run starts, the snapshot is `pending` with null metrics and
   empty series. After a run it is `active`, even with zero fills.

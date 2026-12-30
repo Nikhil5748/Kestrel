@@ -126,9 +126,13 @@ class MetadataTests(unittest.TestCase):
         self.assertIn("zero", meta["costs"])
         self.assertIn("excluded", meta["dividends"])
 
-    def test_default_cutoff_is_yesterday_utc(self):
-        now = datetime(2026, 12, 28, 15, 0, tzinfo=timezone.utc)
-        self.assertEqual(fetch_spy.default_cutoff(now), date(2026, 12, 27))
+    def test_default_cutoff_hides_an_unfinished_session(self):
+        during = datetime(2026, 12, 28, 15, 0, tzinfo=timezone.utc)
+        self.assertEqual(fetch_spy.default_cutoff(during), date(2026, 12, 27))
+
+    def test_default_cutoff_includes_the_close_after_the_session(self):
+        after = datetime(2026, 12, 28, 21, 10, tzinfo=timezone.utc)
+        self.assertEqual(fetch_spy.default_cutoff(after), date(2026, 12, 28))
 
     def test_chart_url_has_symbol_and_interval(self):
         url = fetch_spy.chart_url("SPY", "5y")

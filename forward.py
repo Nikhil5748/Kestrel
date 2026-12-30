@@ -12,6 +12,8 @@ The tracked run starts on the first eligible open session. On each run:
 
 When the market is closed, no order is sent. Before the run starts, export a
 pending snapshot. ``--pending`` writes a pending snapshot without broker access.
+``--mark-close`` updates the latest session's buy-and-hold value from that
+session's close, without placing an order.
 """
 
 from __future__ import annotations
@@ -428,6 +430,42 @@ def run_forward(
     return ForwardOutcome(snapshot, working, lines)
 
 
+def mark_close(
+    client: Any,
+    bars: Sequence[trade.Bar],
+    state: ForwardState,
+) -> ForwardOutcome:
+    """Mark the latest session at its close. Places no order."""
+    lines: list[str] = []
+    if state.start_date is None or not state.equity or state.last_session is None:
+        raise ValueError("the forward run has not started")
+    clock = client.get_clock()
+    if clock.get("is_open"):
+        lines.append("market is still open: close mark skipped")
+        return ForwardOutcome(build_active_snapshot(state), state, lines)
+    session = date.fromisoformat(state.last_session)
+    close_bar = next((bar for bar in bars if bar.day == session), None)
+    if close_bar is None:
+        raise ValueError(f"no completed close for {session.isoformat()}")
+    account = client.get_account()
+    try:
+        strategy_equity = Decimal(str(account.get("equity")))
+    except (InvalidOperation, ValueError):
+        raise paper.BrokerError("account equity is missing or invalid") from None
+    benchmark_equity = (
+        Decimal(str(state.benchmark_cash))
+        + Decimal(state.benchmark_shares) * close_bar.close
+    )
+    working = copy.deepcopy(state)
+    record = contract.equity_record(session, strategy_equity, benchmark_equity)
+    working.equity = _upsert_by(working.equity, "date", record["date"], record)
+    lines.append(
+        f"close mark: {session.isoformat()} strategy={record['strategy_equity']} "
+        f"benchmark={record['benchmark_equity']}"
+    )
+    return ForwardOutcome(build_active_snapshot(working), working, lines)
+
+
 def main(argv: Sequence[str] | None = None, *, client: Any = None) -> int:
     parser = argparse.ArgumentParser(
         description="Run the tracked forward paper session and export its snapshot."
@@ -441,6 +479,11 @@ def main(argv: Sequence[str] | None = None, *, client: Any = None) -> int:
         "--pending",
         action="store_true",
         help="write a pending snapshot without broker access",
+    )
+    parser.add_argument(
+        "--mark-close",
+        action="store_true",
+        help="after the close, update the buy-and-hold value without trading",
     )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument(
@@ -478,7 +521,13 @@ def main(argv: Sequence[str] | None = None, *, client: Any = None) -> int:
 
     try:
         broker = client if client is not None else paper.build_client()
-        outcome = run_forward(broker, bars, state, dry_run=dry_run)
+        if args.mark_close:
+            if dry_run:
+                print("dry-run: close mark not written")
+                return 0
+            outcome = mark_close(broker, bars, state)
+        else:
+            outcome = run_forward(broker, bars, state, dry_run=dry_run)
     except (paper.BrokerError, TimeoutError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
@@ -487,6 +536,8 @@ def main(argv: Sequence[str] | None = None, *, client: Any = None) -> int:
         print(line)
     if dry_run:
         print("dry-run: no orders sent and no files written")
+        return 0
+    if args.mark_close and outcome.state is state:
         return 0
     try:
         if outcome.snapshot is not None:

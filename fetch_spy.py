@@ -13,6 +13,7 @@ import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 FEED_NAME = "Yahoo Finance chart API v8 (query2.finance.yahoo.com)"
 HEADER = ["date", "open", "high", "low", "close", "volume"]
@@ -43,11 +44,19 @@ def fetch_json(url: str, timeout: float = 30.0) -> dict[str, Any]:
 
 
 def default_cutoff(now: datetime | None = None) -> date:
-    """Return yesterday's UTC date so an in-progress session never enters the file."""
+    """Return the latest date whose daily bar is allowed in the file.
+
+    During the session, today's unfinished bar stays out. After 4:05 PM New York,
+    today's completed close is included so the buy-and-hold comparison can be
+    marked the same day.
+    """
     now = datetime.now(timezone.utc) if now is None else now
     if now.tzinfo is None:
         now = now.replace(tzinfo=timezone.utc)
-    return now.astimezone(timezone.utc).date() - timedelta(days=1)
+    local = now.astimezone(ZoneInfo("America/New_York"))
+    if (local.hour, local.minute) >= (16, 5):
+        return local.date()
+    return local.date() - timedelta(days=1)
 
 
 def _format_price(value: float) -> str:

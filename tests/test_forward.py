@@ -104,6 +104,29 @@ class FakeBroker:
 
 
 class RunForwardTests(unittest.TestCase):
+    def test_close_mark_updates_the_buy_and_hold_value(self):
+        state = forward.default_state()
+        started = forward.run_forward(FakeBroker(fill_price="200.00"), make_bars(last_close="200"), state)
+        bars = make_bars(last_close="200", end=date(2026, 12, 28))
+        bars[-1] = trade.Bar(date(2026, 12, 28), Decimal("190"), Decimal("191"), Decimal("189"), Decimal("190"), 1000)
+        broker = FakeBroker(is_open=False, equity="10010.00")
+        outcome = forward.mark_close(broker, bars, started.state)
+        contract.validate_snapshot(outcome.snapshot)
+        # 50 shares bought at the 200 start, marked at the 190 close, plus the leftover cash.
+        self.assertEqual(outcome.snapshot["equity"][-1]["benchmark_equity"], 9500.0)
+        self.assertEqual(outcome.snapshot["equity"][-1]["strategy_equity"], 10010.0)
+        self.assertEqual(outcome.snapshot["benchmark_return_pct"], -5.0)
+        self.assertEqual(broker.submissions, [])
+
+    def test_close_mark_waits_until_the_market_is_closed(self):
+        state = forward.default_state()
+        started = forward.run_forward(FakeBroker(fill_price="200.00"), make_bars(last_close="200"), state)
+        broker = FakeBroker(is_open=True)
+        outcome = forward.mark_close(broker, make_bars(last_close="200", end=date(2026, 12, 28)), started.state)
+        self.assertIs(outcome.state, started.state)
+        self.assertIn("market is still open", outcome.lines[0])
+        self.assertEqual(broker.submissions, [])
+
     def test_closed_market_before_start_exports_pending(self):
         state = forward.default_state()
         outcome = forward.run_forward(FakeBroker(is_open=False), make_bars(), state)

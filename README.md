@@ -35,9 +35,9 @@ no account, and it never places an order. Press Control+C in the terminal window
 - `METHODOLOGY.md`: evaluation and forward-run assumptions.
 - `CONTRIBUTING.md`: contributor rules and three bounded issues.
 - `WEEKLY_RESULTS.md`: weekly snapshot entry template and ownership.
-- `vercel.json`, `api/sp500.js`, and `api/account.js`: public dashboard deploy, the live S&P 500 quote, and the live paper-account value.
+- `vercel.json`, `api/sp500.js`, `api/account.js`, `api/daily.js`, and `api/close.js`: public dashboard deploy, the live quotes, and the starters for the morning run and the close mark.
 - `run/forward_state.json`: sanitized forward-run state used by the cloud daily job.
-- `.github/workflows/daily.yml`: weekday paper run on GitHub, with no local computer needed.
+- `.github/workflows/daily.yml` and `.github/workflows/close.yml`: weekday paper run and the after-close comparison mark, with no local computer needed.
 - `data/`: local private working files (gitignored; not committed).
 
 ## Dashboard
@@ -46,6 +46,7 @@ The public dashboard is at <https://kestrel-snowy-pi.vercel.app/>.
 The weekday paper run happens on GitHub Actions, so no local computer needs to be on.
 Vercel starts that GitHub job each weekday morning, because GitHub's own timer can start hours late or not at all.
 That job fetches prices, runs the paper session, and publishes the sanitized snapshot.
+After the close, Vercel starts a second GitHub job that marks the buy-and-hold comparison at that day's SPY close, without placing an order.
 Dashboard owner publishes the dashboard from `docs/`.
 The backend exports sanitized JSON snapshots under `data/`. `python app.py --update` checks
 them against the contract and copies them to `docs/data/`, and the dashboard owner commits
