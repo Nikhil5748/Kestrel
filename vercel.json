@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "outputDirectory": "docs"
+  "outputDirectory": "docs",
+  "crons": [
+    {
+      "path": "/api/daily",
+      "schedule": "17 15 * * 1-5"
+    }
+  ]
 }

@@ -44,6 +44,7 @@ no account, and it never places an order. Press Control+C in the terminal window
 
 The public dashboard is at <https://kestrel-snowy-pi.vercel.app/>.
 The weekday paper run happens on GitHub Actions, so no local computer needs to be on.
+Vercel starts that GitHub job each weekday morning, because GitHub's own timer can start hours late or not at all.
 That job fetches prices, runs the paper session, and publishes the sanitized snapshot.
 Dashboard owner publishes the dashboard from `docs/`.
 The backend exports sanitized JSON snapshots under `data/`. `python app.py --update` checks
@@ -206,8 +207,9 @@ to a clean baseline before starting the tracked run. Never use live trading keys
 
 ## Weekly snapshots and release
 
-- **GitHub Actions** fetches bars, runs the paper session on weekdays, and commits the
-  sanitized snapshot to `docs/data/forward_paper.json`. The public dashboard reads it there.
+- **Vercel** starts the weekday paper run. **GitHub Actions** fetches bars, runs the paper
+  session, and commits the sanitized snapshot to `docs/data/forward_paper.json`. The public
+  dashboard reads it there.
 - **Bikesh (backend)** pulls `main` and builds the weekly entry with
   `python weekly.py --snapshot docs/data/forward_paper.json`.
 - **Dashboard owner** publishes dashboard changes. Only derived metrics and simulated/paper trade summaries are published.
