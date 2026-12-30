@@ -1,14 +1,20 @@
 {
   "schema_version": 1,
   "mode": "forward_paper",
-  "status": "pending",
+  "status": "active",
   "strategy_version": "v1",
-  "start_date": null,
-  "updated_at": "2026-12-30T04:22:44Z",
-  "strategy_return_pct": null,
-  "benchmark_return_pct": null,
-  "max_drawdown_pct": null,
+  "start_date": "2026-12-30",
+  "updated_at": "2026-12-30T19:15:18Z",
+  "strategy_return_pct": 0.0,
+  "benchmark_return_pct": 0.0,
+  "max_drawdown_pct": 0.0,
   "trade_count": 0,
-  "equity": [],
+  "equity": [
+    {
+      "date": "2026-12-30",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10000.0
+    }
+  ],
   "trades": []
 }
