@@ -8,6 +8,9 @@ const DATA_FILES = {
 // The weekday cloud run commits its result here, so the page needs no redeploy.
 const LATEST_FORWARD =
   "https://raw.githubusercontent.com/Nikhil5748/Kestrel/main/docs/data/forward_paper.json";
+// The same run records what the bot decided each day.
+const DAILY_RECORD =
+  "https://raw.githubusercontent.com/Nikhil5748/Kestrel/main/run/forward_state.json";
 
 // Open index.html?fixture=<name> to check a state without touching the real files.
 const FIXTURES = {
@@ -31,11 +34,14 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const $ = (id) => document.getElementById(id);
 
 const state = {
-  mode: "historical_backtest",
+  mode: "forward_paper",
   data: null,
   range: "all",
   sort: { key: "date", direction: -1 },
   showAll: false,
+  decisions: [],
+  days: [],
+  dayIndex: 0,
   request: 0,
 };
 
@@ -47,6 +53,13 @@ const dateFormat = (options) =>
   new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...options });
 const longDate = dateFormat({ year: "numeric", month: "short", day: "numeric" });
 const shortDate = dateFormat({ month: "short", day: "numeric" });
+const weekdayDate = dateFormat({ weekday: "short", year: "numeric", month: "short", day: "numeric" });
+const localTime = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
 const monthDate = dateFormat({ year: "numeric", month: "short" });
 const timeOfDay = dateFormat({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
@@ -203,6 +216,21 @@ async function loadResults(mode) {
     }
   }
   return loadData(mode, dataPath(mode));
+}
+
+/** Return the bot's daily decisions, or an empty list if they cannot be read. */
+async function loadDecisions(mode) {
+  if (mode !== "forward_paper" || fixture) return [];
+  try {
+    const response = await fetch(DAILY_RECORD, { cache: "no-cache", signal: AbortSignal.timeout(6000) });
+    if (!response.ok) return [];
+    const { decisions } = await response.json();
+    return Array.isArray(decisions)
+      ? decisions.filter((item) => item && isDate(item.session) && isDate(item.signal_date))
+      : [];
+  } catch {
+    return [];
+  }
 }
 
 function drawdownSeries(equity) {
@@ -654,24 +682,110 @@ function moneyResult(pnl) {
   const rounded = Number(pnl.toFixed(2));
   if (rounded > 0) return `made ${formatMoney(rounded)}`;
   if (rounded < 0) return `lost ${formatMoney(Math.abs(rounded))}`;
-  return "is even at $0.00";
+  return "broke even";
+}
+
+/** List every day the bot has a result or a decision for, oldest first. */
+function buildDays(data, decisions) {
+  const values = new Map(data.equity.map((record) => [record.date, record.strategy_equity]));
+  const choices = new Map(decisions.map((decision) => [decision.session, decision]));
+  const dates = [...new Set([...values.keys(), ...choices.keys()])].sort();
+  let previous = STARTING_CASH;
+  return dates.map((date) => {
+    const equity = values.get(date) ?? null;
+    const change = equity === null ? null : equity - previous;
+    if (equity !== null) previous = equity;
+    return { date, equity, change, decision: choices.get(date) ?? null };
+  });
+}
+
+const formatShares = (count) => `${count.toLocaleString("en-US")} SPY ${count === 1 ? "share" : "shares"}`;
+
+/** Describe in plain words what the bot checked and did on one day. */
+function describeDay(day, trades) {
+  const { decision } = day;
+  const lines = [];
+  const fills = trades.filter((trade) => trade.date === day.date);
+
+  if (decision) {
+    lines.push(`Checked SPY's closing prices through ${formatDate(decision.signal_date)}.`);
+    if (decision.reason === "stale_data") {
+      lines.push("The price data was out of date, so it did not trade.");
+    } else if (decision.target === null) {
+      lines.push("There was not enough price history to decide, so it did not trade.");
+    } else {
+      lines.push(
+        decision.target
+          ? "Trend is up: the 20-day average is above the 50-day average, so the plan is to hold SPY."
+          : "Trend is not up: the 20-day average is not above the 50-day average, so the plan is to hold cash."
+      );
+      if (decision.action === "no_trade") {
+        const reasons = {
+          target_unchanged: "Already in the right position, so no trade was needed.",
+          pending_order: "An earlier order was still open, so it did not place another.",
+          insufficient_cash: "There was not enough cash to buy one share, so it did not trade.",
+        };
+        lines.push(reasons[decision.reason] ?? "It did not trade.");
+      } else if (!fills.some((fill) => fill.side === decision.action)) {
+        lines.push(`Placed a practice order to ${decision.action} ${formatShares(decision.shares)}. No fill is recorded yet.`);
+      }
+    }
+  }
+  for (const fill of fills) {
+    lines.push(`${fill.side === "buy" ? "Bought" : "Sold"} ${formatShares(fill.shares)} at ${formatMoney(fill.fill_price)} each.`);
+  }
+  if (!decision) lines.push("The bot's decision record is not available for this day.");
+
+  const held = trades
+    .filter((trade) => trade.date <= day.date)
+    .reduce((total, trade) => total + (trade.side === "buy" ? trade.shares : -trade.shares), 0);
+  lines.push(held > 0 ? `Holding ${formatShares(held)}.` : "Holding cash only.");
+  return lines;
+}
+
+function hideDays() {
+  state.days = [];
+  $("day-result").hidden = true;
+}
+
+function renderDay() {
+  const day = state.days[state.dayIndex];
+  const isLatest = state.dayIndex === state.days.length - 1;
+  $("day-title").textContent = `Day ${state.dayIndex + 1} of ${state.days.length} · ${weekdayDate.format(parseDate(day.date))}`;
+  $("day-previous").disabled = state.dayIndex === 0;
+  $("day-next").disabled = isLatest;
+
+  if (day.equity === null) {
+    setText("day-money", "No account value was recorded.", "unavailable");
+    $("day-total").textContent = "";
+  } else {
+    setText("day-money", `The bot ${moneyResult(day.change)} this day.`, toneOf(day.change));
+    $("day-total").textContent = `Total since the start: ${formatSignedMoney(profitLoss(day.equity))}. Account value: ${formatMoney(day.equity)}.`;
+  }
+  $("day-log").replaceChildren(
+    ...describeDay(day, state.data.trades).map((line) => element("li", "", line))
+  );
+  $("day-checked").textContent =
+    isLatest && state.data.updated_at
+      ? `Bot last checked in: ${localTime.format(new Date(state.data.updated_at))} (your time).`
+      : "";
 }
 
 function renderDayResult(data) {
-  const banner = $("day-result");
-  const last = data.equity[data.equity.length - 1];
-  if (data.mode !== "forward_paper" || data.status !== "active" || !last) {
-    banner.hidden = true;
-    banner.textContent = "";
+  state.days =
+    data.mode === "forward_paper" && data.status === "active" ? buildDays(data, state.decisions) : [];
+  if (state.days.length === 0) {
+    hideDays();
     return;
   }
-  const day = data.equity.length;
-  const pnl = profitLoss(last.strategy_equity);
-  banner.hidden = false;
-  banner.classList.remove("positive", "negative");
-  const tone = toneOf(pnl);
-  if (tone) banner.classList.add(tone);
-  banner.textContent = `Day ${day} results · ${formatDate(last.date)} · The bot ${moneyResult(pnl)}.`;
+  state.dayIndex = state.days.length - 1;
+  $("day-result").hidden = false;
+  renderDay();
+}
+
+function moveDay(step) {
+  state.dayIndex = Math.min(state.days.length - 1, Math.max(0, state.dayIndex + step));
+  renderDay();
 }
 
 function renderData(data) {
@@ -718,8 +832,7 @@ function renderPlaceholder(text) {
   for (const id of VALUE_IDS) setText(id, text, "unavailable");
   for (const id of NOTE_IDS) setText(id, "");
   setText("o-mode", MODE_LABELS[state.mode]);
-  $("day-result").hidden = true;
-  $("day-result").textContent = "";
+  hideDays();
 }
 
 async function showMode(mode) {
@@ -741,9 +854,10 @@ async function showMode(mode) {
   renderPlaceholder("Loading");
 
   try {
-    const data = await loadResults(mode);
+    const [data, decisions] = await Promise.all([loadResults(mode), loadDecisions(mode)]);
     if (request !== state.request) return;
     state.data = data;
+    state.decisions = decisions;
     renderData(data);
   } catch (error) {
     if (request !== state.request) return;
@@ -917,6 +1031,9 @@ for (const button of document.querySelectorAll("[data-sort]")) {
   });
 }
 
+$("day-previous").addEventListener("click", () => moveDay(-1));
+$("day-next").addEventListener("click", () => moveDay(1));
+
 $("show-all").addEventListener("click", () => {
   state.showAll = !state.showAll;
   renderFills();
@@ -961,5 +1078,5 @@ showMode(
     ? requestedMode
     : fixture
       ? FIXTURES[fixture]
-      : "historical_backtest"
+      : "forward_paper"
 );

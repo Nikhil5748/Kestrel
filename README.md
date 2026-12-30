@@ -14,7 +14,7 @@ python app.py
 
 The dashboard opens in your browser. It shows the strategy beside a buy-and-hold of SPY,
 the S&P 500 fund it trades, and the profit or loss from $10,000. On Forward paper it also
-shows the latest day's result and the live S&P 500 index level and today's chart, refreshed
+shows each day's result, what the bot did that day, and the live S&P 500 index level and today's chart, refreshed
 about once a minute. That quote is market data, not a bot result. To fetch the latest SPY
 prices and rerun the backtest first, run `python app.py --update`. This needs internet but
 no account, and it never places an order. Press Control+C in the terminal window to stop.

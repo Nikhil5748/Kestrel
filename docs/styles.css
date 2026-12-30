@@ -313,8 +313,62 @@ h1 span {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--card);
-  font-size: 18px;
+}
+
+.day-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.day-head h2 {
+  text-align: center;
+}
+
+.day-head button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--canvas);
+}
+
+.day-head button:hover:enabled {
+  background: var(--border);
+}
+
+.day-head button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.day-head svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.day-money {
+  margin-top: 14px;
+  font-size: 22px;
   letter-spacing: -0.02em;
+}
+
+.day-result h3 {
+  margin-top: 16px;
+}
+
+.day-log {
+  margin: 6px 0 12px;
+  padding-left: 18px;
+  list-style: disc;
 }
 
 .notice {
