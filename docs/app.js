@@ -6,11 +6,12 @@ const DATA_FILES = {
 };
 
 // The weekday cloud run commits its result here, so the page needs no redeploy.
+// The GitHub API is used because raw.githubusercontent.com can stay cached for minutes.
 const LATEST_FORWARD =
-  "https://raw.githubusercontent.com/Nikhil5748/Kestrel/main/docs/data/forward_paper.json";
+  "https://api.github.com/repos/Nikhil5748/Kestrel/contents/docs/data/forward_paper.json?ref=main";
 // The same run records what the bot decided each day.
 const DAILY_RECORD =
-  "https://raw.githubusercontent.com/Nikhil5748/Kestrel/main/run/forward_state.json";
+  "https://api.github.com/repos/Nikhil5748/Kestrel/contents/run/forward_state.json?ref=main";
 
 const MODE_LABELS = {
   historical_backtest: "Historical backtest",
@@ -175,7 +176,12 @@ function findProblem(data, mode) {
 async function loadData(mode, path) {
   let response;
   try {
-    response = await fetch(path, { cache: "no-cache" });
+    response = await fetch(path, {
+      cache: "no-cache",
+      headers: path.startsWith("https://api.github.com/")
+        ? { Accept: "application/vnd.github.raw" }
+        : undefined,
+    });
   } catch {
     throw new Error(
       location.protocol === "file:"
@@ -202,7 +208,7 @@ async function loadResults(mode) {
   if (mode !== "forward_paper") return loadData(mode, DATA_FILES[mode]);
   const stamp = Date.now();
   const loaded = await Promise.allSettled([
-    loadData(mode, `${LATEST_FORWARD}?ts=${stamp}`),
+    loadData(mode, `${LATEST_FORWARD}&ts=${stamp}`),
     loadData(mode, `${DATA_FILES[mode]}?ts=${stamp}`),
   ]);
   const snapshots = loaded.filter((item) => item.status === "fulfilled").map((item) => item.value);
@@ -215,7 +221,11 @@ async function loadResults(mode) {
 async function loadDecisions(mode) {
   if (mode !== "forward_paper") return [];
   try {
-    const response = await fetch(`${DAILY_RECORD}?ts=${Date.now()}`, { cache: "no-cache", signal: AbortSignal.timeout(6000) });
+    const response = await fetch(`${DAILY_RECORD}&ts=${Date.now()}`, {
+      cache: "no-cache",
+      headers: { Accept: "application/vnd.github.raw" },
+      signal: AbortSignal.timeout(6000),
+    });
     if (!response.ok) return [];
     const { decisions } = await response.json();
     return Array.isArray(decisions)
