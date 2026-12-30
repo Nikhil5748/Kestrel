@@ -4,15 +4,15 @@
   "status": "active",
   "strategy_version": "v1",
   "start_date": "2026-12-30",
-  "updated_at": "2026-12-30T20:29:26Z",
-  "strategy_return_pct": 0.1196,
+  "updated_at": "2026-12-30T20:39:27Z",
+  "strategy_return_pct": 0.1989,
   "benchmark_return_pct": 0.0,
   "max_drawdown_pct": 0.0,
   "trade_count": 1,
   "equity": [
     {
       "date": "2026-12-30",
-      "strategy_equity": 10011.96,
+      "strategy_equity": 10019.89,
       "benchmark_equity": 10000.0
     }
   ],
