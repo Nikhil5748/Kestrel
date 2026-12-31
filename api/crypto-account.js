@@ -14,8 +14,36 @@ function money(value, label) {
   return Math.round(amount * 100) / 100;
 }
 
+function fillDay(stamp) {
+  const moment = new Date(stamp);
+  if (Number.isNaN(moment.getTime())) return null;
+  return moment.toISOString().slice(0, 10);
+}
+
+/** Keep filled Bitcoin orders only. Order ids and raw broker rows stay out. */
+function parseCryptoFills(orders) {
+  const fills = [];
+  for (const order of orders || []) {
+    const symbol = String(order?.symbol || "").toUpperCase().replace("/", "");
+    if (symbol !== "BTCUSD" && symbol !== "BTC") continue;
+    const shares = Number(order.filled_qty);
+    const price = Number(order.filled_avg_price);
+    const side = String(order.side || "").toLowerCase();
+    const date = fillDay(order.filled_at || order.updated_at || order.created_at);
+    if (!(shares > 0) || !(price > 0) || (side !== "buy" && side !== "sell") || !date) continue;
+    fills.push({
+      date,
+      side,
+      shares,
+      fill_price: Math.round(price * 100) / 100,
+    });
+  }
+  fills.sort((left, right) => left.date.localeCompare(right.date) || left.side.localeCompare(right.side));
+  return fills;
+}
+
 /** Return the display fields only. Account ids and raw broker rows stay out. */
-function parseCryptoAccount(account, positions, asOf = new Date()) {
+function parseCryptoAccount(account, positions, orders = [], asOf = new Date()) {
   const equity = money(account?.equity, "a value");
   if (!(equity > 0)) throw accountError("paper account is missing a value");
   const cash = money(account?.cash, "cash");
@@ -35,6 +63,7 @@ function parseCryptoAccount(account, positions, asOf = new Date()) {
     cash,
     shares,
     price,
+    fills: parseCryptoFills(orders),
     as_of: asOf.toISOString().replace(/\.\d{3}Z$/, "Z"),
   };
 }
@@ -57,11 +86,12 @@ async function alpacaGet(path) {
 async function liveAccount() {
   const now = Date.now();
   if (cache.payload && now - cache.at < CACHE_MS) return cache.payload;
-  const [account, positions] = await Promise.all([
+  const [account, positions, orders] = await Promise.all([
     alpacaGet("/v2/account"),
     alpacaGet("/v2/positions"),
+    alpacaGet("/v2/orders?status=closed&limit=100&direction=desc").catch(() => []),
   ]);
-  const payload = parseCryptoAccount(account, positions);
+  const payload = parseCryptoAccount(account, positions, Array.isArray(orders) ? orders : []);
   cache = { at: now, payload };
   return payload;
 }
@@ -86,3 +116,4 @@ module.exports = async function handler(req, res) {
 };
 
 module.exports.parseCryptoAccount = parseCryptoAccount;
+module.exports.parseCryptoFills = parseCryptoFills;

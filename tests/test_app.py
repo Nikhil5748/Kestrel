@@ -201,8 +201,36 @@ class QuoteParseTests(unittest.TestCase):
         )
         self.assertEqual(reading["shares"], 0.196)
         self.assertEqual(reading["price"], 50100.13)
+        self.assertEqual(reading["fills"], [])
         self.assertNotIn("secret-account", json.dumps(reading))
         self.assertNotIn("PA999", json.dumps(reading))
+
+    def test_parse_crypto_fills_keep_only_display_fields(self):
+        fills = app.parse_crypto_fills(
+            [
+                {
+                    "id": "secret-order",
+                    "symbol": "BTC/USD",
+                    "side": "buy",
+                    "filled_qty": "0.1876",
+                    "filled_avg_price": "51217.844",
+                    "filled_at": "2026-12-31T06:17:00Z",
+                },
+                {
+                    "id": "other",
+                    "symbol": "ETH/USD",
+                    "side": "buy",
+                    "filled_qty": "1",
+                    "filled_avg_price": "3000",
+                    "filled_at": "2026-12-31T06:17:00Z",
+                },
+            ]
+        )
+        self.assertEqual(
+            fills,
+            [{"date": "2026-12-31", "side": "buy", "shares": 0.1876, "fill_price": 51217.84}],
+        )
+        self.assertNotIn("secret-order", json.dumps(fills))
 
 
 class PublishTests(unittest.TestCase):

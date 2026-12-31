@@ -1,5 +1,5 @@
 const BTC_URL =
-  "https://query2.finance.yahoo.com/v8/finance/chart/BTC-USD?interval=5m&range=1d";
+  "https://query2.finance.yahoo.com/v8/finance/chart/BTC-USD?interval=1m&range=1d";
 
 function send(res, status, body) {
   res.statusCode = status;

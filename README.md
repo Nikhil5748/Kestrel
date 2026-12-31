@@ -15,7 +15,7 @@ python app.py
 The dashboard opens in your browser. It shows the strategy beside a buy-and-hold of SPY,
 the S&P 500 fund it trades, and the profit or loss from $10,000. On Forward paper it also
 shows each day's result from Day 1 on Dec 30, 2026, what the bot did that day, the live S&P 500 index level and today's chart, refreshed
-about once a minute, and the paper account's current value, refreshed about every 2 seconds while the page is open. That quote is market data, not a bot result. The live account value is for display only. The saved daily record is unchanged. To fetch the latest SPY
+about once a minute, and the paper account's current value, refreshed about every 2 seconds while the page is open. On Crypto ventures the Bitcoin price, paper account value, and fills refresh about every 2 seconds. That quote is market data, not a bot result. The live account value is for display only. The saved daily record is unchanged. To fetch the latest SPY
 prices and rerun the backtest first, run `python app.py --update`. This needs internet but
 no account, and it never places an order. Press Control+C in the terminal window to stop.
 
@@ -212,9 +212,10 @@ to a clean baseline before starting the tracked run. Never use live trading keys
 ## Crypto ventures
 
 `crypto.py` runs a separate Bitcoin paper experiment. It uses `ALPACA_CRYPTO_API_KEY_ID` and
-`ALPACA_CRYPTO_API_SECRET_KEY`, never the SPY keys. The rule, version `btc2`, checks every
-5 minutes. It holds Bitcoin when the latest completed 5-minute close is above the close
-from 15 minutes earlier, and otherwise holds cash. A buy uses 98% of cash. The comparison
+`ALPACA_CRYPTO_API_SECRET_KEY`, never the SPY keys. The rule, version `btc3`, holds Bitcoin
+when the latest completed daily close is above the close from 30 days earlier, and
+otherwise holds cash. It can check through the day, and it trades only when that daily
+rule changes. A buy uses 98% of cash. The comparison
 buys and holds Bitcoin from the first session.
 
 ```bash

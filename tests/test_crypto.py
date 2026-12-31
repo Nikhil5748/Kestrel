@@ -17,7 +17,7 @@ import crypto  # noqa: E402
 from crypto_strategy import LOOKBACK_BARS, target_position  # noqa: E402
 
 
-def closes(last: str, earlier: str, bars: int = 8):
+def closes(last: str, earlier: str, bars: int = LOOKBACK_BARS + 4):
     start = date(2026, 12, 31)
     rows = []
     for offset in range(bars):
@@ -69,7 +69,7 @@ class FakeCrypto:
 
 
 class StrategyTests(unittest.TestCase):
-    def test_holds_bitcoin_only_when_the_15_minute_change_is_up(self):
+    def test_holds_bitcoin_only_when_the_30_day_change_is_up(self):
         self.assertIsNone(target_position([100.0] * LOOKBACK_BARS))
         self.assertTrue(target_position([100.0] * LOOKBACK_BARS + [101.0]))
         self.assertFalse(target_position([100.0] * LOOKBACK_BARS + [99.0]))
@@ -109,7 +109,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(state.decisions[-1]["action"], "buy")
         self.assertGreater(snapshot["trades"][0]["shares"], 0)
 
-    def test_later_slot_can_sell_when_the_short_trend_turns_down(self):
+    def test_later_slot_can_sell_when_the_30_day_trend_turns_down(self):
         broker = FakeCrypto(cash="200", equity="10000", qty="0.1960")
         state = crypto.CryptoState(start_date="2026-12-31", opening_equity=10000.0, benchmark_qty=0.2)
         snapshot, state, _ = crypto.run_crypto(

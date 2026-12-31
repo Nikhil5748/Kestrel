@@ -33,8 +33,9 @@ PORTS_TO_TRY = 20
 SP500_URL = (
     "https://query2.finance.yahoo.com/v8/finance/chart/%5EGSPC?interval=5m&range=1d"
 )
-BTC_URL = "https://query2.finance.yahoo.com/v8/finance/chart/BTC-USD?interval=5m&range=1d"
+BTC_URL = "https://query2.finance.yahoo.com/v8/finance/chart/BTC-USD?interval=1m&range=1d"
 SP500_CACHE_SECONDS = 30
+BTC_CACHE_SECONDS = 1
 PAPER_BASE_URL = "https://paper-api.alpaca.markets"
 ACCOUNT_CACHE_SECONDS = 1
 _sp500_cache: dict[str, Any] = {"at": 0.0, "payload": None}
@@ -141,8 +142,36 @@ def parse_live_account(
     }
 
 
+def parse_crypto_fills(orders: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
+    """Return filled Bitcoin orders only. Order ids and raw broker rows stay out."""
+    fills = []
+    for order in orders or []:
+        symbol = str(order.get("symbol", "")).upper().replace("/", "")
+        if symbol not in {"BTCUSD", "BTC"}:
+            continue
+        try:
+            shares = float(order.get("filled_qty"))
+            price = float(order.get("filled_avg_price"))
+        except (TypeError, ValueError):
+            continue
+        side = str(order.get("side", "")).lower()
+        stamp = order.get("filled_at") or order.get("updated_at") or order.get("created_at")
+        if shares <= 0 or price <= 0 or side not in {"buy", "sell"} or not stamp:
+            continue
+        try:
+            day = datetime.fromisoformat(str(stamp).replace("Z", "+00:00")).date().isoformat()
+        except ValueError:
+            continue
+        fills.append({"date": day, "side": side, "shares": shares, "fill_price": round(price, 2)})
+    fills.sort(key=lambda item: (item["date"], item["side"]))
+    return fills
+
+
 def parse_crypto_account(
-    account: dict[str, Any], positions: list[dict[str, Any]] | None, as_of: datetime | None = None
+    account: dict[str, Any],
+    positions: list[dict[str, Any]] | None,
+    orders: list[dict[str, Any]] | None = None,
+    as_of: datetime | None = None,
 ) -> dict[str, Any]:
     """Return the crypto display fields only. Account ids stay out."""
     equity = _money(account.get("equity"), "a value")
@@ -167,6 +196,7 @@ def parse_crypto_account(
         "cash": cash,
         "shares": shares,
         "price": price,
+        "fills": parse_crypto_fills(orders),
         "as_of": moment.strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
 
@@ -215,9 +245,18 @@ def live_crypto_account() -> dict[str, Any]:
     if cached is not None and now - _crypto_account_cache["at"] < ACCOUNT_CACHE_SECONDS:
         return cached
     try:
+        try:
+            orders = _alpaca_get(
+                "/v2/orders?status=closed&limit=100&direction=desc",
+                "ALPACA_CRYPTO_API_KEY_ID",
+                "ALPACA_CRYPTO_API_SECRET_KEY",
+            )
+        except AccountError:
+            orders = []
         payload = parse_crypto_account(
             _alpaca_get("/v2/account", "ALPACA_CRYPTO_API_KEY_ID", "ALPACA_CRYPTO_API_SECRET_KEY"),
             _alpaca_get("/v2/positions", "ALPACA_CRYPTO_API_KEY_ID", "ALPACA_CRYPTO_API_SECRET_KEY"),
+            orders if isinstance(orders, list) else [],
         )
     except AccountError:
         raise
@@ -228,10 +267,12 @@ def live_crypto_account() -> dict[str, Any]:
     return payload
 
 
-def _yahoo_quote(url: str, parser, cache: dict[str, Any], label: str) -> dict[str, Any]:
+def _yahoo_quote(
+    url: str, parser, cache: dict[str, Any], label: str, cache_seconds: float = SP500_CACHE_SECONDS
+) -> dict[str, Any]:
     now = time.time()
     cached = cache["payload"]
-    if cached is not None and now - cache["at"] < SP500_CACHE_SECONDS:
+    if cached is not None and now - cache["at"] < cache_seconds:
         return cached
     request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Kestrel dashboard)"})
     try:
@@ -251,7 +292,7 @@ def sp500_quote() -> dict[str, Any]:
 
 def btc_quote() -> dict[str, Any]:
     """Fetch the Bitcoin quote, reusing a reading for a few seconds."""
-    return _yahoo_quote(BTC_URL, parse_btc, _btc_cache, "Bitcoin")
+    return _yahoo_quote(BTC_URL, parse_btc, _btc_cache, "Bitcoin", BTC_CACHE_SECONDS)
 
 
 class QuietHandler(SimpleHTTPRequestHandler):

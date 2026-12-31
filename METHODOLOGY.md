@@ -114,15 +114,19 @@ baseline before starting the tracked forward run.
 - **Account:** a separate Alpaca paper account. Credentials are `ALPACA_CRYPTO_API_KEY_ID`
   and `ALPACA_CRYPTO_API_SECRET_KEY`. The SPY keys are not used.
 - **Instrument:** `BTC/USD`. Fractional quantity is allowed. No leverage and no shorts.
-- **Rule (btc2):** every 5 minutes, hold Bitcoin when the latest completed 5-minute close is
-  above the close from 15 minutes earlier. Otherwise hold cash. Equal closes count as cash.
-- **Prices:** Yahoo Finance `BTC-USD` 5-minute bars. The unfinished current bar is dropped.
-- **Orders:** one market order per 5-minute slot when the target differs from the position.
+- **Rule (btc3):** hold Bitcoin when the latest completed daily close is above the close from
+  30 days earlier. Otherwise hold cash. Equal closes count as cash. The bot may check
+  through the day, but a few minutes of price noise does not change the daily decision.
+- **Prices:** Yahoo Finance `BTC-USD` hourly bars, rolled into one close per completed UTC day.
+  Today is dropped. The last hourly close of the day is used because the daily candle can be missing.
+- **Orders:** one market order when the daily target differs from the position.
   A buy uses 98% of cash as notional. A sell sells the held quantity, floored to 0.0001 BTC.
 - **Benchmark:** buy and hold Bitcoin. It starts with the opening paper equity on the first
   session and is marked at that session's completed close.
 - **Schedule:** every 5 minutes. GitHub Actions records the sanitized snapshot in
   `docs/data/crypto_paper.json`.
 - **Rule change:** Day 1 started on `btc1`, the 30-day daily rule, and stayed in cash. At
-  the owner's request the run then bought Bitcoin and switched to `btc2`. The earlier
-  daily replay does not describe `btc2`. Past results do not predict future ones.
+  the owner's request the run then bought Bitcoin and switched to `btc2`, a 5-minute rule.
+  That rule bought and sold on short moves and lost money. The run then switched to `btc3`,
+  the 30-day daily rule. A historical replay of that daily rule is not a forecast. Past
+  results do not predict future ones.

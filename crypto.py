@@ -39,7 +39,7 @@ BTC_STEP = Decimal("0.0001")
 FILL_CHECKS = 5
 FILL_CHECK_DELAY = 2
 CHART_URL = (
-    "https://query2.finance.yahoo.com/v8/finance/chart/BTC-USD?interval=5m&range=1d"
+    "https://query2.finance.yahoo.com/v8/finance/chart/BTC-USD?interval=1h&range=3mo"
 )
 
 
@@ -115,7 +115,11 @@ def crypto_client() -> paper.AlpacaPaperClient:
 
 
 def fetch_closes(now: datetime | None = None) -> list[tuple[date, Decimal]]:
-    """Return completed BTC-USD 5-minute closes, oldest first. The unfinished bar is dropped."""
+    """Return completed BTC-USD daily closes, oldest first. Today is dropped.
+
+    Yahoo's daily candle can be missing, so each day's close is the last completed
+    hourly close on that UTC date.
+    """
     now = datetime.now(timezone.utc) if now is None else now
     request = urllib.request.Request(CHART_URL, headers={"User-Agent": "Mozilla/5.0 (Kestrel crypto)"})
     try:
@@ -126,17 +130,20 @@ def fetch_closes(now: datetime | None = None) -> list[tuple[date, Decimal]]:
         closes = result["indicators"]["quote"][0]["close"]
     except (urllib.error.URLError, TimeoutError, OSError, KeyError, IndexError, TypeError, json.JSONDecodeError) as error:
         raise paper.BrokerError(f"cannot read Bitcoin prices: {error}") from error
-    cutoff = now.timestamp() - 5 * 60
-    bars: list[tuple[int, date, Decimal]] = []
+    today = now.date()
+    by_day: dict[date, tuple[int, Decimal]] = {}
     for stamp, close in zip(stamps, closes):
-        if close is None or int(stamp) > cutoff:
+        if close is None:
             continue
-        day = datetime.fromtimestamp(int(stamp), tz=timezone.utc).date()
+        moment = datetime.fromtimestamp(int(stamp), tz=timezone.utc)
+        day = moment.date()
+        if day >= today:
+            continue
         price = Decimal(str(close))
-        if price > 0:
-            bars.append((int(stamp), day, price))
-    bars.sort(key=lambda item: item[0])
-    ordered = [(day, price) for _, day, price in bars]
+        previous = by_day.get(day)
+        if price > 0 and (previous is None or int(stamp) >= previous[0]):
+            by_day[day] = (int(stamp), price)
+    ordered = [(day, price) for day, (_, price) in sorted(by_day.items())]
     if len(ordered) <= LOOKBACK_BARS:
         raise paper.BrokerError("not enough completed Bitcoin closes to decide")
     return ordered

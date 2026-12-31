@@ -2,7 +2,7 @@ name: Crypto paper run
 
 on:
   schedule:
-    # Bitcoin trades all day. Check every 5 minutes.
+    # Check through the day. The rule itself uses completed daily closes.
     - cron: "*/5 * * * *"
   workflow_dispatch:
 
