@@ -125,6 +125,7 @@ baseline before starting the tracked forward run.
   daily candle can be missing. The aggressive rule uses completed Yahoo `BTC-USD` 5-minute bars.
 - **Orders:** one market order when the selected target differs from the position.
   A buy uses 98% of cash as notional. A sell sells the held quantity, floored to 0.0001 BTC.
+  A leftover smaller than 0.0001 BTC counts as cash, so it does not block the next buy.
 - **Benchmark:** buy and hold Bitcoin. It starts with the opening paper equity on the first
   session and is marked at that session's completed close.
 - **Schedule:** every 5 minutes. Each finished check starts the next one, because the

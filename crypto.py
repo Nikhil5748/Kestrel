@@ -259,7 +259,7 @@ def run_crypto(
     qty = Decimal("0")
     if target is None:
         reason = "no_signal"
-    elif target and held <= 0:
+    elif target and held < BTC_STEP:
         cash = Decimal(str(account.get("cash", "0")))
         notional = (cash * CASH_BUFFER).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
         if notional >= MIN_NOTIONAL:

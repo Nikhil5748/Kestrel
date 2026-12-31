@@ -173,6 +173,22 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(broker.submitted[0]["side"], "sell")
         self.assertEqual(state.strategy_version, "aggressive")
 
+    def test_leftover_dust_does_not_block_a_bitcoin_buy(self):
+        broker = FakeCrypto(cash="9920.68", equity="9924.51", qty="0.000077837")
+        state = crypto.CryptoState(start_date="2026-12-31", opening_equity=10000.0, benchmark_qty=0.2)
+        snapshot, state, _ = crypto.run_crypto(
+            broker,
+            closes("110", "100", bars=5),
+            state,
+            session=date(2026, 12, 31),
+            sleep=lambda _: None,
+            slot="2026-12-31T1940",
+            mode="aggressive",
+        )
+        contract.validate_snapshot(snapshot)
+        self.assertEqual(broker.submitted[0]["side"], "buy")
+        self.assertEqual(state.decisions[-1]["reason"], "target_long")
+
 
 if __name__ == "__main__":
     unittest.main()
