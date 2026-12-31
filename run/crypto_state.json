@@ -1,11 +1,28 @@
 {
   "strategy_version": "btc1",
-  "start_date": null,
-  "opening_equity": null,
-  "benchmark_qty": 0.0,
+  "start_date": "2026-12-31",
+  "opening_equity": 10000.0,
+  "benchmark_qty": 0.20818986395117686,
   "benchmark_cash": 0.0,
-  "last_session": null,
-  "equity": [],
+  "last_session": "2026-12-31",
+  "equity": [
+    {
+      "date": "2026-12-31",
+      "strategy_equity": 10000.0,
+      "benchmark_equity": 10000.0
+    }
+  ],
   "recorded_fills": {},
-  "decisions": []
+  "decisions": [
+    {
+      "session": "2026-12-31",
+      "signal_date": "2026-12-29",
+      "target": false,
+      "action": "no_trade",
+      "shares": 0.0,
+      "notional": null,
+      "reason": "target_unchanged",
+      "client_order_id": null
+    }
+  ]
 }
