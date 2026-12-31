@@ -14,16 +14,16 @@ if str(ROOT) not in sys.path:
 
 import contract  # noqa: E402
 import crypto  # noqa: E402
-from crypto_strategy import target_position  # noqa: E402
+from crypto_strategy import LOOKBACK_BARS, target_position  # noqa: E402
 
 
-def closes(last: str, earlier: str, days: int = 40):
-    start = date(2026, 11, 1)
-    bars = []
-    for offset in range(days):
-        price = Decimal(earlier) if offset < days - 1 else Decimal(last)
-        bars.append((start + timedelta(days=offset), price))
-    return bars
+def closes(last: str, earlier: str, bars: int = 8):
+    start = date(2026, 12, 31)
+    rows = []
+    for offset in range(bars):
+        price = Decimal(earlier) if offset < bars - 1 else Decimal(last)
+        rows.append((start + timedelta(days=offset), price))
+    return rows
 
 
 class FakeCrypto:
@@ -69,11 +69,11 @@ class FakeCrypto:
 
 
 class StrategyTests(unittest.TestCase):
-    def test_holds_bitcoin_only_when_the_30_day_change_is_up(self):
-        self.assertIsNone(target_position([100.0] * 30))
-        self.assertTrue(target_position([100.0] * 30 + [101.0]))
-        self.assertFalse(target_position([100.0] * 30 + [99.0]))
-        self.assertFalse(target_position([100.0] * 31))
+    def test_holds_bitcoin_only_when_the_15_minute_change_is_up(self):
+        self.assertIsNone(target_position([100.0] * LOOKBACK_BARS))
+        self.assertTrue(target_position([100.0] * LOOKBACK_BARS + [101.0]))
+        self.assertFalse(target_position([100.0] * LOOKBACK_BARS + [99.0]))
+        self.assertFalse(target_position([100.0] * (LOOKBACK_BARS + 1)))
 
 
 class RunnerTests(unittest.TestCase):
@@ -108,6 +108,21 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(snapshot["trade_count"], 1)
         self.assertEqual(state.decisions[-1]["action"], "buy")
         self.assertGreater(snapshot["trades"][0]["shares"], 0)
+
+    def test_later_slot_can_sell_when_the_short_trend_turns_down(self):
+        broker = FakeCrypto(cash="200", equity="10000", qty="0.1960")
+        state = crypto.CryptoState(start_date="2026-12-31", opening_equity=10000.0, benchmark_qty=0.2)
+        snapshot, state, _ = crypto.run_crypto(
+            broker,
+            closes("90", "100"),
+            state,
+            session=date(2026, 12, 31),
+            sleep=lambda _: None,
+            slot="2026-12-31T0620",
+        )
+        contract.validate_snapshot(snapshot)
+        self.assertEqual(broker.submitted[0]["side"], "sell")
+        self.assertEqual(state.last_slot, "2026-12-31T0620")
 
 
 if __name__ == "__main__":

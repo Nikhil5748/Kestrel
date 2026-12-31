@@ -17,7 +17,7 @@
     },
     {
       "path": "/api/crypto",
-      "schedule": "20 0 * * *"
+      "schedule": "*/5 * * * *"
     }
   ]
 }

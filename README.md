@@ -212,11 +212,10 @@ to a clean baseline before starting the tracked run. Never use live trading keys
 ## Crypto ventures
 
 `crypto.py` runs a separate Bitcoin paper experiment. It uses `ALPACA_CRYPTO_API_KEY_ID` and
-`ALPACA_CRYPTO_API_SECRET_KEY`, never the SPY keys. The rule, version `btc1`, holds Bitcoin
-when the latest completed daily close is above the close 30 days earlier, and otherwise
-holds cash. A buy uses 98% of cash. The comparison buys and holds Bitcoin from the first
-session. Until those keys are set, the daily job sends no order and the dashboard stays
-pending. A gain of $5,000 in one week is a target, not a result this rule has produced.
+`ALPACA_CRYPTO_API_SECRET_KEY`, never the SPY keys. The rule, version `btc2`, checks every
+5 minutes. It holds Bitcoin when the latest completed 5-minute close is above the close
+from 15 minutes earlier, and otherwise holds cash. A buy uses 98% of cash. The comparison
+buys and holds Bitcoin from the first session.
 
 ```bash
 python crypto.py

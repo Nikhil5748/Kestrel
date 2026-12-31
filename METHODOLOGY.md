@@ -114,18 +114,15 @@ baseline before starting the tracked forward run.
 - **Account:** a separate Alpaca paper account. Credentials are `ALPACA_CRYPTO_API_KEY_ID`
   and `ALPACA_CRYPTO_API_SECRET_KEY`. The SPY keys are not used.
 - **Instrument:** `BTC/USD`. Fractional quantity is allowed. No leverage and no shorts.
-- **Rule (btc1):** hold Bitcoin when the latest completed daily close is above the close 30
-  days earlier. Otherwise hold cash. Equal closes count as cash.
-- **Prices:** Yahoo Finance `BTC-USD` daily bars. The unfinished current UTC day is dropped.
-- **Orders:** one market order per UTC day when the target differs from the position. A buy
-  uses 98% of cash as notional. A sell sells the held quantity, floored to 0.0001 BTC.
+- **Rule (btc2):** every 5 minutes, hold Bitcoin when the latest completed 5-minute close is
+  above the close from 15 minutes earlier. Otherwise hold cash. Equal closes count as cash.
+- **Prices:** Yahoo Finance `BTC-USD` 5-minute bars. The unfinished current bar is dropped.
+- **Orders:** one market order per 5-minute slot when the target differs from the position.
+  A buy uses 98% of cash as notional. A sell sells the held quantity, floored to 0.0001 BTC.
 - **Benchmark:** buy and hold Bitcoin. It starts with the opening paper equity on the first
   session and is marked at that session's completed close.
-- **Schedule:** every day at 00:20 UTC, including weekends. GitHub Actions records the
-  sanitized snapshot in `docs/data/crypto_paper.json`.
-- **Research note:** a replay from 2018-01-01 through the 2026-12-29 close, using the next
-  day's close after each signal and 98% of cash on a buy, returned about +2,251% against
-  about +252% for buy and hold, with a maximum drawdown of about 58%. As of that close the
-  rule was in cash, because 48,033 was below 59,959 thirty days earlier. In 2026 the best
-  seven-day Bitcoin move was about +24%. A $5,000 gain in one week on a $10,000 account
-  did not occur in that 2026 record. Past results do not predict future ones.
+- **Schedule:** every 5 minutes. GitHub Actions records the sanitized snapshot in
+  `docs/data/crypto_paper.json`.
+- **Rule change:** Day 1 started on `btc1`, the 30-day daily rule, and stayed in cash. At
+  the owner's request the run then bought Bitcoin and switched to `btc2`. The earlier
+  daily replay does not describe `btc2`. Past results do not predict future ones.

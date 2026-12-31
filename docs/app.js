@@ -280,7 +280,10 @@ const isDemo = (data) => /\bdemo\b/i.test(data.strategy_version);
 function isStale(data) {
   const last = data.equity[data.equity.length - 1];
   if (data.status !== "active" || !last) return false;
-  if (data.mode === "crypto_paper") return Date.now() - parseDate(last.date) > 2 * 86400000;
+  if (data.mode === "crypto_paper") {
+    const updated = Date.parse(data.updated_at || "");
+    return !Number.isFinite(updated) || Date.now() - updated > 30 * 60000;
+  }
   if (data.mode !== "forward_paper") return false;
   return Date.now() - parseDate(last.date) > STALE_AFTER_DAYS * 86400000;
 }
@@ -755,7 +758,7 @@ function describeDay(day, trades) {
     const crypto = state.mode === "crypto_paper";
     lines.push(
       crypto
-        ? `Checked Bitcoin's completed daily closes through ${formatDate(decision.signal_date)}.`
+        ? `Checked Bitcoin's completed 5-minute closes through ${formatDate(decision.signal_date)}.`
         : `Checked SPY's closing prices through ${formatDate(decision.signal_date)}.`
     );
     if (decision.reason === "stale_data") {
@@ -766,8 +769,8 @@ function describeDay(day, trades) {
       lines.push(
         crypto
           ? decision.target
-            ? "The latest close is above the close 30 days earlier, so the plan is to hold Bitcoin."
-            : "The latest close is not above the close 30 days earlier, so the plan is to hold cash."
+            ? "The latest 5-minute close is above the close from 15 minutes earlier, so the plan is to hold Bitcoin."
+            : "The latest 5-minute close is not above the close from 15 minutes earlier, so the plan is to hold cash."
           : decision.target
             ? "Trend is up: the 20-day average is above the 50-day average, so the plan is to hold SPY."
             : "Trend is not up: the 20-day average is not above the 50-day average, so the plan is to hold cash."
@@ -951,7 +954,7 @@ function applyCopy(mode) {
   document.body.classList.toggle("crypto", crypto);
   document.title = crypto ? "Kestrel crypto ventures" : "Kestrel research dashboard";
   $("intro").textContent = crypto
-    ? "This run follows Bitcoin only. It holds Bitcoin when the latest completed daily close is above the close 30 days earlier, and otherwise holds cash. It uses almost all of the paper cash, with no leverage. Every figure is simulated. Profit or loss is measured from the crypto account's starting value, and the comparison is buying and holding Bitcoin over the same period. A gain of $5,000 in one week is a target, not a result this rule has produced."
+    ? "This run follows Bitcoin only. Every 5 minutes it holds Bitcoin when the latest completed 5-minute close is above the close from 15 minutes earlier, and otherwise holds cash. It uses almost all of the paper cash, with no leverage. Every figure is simulated. Profit or loss is measured from the crypto account's starting value, and the comparison is buying and holding Bitcoin over the same period."
     : "This bot follows one fund only: SPY, which tracks the S&P 500. It does not choose stocks. It holds SPY when the recent trend is up, and otherwise holds cash. Every figure is simulated. Profit or loss is measured from $10,000, and the comparison is buying and holding SPY over the same period.";
   $("market-title").textContent = crypto ? "Bitcoin now" : "S&P 500 now";
   $("benchmark-title").textContent = crypto ? "Bitcoin return" : "S&P 500 return";
@@ -965,11 +968,11 @@ function applyCopy(mode) {
     : "P&L is the profit or loss from $10,000 at the latest record. Excess return is the strategy return minus the S&P 500 return, in percentage points (pp).";
   $("shares-heading").textContent = crypto ? "Quantity" : "Shares";
   $("method-strategy").textContent = crypto
-    ? "Hold Bitcoin when its latest completed daily close is above the close 30 days earlier. Otherwise hold cash. Buys use 98% of available cash. Bitcoin is fractional, and the run uses no leverage or shorts."
+    ? "Every 5 minutes, hold Bitcoin when its latest completed 5-minute close is above the close from 15 minutes earlier. Otherwise hold cash. Buys use 98% of available cash. Bitcoin is fractional, and the run uses no leverage or shorts."
     : "Hold SPY, an S&P 500 fund, when its average close over the last 20 trading days is above its average over the last 50. Otherwise hold cash. It buys whole shares only, with no leverage or shorting.";
   $("method-forward-title").textContent = crypto ? "Crypto ventures" : "Forward paper";
   $("method-forward").textContent = crypto
-    ? "Sends practice orders to a separate Alpaca paper account every day, including weekends, and reports that account's value and fills. The Bitcoin comparison starts with the same amount and holds Bitcoin from the first session's completed close."
+    ? "Sends practice orders to a separate Alpaca paper account every 5 minutes, and reports that account's value and fills. The Bitcoin comparison starts with the same amount and holds Bitcoin from the first session."
     : "Sends practice orders to an Alpaca paper account on open market days, and reports that account's value and fills. The S&P 500 comparison starts with the same amount, buys SPY at the last close before the run began, then holds it.";
   $("method-limitations").textContent = crypto
     ? "Every result is simulated, and no real money is traded. Bitcoin can fall sharply, and this rule can be fully invested during those falls. Past results do not predict future ones, and a $5,000 week is not something the historical record supports."

@@ -2,8 +2,8 @@ name: Crypto paper run
 
 on:
   schedule:
-    # Bitcoin trades every day. 00:20 UTC is after the daily close used by the rule.
-    - cron: "20 0 * * *"
+    # Bitcoin trades all day. Check every 5 minutes.
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 concurrency:
