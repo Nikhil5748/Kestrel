@@ -3,6 +3,7 @@
 **Desk:** Kestrel Quantitative Research  
 **Date:** 2026-12-29  
 **Status:** Research memo only. No strategy code was changed. Not investment advice.  
+**Later refresh:** `FORWARD_RESEARCH.md` (31 Dec 2026) rechecks the Forward paper plan against SPY total return and the cash-account SPY/SSO mix. The live v1 bot is still unchanged.  
 **Mandate:** Beat the S&P 500 total return after costs, and maximize long-run compounding without hiding tail risk.
 
 > **Desk verdict.** The current 20/50-day moving-average rule (`v1`) is not a market-beating strategy. It is a reduced-risk timing overlay. In the app's own test it returned **+14.16%** while SPY returned **+71.41%** (price only) from 2022-03-11 to 2026-12-28. Even after adding dividends to SPY, the gap remains large.
