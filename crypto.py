@@ -27,7 +27,7 @@ from typing import Any
 
 import contract
 import paper
-from crypto_strategy import LOOKBACK_BARS, STRATEGY_VERSION, target_position
+from crypto_strategy import DEFAULT_MODE, LOOKBACK_BARS, STRATEGY_VERSION, rule_for, target_position
 
 SYMBOL = "BTC/USD"
 POSITION_SYMBOLS = {"BTCUSD", "BTC/USD", "BTC"}
@@ -41,6 +41,10 @@ FILL_CHECK_DELAY = 2
 CHART_URL = (
     "https://query2.finance.yahoo.com/v8/finance/chart/BTC-USD?interval=1h&range=3mo"
 )
+CHART_URL_5M = (
+    "https://query2.finance.yahoo.com/v8/finance/chart/BTC-USD?interval=5m&range=1d"
+)
+MODE_PATH = Path("docs/data/crypto_mode.json")
 
 
 @dataclass
@@ -114,7 +118,64 @@ def crypto_client() -> paper.AlpacaPaperClient:
     return paper.AlpacaPaperClient(key, secret)
 
 
-def fetch_closes(now: datetime | None = None) -> list[tuple[date, Decimal]]:
+def load_mode(path: Path = MODE_PATH) -> str:
+    """Return the saved Crypto rule. Unknown or missing files use btc3."""
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return DEFAULT_MODE
+    mode = str(raw.get("mode", DEFAULT_MODE))
+    return mode if mode in {"btc3", "aggressive"} else DEFAULT_MODE
+
+
+def save_mode(mode: str, path: Path = MODE_PATH, now: datetime | None = None) -> str:
+    """Save btc3 or aggressive. Return the mode that was saved."""
+    chosen = mode if mode in {"btc3", "aggressive"} else DEFAULT_MODE
+    moment = datetime.now(timezone.utc) if now is None else now
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps({"mode": chosen, "updated_at": moment.strftime("%Y-%m-%dT%H:%M:%SZ")}, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return chosen
+
+
+def fetch_closes(now: datetime | None = None, mode: str = DEFAULT_MODE) -> list[tuple[date, Decimal]]:
+    """Return completed closes for the active rule, oldest first."""
+    if rule_for(mode)["bars"] == "5m":
+        return fetch_five_minute_closes(now)
+    return fetch_daily_closes(now)
+
+
+def fetch_five_minute_closes(now: datetime | None = None) -> list[tuple[date, Decimal]]:
+    """Return completed BTC-USD 5-minute closes, oldest first. The unfinished bar is dropped."""
+    now = datetime.now(timezone.utc) if now is None else now
+    request = urllib.request.Request(CHART_URL_5M, headers={"User-Agent": "Mozilla/5.0 (Kestrel crypto)"})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        result = payload["chart"]["result"][0]
+        stamps = result["timestamp"]
+        closes = result["indicators"]["quote"][0]["close"]
+    except (urllib.error.URLError, TimeoutError, OSError, KeyError, IndexError, TypeError, json.JSONDecodeError) as error:
+        raise paper.BrokerError(f"cannot read Bitcoin prices: {error}") from error
+    cutoff = now.timestamp() - 5 * 60
+    bars: list[tuple[int, date, Decimal]] = []
+    for stamp, close in zip(stamps, closes):
+        if close is None or int(stamp) > cutoff:
+            continue
+        day = datetime.fromtimestamp(int(stamp), tz=timezone.utc).date()
+        price = Decimal(str(close))
+        if price > 0:
+            bars.append((int(stamp), day, price))
+    bars.sort(key=lambda item: item[0])
+    ordered = [(day, price) for _, day, price in bars]
+    if len(ordered) <= int(rule_for("aggressive")["lookback"]):
+        raise paper.BrokerError("not enough completed Bitcoin closes to decide")
+    return ordered
+
+
+def fetch_daily_closes(now: datetime | None = None) -> list[tuple[date, Decimal]]:
     """Return completed BTC-USD daily closes, oldest first. Today is dropped.
 
     Yahoo's daily candle can be missing, so each day's close is the last completed
@@ -180,11 +241,14 @@ def run_crypto(
     session: date,
     sleep: Callable[[float], Any] = time.sleep,
     slot: str | None = None,
+    mode: str = DEFAULT_MODE,
 ) -> tuple[dict[str, Any], CryptoState, list[str]]:
     lines: list[str] = []
+    settings = rule_for(mode)
+    version = str(settings["version"])
     prices = [float(price) for _, price in closes]
     signal_day, signal_close = closes[-1]
-    target = target_position(prices)
+    target = target_position(prices, int(settings["lookback"]))
     held = position_qty(client.get_positions())
     account = client.get_account()
     lines.append(f"session {session.isoformat()} signal {signal_day.isoformat()} target {target} held {held}")
@@ -210,7 +274,7 @@ def run_crypto(
         qty = floor_qty(held)
 
     if action in ("buy", "sell"):
-        order_id = paper.stable_client_order_id(STRATEGY_VERSION, "BTCUSD", slot or session.isoformat(), action)
+        order_id = paper.stable_client_order_id(version, "BTCUSD", slot or session.isoformat(), action)
         existing = client.get_order_by_client_order_id(order_id)
         if existing is None:
             payload = {
@@ -269,7 +333,7 @@ def run_crypto(
     state.equity = [item for item in state.equity if item["date"] != session.isoformat()]
     state.equity.append(record)
     state.equity.sort(key=lambda item: item["date"])
-    state.strategy_version = STRATEGY_VERSION
+    state.strategy_version = version
     state.last_session = session.isoformat()
     if slot:
         state.last_slot = slot
@@ -290,9 +354,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     try:
         state = load_state(args.state)
+        requested = os.environ.get("CRYPTO_MODE", "").strip()
+        mode = save_mode(requested) if requested in {"btc3", "aggressive"} else load_mode()
+        version = str(rule_for(mode)["version"])
         now = datetime.now(timezone.utc)
         slot = slot_id(now)
-        if state.last_slot == slot:
+        if state.last_slot == slot and state.strategy_version == version:
             snapshot = build_snapshot(state)
             contract.write_snapshot(args.export, snapshot)
             record = Path("docs/data/crypto_record.json")
@@ -300,11 +367,12 @@ def main(argv: list[str] | None = None) -> int:
             record.write_text(args.state.read_text(encoding="utf-8"), encoding="utf-8")
             print("crypto slot already recorded")
             return 0
-        closes = fetch_closes(now)
+        closes = fetch_closes(now, mode)
         session = now.date()
         snapshot, state, lines = run_crypto(
-            crypto_client(), closes, state, session=session, slot=slot
+            crypto_client(), closes, state, session=session, slot=slot, mode=mode
         )
+        lines.insert(0, f"mode {mode}")
         for line in lines:
             print(line)
         save_state(args.state, state)

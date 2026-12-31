@@ -7,6 +7,7 @@ import unittest
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -14,7 +15,7 @@ if str(ROOT) not in sys.path:
 
 import contract  # noqa: E402
 import crypto  # noqa: E402
-from crypto_strategy import LOOKBACK_BARS, target_position  # noqa: E402
+from crypto_strategy import LOOKBACK_BARS, rule_for, target_position  # noqa: E402
 
 
 def closes(last: str, earlier: str, bars: int = LOOKBACK_BARS + 4):
@@ -75,6 +76,22 @@ class StrategyTests(unittest.TestCase):
         self.assertFalse(target_position([100.0] * LOOKBACK_BARS + [99.0]))
         self.assertFalse(target_position([100.0] * (LOOKBACK_BARS + 1)))
 
+    def test_aggressive_rule_uses_the_15_minute_change(self):
+        lookback = int(rule_for("aggressive")["lookback"])
+        self.assertEqual(rule_for("aggressive")["version"], "aggressive")
+        self.assertTrue(target_position([100.0] * lookback + [101.0], lookback))
+        self.assertFalse(target_position([100.0] * lookback + [99.0], lookback))
+        self.assertEqual(rule_for("nope")["version"], "btc3")
+
+    def test_mode_file_keeps_only_the_two_known_rules(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "crypto_mode.json"
+            self.assertEqual(crypto.load_mode(path), "btc3")
+            self.assertEqual(crypto.save_mode("aggressive", path), "aggressive")
+            self.assertEqual(crypto.load_mode(path), "aggressive")
+            self.assertEqual(crypto.save_mode("nope", path), "btc3")
+            self.assertEqual(crypto.load_mode(path), "btc3")
+
 
 class RunnerTests(unittest.TestCase):
     def test_cash_signal_starts_the_run_without_an_order(self):
@@ -123,6 +140,38 @@ class RunnerTests(unittest.TestCase):
         contract.validate_snapshot(snapshot)
         self.assertEqual(broker.submitted[0]["side"], "sell")
         self.assertEqual(state.last_slot, "2026-12-31T0620")
+
+    def test_aggressive_mode_buys_when_the_15_minute_close_is_up(self):
+        broker = FakeCrypto()
+        snapshot, state, _ = crypto.run_crypto(
+            broker,
+            closes("110", "100", bars=5),
+            crypto.CryptoState(),
+            session=date(2026, 12, 30),
+            sleep=lambda _: None,
+            slot="2026-12-30T1200",
+            mode="aggressive",
+        )
+        contract.validate_snapshot(snapshot)
+        self.assertEqual(snapshot["strategy_version"], "aggressive")
+        self.assertEqual(broker.submitted[0]["side"], "buy")
+        self.assertEqual(state.decisions[-1]["action"], "buy")
+
+    def test_aggressive_mode_sells_when_the_15_minute_close_is_down(self):
+        broker = FakeCrypto(cash="200", equity="10000", qty="0.1960")
+        state = crypto.CryptoState(start_date="2026-12-31", opening_equity=10000.0, benchmark_qty=0.2)
+        snapshot, state, _ = crypto.run_crypto(
+            broker,
+            closes("90", "100", bars=5),
+            state,
+            session=date(2026, 12, 31),
+            sleep=lambda _: None,
+            slot="2026-12-31T1205",
+            mode="aggressive",
+        )
+        contract.validate_snapshot(snapshot)
+        self.assertEqual(broker.submitted[0]["side"], "sell")
+        self.assertEqual(state.strategy_version, "aggressive")
 
 
 if __name__ == "__main__":

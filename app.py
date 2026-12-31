@@ -318,13 +318,58 @@ class QuietHandler(SimpleHTTPRequestHandler):
         if path == "/api/crypto-status":
             self.send_crypto_status()
             return
+        if path == "/api/crypto-mode":
+            self.send_crypto_mode()
+            return
         super().do_GET()
+
+    def do_POST(self) -> None:
+        path = self.path.split("?", 1)[0]
+        if path != "/api/crypto-mode":
+            self.send_error(404)
+            return
+        length = int(self.headers.get("Content-Length", "0") or 0)
+        try:
+            payload = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+            mode = str(payload.get("mode", ""))
+            if mode not in {"btc3", "aggressive"}:
+                raise ValueError("Choose btc3 or aggressive.")
+            import crypto
+
+            saved = crypto.save_mode(mode)
+            body = json.dumps({"mode": saved, "started": False}).encode("utf-8")
+            status = 200
+        except (ValueError, UnicodeDecodeError, json.JSONDecodeError, OSError) as error:
+            body = json.dumps({"error": str(error)}).encode("utf-8")
+            status = 400
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def send_quote(self, loader) -> None:
         try:
             body = json.dumps(loader()).encode("utf-8")
             status = 200
         except QuoteError as error:
+            body = json.dumps({"error": str(error)}).encode("utf-8")
+            status = 502
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def send_crypto_mode(self) -> None:
+        try:
+            import crypto
+
+            body = json.dumps({"mode": crypto.load_mode()}).encode("utf-8")
+            status = 200
+        except OSError as error:
             body = json.dumps({"error": str(error)}).encode("utf-8")
             status = 502
         self.send_response(status)

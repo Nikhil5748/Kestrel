@@ -2,9 +2,14 @@ name: Crypto paper run
 
 on:
   schedule:
-    # Check through the day. The rule itself uses completed daily closes.
+    # Check every 5 minutes. The saved mode chooses the daily or 5-minute rule.
     - cron: "*/5 * * * *"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: btc3 or aggressive
+        required: false
+        default: ""
 
 concurrency:
   group: kestrel-crypto
@@ -32,6 +37,7 @@ jobs:
         env:
           ALPACA_CRYPTO_API_KEY_ID: ${{ secrets.ALPACA_CRYPTO_API_KEY_ID }}
           ALPACA_CRYPTO_API_SECRET_KEY: ${{ secrets.ALPACA_CRYPTO_API_SECRET_KEY }}
+          CRYPTO_MODE: ${{ github.event.inputs.mode }}
         run: python -B crypto.py --execute
 
       - name: Publish the sanitized snapshot
@@ -39,7 +45,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add run/crypto_state.json docs/data/crypto_paper.json docs/data/crypto_record.json
+          git add run/crypto_state.json docs/data/crypto_paper.json docs/data/crypto_record.json docs/data/crypto_mode.json
           if git diff --cached --quiet; then
             echo "No dashboard change to publish."
             exit 0

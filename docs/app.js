@@ -39,6 +39,8 @@ const state = {
   range: "all",
   sort: { key: "date", direction: -1 },
   showAll: false,
+  cryptoRule: "btc3",
+  cryptoRulePending: null,
   decisions: [],
   days: [],
   dayIndex: 0,
@@ -804,9 +806,12 @@ function describeDay(day, trades) {
     if (!fills.some((fill) => fill.side === "buy")) lines.push("The buy order has not filled yet.");
   } else if (decision) {
     const crypto = state.mode === "crypto_paper";
+    const aggressive = crypto && state.data?.strategy_version === "aggressive";
     lines.push(
       crypto
-        ? `Checked Bitcoin's completed daily closes through ${formatDate(decision.signal_date)}.`
+        ? aggressive
+          ? `Checked Bitcoin's completed 5-minute closes through ${formatDate(decision.signal_date)}.`
+          : `Checked Bitcoin's completed daily closes through ${formatDate(decision.signal_date)}.`
         : `Checked SPY's closing prices through ${formatDate(decision.signal_date)}.`
     );
     if (decision.reason === "stale_data") {
@@ -816,9 +821,13 @@ function describeDay(day, trades) {
     } else {
       lines.push(
         crypto
-          ? decision.target
-            ? "The latest daily close is above the close from 30 days earlier, so the plan is to hold Bitcoin."
-            : "The latest daily close is not above the close from 30 days earlier, so the plan is to hold cash."
+          ? aggressive
+            ? decision.target
+              ? "The latest 5-minute close is above the close from 15 minutes earlier, so the plan is to hold Bitcoin."
+              : "The latest 5-minute close is not above the close from 15 minutes earlier, so the plan is to hold cash."
+            : decision.target
+              ? "The latest daily close is above the close from 30 days earlier, so the plan is to hold Bitcoin."
+              : "The latest daily close is not above the close from 30 days earlier, so the plan is to hold cash."
           : decision.target
             ? "Trend is up: the 20-day average is above the 50-day average, so the plan is to hold SPY."
             : "Trend is not up: the 20-day average is not above the 50-day average, so the plan is to hold cash."
@@ -877,9 +886,11 @@ function renderDay() {
   if (day.equity === null) {
     setText("day-money", "No account value was recorded.", "unavailable");
     $("day-total").textContent = "";
+    renderBotPnl(null);
   } else {
     setText("day-money", `The bot ${moneyResult(day.change)} this day.`, toneOf(day.change));
     $("day-total").textContent = `Total since the start: ${formatSignedMoney(profitLoss(day.equity))}. Account value: ${formatMoney(day.equity)}.`;
+    renderBotPnl(day.equity);
   }
   $("day-log").replaceChildren(
     ...describeDay(day, shownTrades()).map((line) => element("li", "", line))
@@ -1000,6 +1011,8 @@ function renderPlaceholder(text) {
 function applyCopy(mode) {
   const crypto = mode === "crypto_paper";
   document.body.classList.toggle("crypto", crypto);
+  $("crypto-rules").hidden = !crypto;
+  if (!crypto) $("bot-pnl").hidden = true;
   document.title = crypto ? "Kestrel crypto ventures" : "Kestrel research dashboard";
   $("intro").textContent = crypto
     ? "This run follows Bitcoin only. It holds Bitcoin when the latest completed daily close is above the close from 30 days earlier, and otherwise holds cash. It checks through the day, but it does not trade on a few minutes of noise. It uses almost all of the paper cash, with no leverage. Every figure is simulated. Profit or loss is measured from the crypto account's starting value, and the comparison is buying and holding Bitcoin over the same period."
@@ -1057,11 +1070,13 @@ async function showMode(mode) {
   try {
     const [data, decisions] = await Promise.all([loadResults(mode), loadDecisions(mode)]);
     if (request !== state.request) return;
+    if (mode === "crypto_paper") await loadCryptoRule();
     state.data = data;
     state.savedTrades = Array.isArray(data.trades) ? data.trades : [];
     state.decisions = decisions;
     renderData(data);
     applyLiveAccount();
+    if (mode === "crypto_paper") renderCryptoRule();
     startCryptoRefresh();
   } catch (error) {
     if (request !== state.request) return;
@@ -1274,6 +1289,7 @@ function applyLiveAccount() {
   renderProfitLoss("m-strategy-pnl", equity);
   setText("r-strategy-pnl", formatSignedMoney(pnl), toneOf(pnl));
   setText("r-equity", formatMoney(equity));
+  renderBotPnl(equity);
   if (state.mode === "crypto_paper" && liveAccount.as_of) {
     $("updated").textContent = `Updated ${formatTimestamp(liveAccount.as_of)}`;
   }
@@ -1367,8 +1383,9 @@ async function refreshCryptoResults() {
   if (state.mode !== "crypto_paper" || document.hidden || !state.data) return;
   const request = state.request;
   try {
-    const [data, decisions] = await Promise.all([loadResults("crypto_paper"), loadDecisions("crypto_paper")]);
+    const [data, decisions] = await Promise.all([loadResults("crypto_paper"), loadDecisions("crypto_paper"), loadCryptoRule()]);
     if (request !== state.request || state.mode !== "crypto_paper") return;
+    renderCryptoRule();
     const sameSnapshot = data.updated_at === state.data.updated_at && data.strategy_version === state.data.strategy_version;
     const sameDecisions = JSON.stringify(decisions) === JSON.stringify(state.decisions);
     if (sameSnapshot && sameDecisions) return;
@@ -1380,6 +1397,78 @@ async function refreshCryptoResults() {
     applyLiveAccount();
   } catch {
     // Keep the last good result if a refresh fails.
+  }
+}
+
+async function loadCryptoRule() {
+  try {
+    const response = await fetch(`api/crypto-mode?ts=${Date.now()}`, { cache: "no-store" });
+    const payload = await response.json();
+    if (response.ok && (payload.mode === "btc3" || payload.mode === "aggressive")) {
+      if (state.cryptoRulePending && payload.mode !== state.cryptoRulePending) return;
+      state.cryptoRulePending = null;
+      state.cryptoRule = payload.mode;
+    }
+  } catch {
+    // Keep the last known rule if the switch cannot be read.
+  }
+}
+
+function renderBotPnl(equity) {
+  const botPnl = $("bot-pnl");
+  if (state.mode !== "crypto_paper" || !Number.isFinite(equity)) {
+    botPnl.hidden = true;
+    return;
+  }
+  const pnl = profitLoss(equity);
+  botPnl.hidden = false;
+  setText("bot-pnl", `Bot gain or loss: ${formatSignedMoney(pnl)}.`, toneOf(pnl));
+}
+
+function renderCryptoRule() {
+  const aggressive = state.cryptoRule === "aggressive";
+  for (const button of document.querySelectorAll("[data-rule]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.rule === state.cryptoRule));
+  }
+  if (state.cryptoRulePending) {
+    $("crypto-rule-note").textContent = "The bot is checking the new rule now.";
+  } else {
+    $("crypto-rule-note").textContent = aggressive
+      ? "The aggressive 5-minute rule is on. Each check buys or sells from the latest completed 5-minute closes."
+      : "The 30-day rule is on. Each check uses the latest completed daily close.";
+  }
+  if (state.mode !== "crypto_paper") return;
+  $("intro").textContent = aggressive
+    ? "This run follows Bitcoin only. The aggressive rule holds Bitcoin when the latest completed 5-minute close is above the close from 15 minutes earlier, and otherwise sells to cash. Every check must buy or sell to match that plan. It uses almost all of the paper cash, with no leverage. Every figure is simulated. Profit or loss is measured from the crypto account's starting value."
+    : "This run follows Bitcoin only. It holds Bitcoin when the latest completed daily close is above the close from 30 days earlier, and otherwise holds cash. It checks through the day, but it does not trade on a few minutes of noise. It uses almost all of the paper cash, with no leverage. Every figure is simulated. Profit or loss is measured from the crypto account's starting value, and the comparison is buying and holding Bitcoin over the same period.";
+  $("method-strategy").textContent = aggressive
+    ? "Every 5 minutes, hold Bitcoin when its latest completed 5-minute close is above the close from 15 minutes earlier. Otherwise hold cash. Each check buys or sells if the account is not already in that position. Buys use 98% of available cash. Bitcoin is fractional, and the run uses no leverage or shorts."
+    : "Hold Bitcoin when its latest completed daily close is above the close from 30 days earlier. Otherwise hold cash. The bot can check through the day, and it trades only when that daily rule changes. Buys use 98% of available cash. Bitcoin is fractional, and the run uses no leverage or shorts.";
+  $("method-forward").textContent = aggressive
+    ? "Sends practice orders to a separate Alpaca paper account when the 5-minute Bitcoin rule says the position should change, and reports that account's value and fills. The Bitcoin comparison starts with the same amount and holds Bitcoin from the first session."
+    : "Sends practice orders to a separate Alpaca paper account when the daily Bitcoin rule changes, and reports that account's value and fills. The Bitcoin comparison starts with the same amount and holds Bitcoin from the first session.";
+}
+
+async function chooseCryptoRule(mode) {
+  if (state.mode !== "crypto_paper" || (mode !== "btc3" && mode !== "aggressive") || mode === state.cryptoRule) return;
+  const label = mode === "aggressive" ? "aggressive 5-minute rule" : "30-day rule";
+  if (!confirm(`Switch the paper bot to the ${label}?`)) return;
+  $("crypto-rule-note").textContent = "Switching the rule…";
+  try {
+    const response = await fetch("api/crypto-mode", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode }),
+    });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || "The rule could not be changed.");
+    state.cryptoRulePending = mode;
+    state.cryptoRule = mode;
+    renderCryptoRule();
+    $("crypto-rule-note").textContent = "The bot is checking the new rule now.";
+  } catch (error) {
+    renderCryptoRule();
+    $("crypto-rule-note").textContent = error.message;
   }
 }
 
@@ -1414,10 +1503,14 @@ for (const button of document.querySelectorAll("[data-sort]")) {
 $("day-previous").addEventListener("click", () => moveDay(-1));
 $("day-next").addEventListener("click", () => moveDay(1));
 
-$("show-all").addEventListener("click", () => {
+  $("show-all").addEventListener("click", () => {
   state.showAll = !state.showAll;
   renderFills();
 });
+
+for (const button of document.querySelectorAll("[data-rule]")) {
+  button.addEventListener("click", () => chooseCryptoRule(button.dataset.rule));
+}
 
 const navLinks = [...document.querySelectorAll(".rail a")];
 const navSections = navLinks.map((link) => document.querySelector(link.hash));

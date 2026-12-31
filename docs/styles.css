@@ -276,6 +276,17 @@ h1 span {
   font-size: 12px;
 }
 
+.crypto-rules {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 8px;
+  justify-items: start;
+}
+
+.crypto-rules[hidden] {
+  display: none;
+}
+
 .run-status {
   display: flex;
   align-items: center;

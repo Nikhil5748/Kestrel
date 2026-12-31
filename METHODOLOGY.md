@@ -117,9 +117,13 @@ baseline before starting the tracked forward run.
 - **Rule (btc3):** hold Bitcoin when the latest completed daily close is above the close from
   30 days earlier. Otherwise hold cash. Equal closes count as cash. The bot may check
   through the day, but a few minutes of price noise does not change the daily decision.
-- **Prices:** Yahoo Finance `BTC-USD` hourly bars, rolled into one close per completed UTC day.
-  Today is dropped. The last hourly close of the day is used because the daily candle can be missing.
-- **Orders:** one market order when the daily target differs from the position.
+- **Aggressive rule:** the same comparison on completed 5-minute closes, against the close
+  from 15 minutes earlier. Each check buys or sells if the account is not already in that
+  position. The dashboard can switch between this rule and `btc3`.
+- **Prices:** for `btc3`, Yahoo Finance `BTC-USD` hourly bars, rolled into one close per
+  completed UTC day. Today is dropped. The last hourly close of the day is used because the
+  daily candle can be missing. The aggressive rule uses completed Yahoo `BTC-USD` 5-minute bars.
+- **Orders:** one market order when the selected target differs from the position.
   A buy uses 98% of cash as notional. A sell sells the held quantity, floored to 0.0001 BTC.
 - **Benchmark:** buy and hold Bitcoin. It starts with the opening paper equity on the first
   session and is marked at that session's completed close.

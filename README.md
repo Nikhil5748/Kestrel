@@ -36,7 +36,7 @@ no account, and it never places an order. Press Control+C in the terminal window
 - `METHODOLOGY.md`: evaluation and forward-run assumptions.
 - `CONTRIBUTING.md`: contributor rules and three bounded issues.
 - `WEEKLY_RESULTS.md`: weekly snapshot entry template and ownership.
-- `vercel.json`, `api/sp500.js`, `api/btc.js`, `api/account.js`, `api/crypto-account.js`, `api/crypto-status.js`, `api/daily.js`, `api/close.js`, and `api/crypto.js`: public dashboard deploy, the live quotes, the latest Bitcoin paper result, and the starters for the morning run, the close mark, and the Bitcoin session.
+- `vercel.json`, `api/sp500.js`, `api/btc.js`, `api/account.js`, `api/crypto-account.js`, `api/crypto-status.js`, `api/crypto-mode.js`, `api/daily.js`, `api/close.js`, and `api/crypto.js`: public dashboard deploy, the live quotes, the latest Bitcoin paper result, and the starters for the morning run, the close mark, and the Bitcoin session.
 - `run/forward_state.json` and `run/crypto_state.json`: sanitized paper-run state used by the cloud jobs.
 - `.github/workflows/daily.yml`, `.github/workflows/close.yml`, and `.github/workflows/crypto.yml`: weekday paper run, the after-close comparison mark, and the daily Bitcoin session, with no local computer needed.
 - `data/`: local private working files (gitignored; not committed).
@@ -212,11 +212,12 @@ to a clean baseline before starting the tracked run. Never use live trading keys
 ## Crypto ventures
 
 `crypto.py` runs a separate Bitcoin paper experiment. It uses `ALPACA_CRYPTO_API_KEY_ID` and
-`ALPACA_CRYPTO_API_SECRET_KEY`, never the SPY keys. The rule, version `btc3`, holds Bitcoin
-when the latest completed daily close is above the close from 30 days earlier, and
-otherwise holds cash. It can check through the day, and it trades only when that daily
-rule changes. A buy uses 98% of cash. The comparison
-buys and holds Bitcoin from the first session.
+`ALPACA_CRYPTO_API_SECRET_KEY`, never the SPY keys. The dashboard can switch between two
+rules. `btc3` holds Bitcoin when the latest completed daily close is above the close from
+30 days earlier, and otherwise holds cash. The aggressive rule does the same comparison on
+completed 5-minute closes, against the close from 15 minutes earlier, and each check buys
+or sells to match that plan. A buy uses 98% of cash. The comparison buys and holds Bitcoin
+from the first session.
 
 ```bash
 python crypto.py
@@ -224,7 +225,8 @@ python crypto.py --execute
 ```
 
 `python crypto.py` is a dry run and sends no order. Do not run `--execute` by hand for the
-tracked run. The GitHub job does that every day.
+tracked run. The GitHub job checks every 5 minutes and follows the saved rule in
+`docs/data/crypto_mode.json`.
 
 ## Weekly snapshots and release
 
