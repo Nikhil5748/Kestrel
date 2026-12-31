@@ -958,7 +958,7 @@ function applyCopy(mode) {
   $("benchmark-legend").textContent = crypto ? "Bitcoin (buy and hold)" : "S&P 500 (buy and hold SPY)";
   $("benchmark-pnl-label").textContent = crypto ? "Bitcoin P&L" : "S&P 500 P&L";
   $("chart-note").textContent = crypto
-    ? "The date range changes this chart only. All other figures cover the full run. Bitcoin buy and hold is the gray dashed line. With only one day, it is the ring around the orange strategy dot."
+    ? "The date range changes this chart only. All other figures cover the full run. Bitcoin buy and hold is the gray dashed line. With only one day, it is the ring around the mint strategy dot."
     : "The date range changes this chart only. All other figures cover the full run. The S&P 500 is the gray dashed line. With only one day, it is the ring around the blue strategy dot.";
   $("risk-note").textContent = crypto
     ? "P&L is the profit or loss from the crypto account's starting value at the latest record. Excess return is the strategy return minus the Bitcoin buy-and-hold return, in percentage points (pp)."

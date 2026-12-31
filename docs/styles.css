@@ -896,90 +896,100 @@ th[aria-sort="descending"] button::after {
 }
 
 body.crypto {
-  --canvas: #0b1016;
-  --card: #141c26;
-  --text: #f3f6fa;
-  --muted: #9aabbc;
-  --border: #243140;
-  --strategy: #f7931a;
-  --benchmark: #8b9aab;
-  --positive: #3dd68c;
-  --negative: #ff6b81;
-  background:
-    radial-gradient(circle at top right, rgb(247 147 26 / 0.16), transparent 32%),
-    var(--canvas);
+  --canvas: #0c0d0c;
+  --card: #161716;
+  --text: #f7f8f7;
+  --muted: #a4aaa6;
+  --border: #2a2c2b;
+  --strategy: #b7f3d4;
+  --benchmark: #8d938f;
+  --positive: #b7f3d4;
+  --negative: #e7a0ad;
+  background: var(--canvas);
 }
 
 body.crypto .rail-mark,
 body.crypto .rail a[aria-current],
 body.crypto .rail a span,
 body.crypto .skip-link {
-  background: #f7931a;
-  color: #0b1016;
+  background: #f7f8f7;
+  color: #0c0d0c;
 }
 
 body.crypto .rail-mark svg {
-  stroke: #0b1016;
+  stroke: #0c0d0c;
 }
 
 body.crypto .segmented {
-  background: #1c2733;
+  background: #1c1e1d;
 }
 
 body.crypto .segmented button {
-  color: #b7c3cf;
+  color: #c5cac7;
 }
 
 body.crypto .segmented button[aria-pressed="true"] {
-  background: #243140;
-  color: var(--text);
+  background: #f7f8f7;
+  color: #0c0d0c;
   box-shadow: none;
 }
 
 body.crypto .chip-link:hover,
 body.crypto .card .chip {
-  background: #1c2733;
+  background: #1c1e1d;
 }
 
 body.crypto .tint-blue {
-  background: linear-gradient(135deg, #141c26 20%, #3a2a14 70%, #1b2430);
+  background: linear-gradient(135deg, #161716 25%, #1c2a24 65%, #171c1a);
 }
 
 body.crypto .tint-sand {
-  background: linear-gradient(135deg, #141c26 20%, #243140 70%, #1a232e);
+  background: linear-gradient(135deg, #161716 25%, #24261f 65%, #1a1b18);
 }
 
 body.crypto .tint-rose {
-  background: linear-gradient(135deg, #141c26 20%, #3a1d24 70%, #1b2430);
+  background: linear-gradient(135deg, #161716 25%, #2a1e22 65%, #1b191a);
 }
 
 body.crypto .tint-mint {
-  background: linear-gradient(135deg, #141c26 20%, #163328 70%, #1b2430);
+  background: linear-gradient(135deg, #161716 25%, #1a2c24 65%, #171c19);
 }
 
 body.crypto .notice {
-  border-color: #3a3420;
-  background: #241f14;
+  border-color: #2f3d35;
+  background: #17211c;
 }
 
 body.crypto .notice-error {
-  border-color: #4a2a32;
-  background: #2a171c;
+  border-color: #4a3036;
+  background: #24181b;
 }
 
 body.crypto .sp500-prev,
 body.crypto .line-benchmark,
 body.crypto .dot-benchmark {
-  stroke: #8b9aab;
+  stroke: #8d938f;
 }
 
 body.crypto .chart-empty {
-  border-color: #314152;
+  border-color: #343735;
 }
 
 body.crypto .tooltip {
-  background: #0b1016;
-  color: #f3f6fa;
+  background: #f7f8f7;
+  color: #0c0d0c;
+}
+
+@media (max-width: 680px) {
+  body.crypto .rail a[aria-current] {
+    background: #f7f8f7;
+    color: #0c0d0c;
+  }
+
+  body.crypto .rail a span {
+    background: none;
+    color: inherit;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
