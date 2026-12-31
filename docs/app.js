@@ -1400,17 +1400,44 @@ async function refreshCryptoResults() {
   }
 }
 
+const CRYPTO_RULE_KEY = "kestrelCryptoRule";
+
+function rememberedCryptoRule() {
+  try {
+    const raw = localStorage.getItem(CRYPTO_RULE_KEY);
+    const saved = raw ? JSON.parse(raw) : null;
+    if (saved && (saved.mode === "btc3" || saved.mode === "aggressive")) return saved;
+  } catch {
+    // Ignore a blocked or damaged saved rule.
+  }
+  return null;
+}
+
+function rememberCryptoRule(mode, updatedAt) {
+  try {
+    localStorage.setItem(CRYPTO_RULE_KEY, JSON.stringify({ mode, updated_at: updatedAt || null }));
+  } catch {
+    // The page can still use the rule returned by the server.
+  }
+}
+
 async function loadCryptoRule() {
+  const remembered = rememberedCryptoRule();
+  if (remembered) state.cryptoRule = remembered.mode;
   try {
     const response = await fetch(`api/crypto-mode?ts=${Date.now()}`, { cache: "no-store" });
     const payload = await response.json();
     if (response.ok && (payload.mode === "btc3" || payload.mode === "aggressive")) {
+      const remoteTime = Date.parse(payload.updated_at || "") || 0;
+      const localTime = Date.parse(remembered?.updated_at || "") || 0;
+      if (remembered && remoteTime < localTime && payload.mode !== remembered.mode) return;
       if (state.cryptoRulePending && payload.mode !== state.cryptoRulePending) return;
       state.cryptoRulePending = null;
       state.cryptoRule = payload.mode;
+      rememberCryptoRule(payload.mode, payload.updated_at);
     }
   } catch {
-    // Keep the last known rule if the switch cannot be read.
+    // Keep the saved rule if the switch cannot be read.
   }
 }
 
@@ -1462,6 +1489,7 @@ async function chooseCryptoRule(mode) {
     });
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || "The rule could not be changed.");
+    rememberCryptoRule(mode, payload.updated_at);
     state.cryptoRulePending = mode;
     state.cryptoRule = mode;
     renderCryptoRule();

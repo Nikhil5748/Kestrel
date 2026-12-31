@@ -355,7 +355,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         state = load_state(args.state)
         requested = os.environ.get("CRYPTO_MODE", "").strip()
-        mode = save_mode(requested) if requested in {"btc3", "aggressive"} else load_mode()
+        # The dashboard saves the rule before the check starts. Follow that file.
+        if requested in {"btc3", "aggressive"} and not MODE_PATH.is_file():
+            mode = save_mode(requested)
+        else:
+            mode = load_mode()
         version = str(rule_for(mode)["version"])
         now = datetime.now(timezone.utc)
         slot = slot_id(now)

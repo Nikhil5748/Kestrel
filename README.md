@@ -226,7 +226,8 @@ python crypto.py --execute
 
 `python crypto.py` is a dry run and sends no order. Do not run `--execute` by hand for the
 tracked run. The GitHub job checks every 5 minutes and follows the saved rule in
-`docs/data/crypto_mode.json`.
+`docs/data/crypto_mode.json`. A dashboard click saves that file immediately, so a refresh
+keeps the chosen rule.
 
 ## Weekly snapshots and release
 
