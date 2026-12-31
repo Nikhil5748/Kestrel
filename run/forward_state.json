@@ -6,11 +6,16 @@
   "benchmark_shares": 13,
   "benchmark_cash": 428.49,
   "benchmark_start_price": 736.27,
-  "last_session": "2026-12-30",
+  "last_session": "2026-12-31",
   "equity": [
     {
       "date": "2026-12-30",
       "strategy_equity": 10016.71,
+      "benchmark_equity": 9913.42
+    },
+    {
+      "date": "2026-12-31",
+      "strategy_equity": 10016.5,
       "benchmark_equity": 9913.42
     }
   ],
@@ -39,6 +44,14 @@
       "client_order_id": "kestrel-v1-SPY-2026-12-30-buy",
       "exit_client_order_id": "kestrel-v1-SPY-2026-12-30-sell",
       "limit_price": 750.99
+    },
+    {
+      "session": "2026-12-31",
+      "signal_date": "2026-12-30",
+      "target": false,
+      "action": "no_trade",
+      "shares": 0,
+      "reason": "target_unchanged"
     }
   ]
 }
