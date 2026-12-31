@@ -189,6 +189,36 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(broker.submitted[0]["side"], "buy")
         self.assertEqual(state.decisions[-1]["reason"], "target_long")
 
+    def test_aggressive_mode_still_trades_when_already_holding_an_up_signal(self):
+        broker = FakeCrypto(cash="200", equity="10000", qty="0.1960")
+        state = crypto.CryptoState(start_date="2026-12-31", opening_equity=10000.0, benchmark_qty=0.2)
+        snapshot, state, _ = crypto.run_crypto(
+            broker,
+            closes("110", "100", bars=5),
+            state,
+            session=date(2026, 12, 31),
+            sleep=lambda _: None,
+            slot="2026-12-31T1210",
+            mode="aggressive",
+        )
+        contract.validate_snapshot(snapshot)
+        self.assertEqual([order["side"] for order in broker.submitted], ["sell", "buy"])
+
+    def test_aggressive_mode_still_trades_when_already_in_cash_on_a_down_signal(self):
+        broker = FakeCrypto()
+        snapshot, state, _ = crypto.run_crypto(
+            broker,
+            closes("90", "100", bars=5),
+            crypto.CryptoState(),
+            session=date(2026, 12, 31),
+            sleep=lambda _: None,
+            slot="2026-12-31T1215",
+            mode="aggressive",
+        )
+        contract.validate_snapshot(snapshot)
+        self.assertEqual([order["side"] for order in broker.submitted], ["buy", "sell"])
+        self.assertEqual(state.decisions[-1]["action"], "sell")
+
 
 if __name__ == "__main__":
     unittest.main()

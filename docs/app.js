@@ -1484,15 +1484,15 @@ function renderCryptoRule() {
     $("crypto-rule-note").textContent = "The bot is checking the new rule now.";
   } else {
     $("crypto-rule-note").textContent = aggressive
-      ? "The aggressive 5-minute rule is on. Each check buys or sells from the latest completed 5-minute closes."
+      ? "The aggressive 5-minute rule is on. Every 5-minute check buys or sells."
       : "The 30-day rule is on. Each check uses the latest completed daily close.";
   }
   if (state.mode !== "crypto_paper") return;
   $("intro").textContent = aggressive
-    ? "This run follows Bitcoin only. The aggressive rule holds Bitcoin when the latest completed 5-minute close is above the close from 15 minutes earlier, and otherwise sells to cash. Every check must buy or sell to match that plan. It uses almost all of the paper cash, with no leverage. Every figure is simulated. Profit or loss is measured from the crypto account's starting value."
+    ? "This run follows Bitcoin only. The aggressive rule holds Bitcoin when the latest completed 5-minute close is above the close from 15 minutes earlier, and otherwise sells to cash. Every 5-minute check buys or sells. It uses almost all of the paper cash, with no leverage. Every figure is simulated. Profit or loss is measured from the crypto account's starting value."
     : "This run follows Bitcoin only. It holds Bitcoin when the latest completed daily close is above the close from 30 days earlier, and otherwise holds cash. It checks through the day, but it does not trade on a few minutes of noise. It uses almost all of the paper cash, with no leverage. Every figure is simulated. Profit or loss is measured from the crypto account's starting value, and the comparison is buying and holding Bitcoin over the same period.";
   $("method-strategy").textContent = aggressive
-    ? "Every 5 minutes, hold Bitcoin when its latest completed 5-minute close is above the close from 15 minutes earlier. Otherwise hold cash. Each check buys or sells if the account is not already in that position. Buys use 98% of available cash. Bitcoin is fractional, and the run uses no leverage or shorts."
+    ? "Every 5 minutes, hold Bitcoin when its latest completed 5-minute close is above the close from 15 minutes earlier. Otherwise hold cash. Every check buys or sells. If the account is already in that position, it sells and buys again, or buys and sells again, so the interval still trades. Buys use 98% of available cash. Bitcoin is fractional, and the run uses no leverage or shorts."
     : "Hold Bitcoin when its latest completed daily close is above the close from 30 days earlier. Otherwise hold cash. The bot can check through the day, and it trades only when that daily rule changes. Buys use 98% of available cash. Bitcoin is fractional, and the run uses no leverage or shorts.";
   $("method-forward").textContent = aggressive
     ? "Sends practice orders to a separate Alpaca paper account when the 5-minute Bitcoin rule says the position should change, and reports that account's value and fills. The Bitcoin comparison starts with the same amount and holds Bitcoin from the first session."

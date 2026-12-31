@@ -215,8 +215,8 @@ to a clean baseline before starting the tracked run. Never use live trading keys
 `ALPACA_CRYPTO_API_SECRET_KEY`, never the SPY keys. The dashboard can switch between two
 rules. `btc3` holds Bitcoin when the latest completed daily close is above the close from
 30 days earlier, and otherwise holds cash. The aggressive rule does the same comparison on
-completed 5-minute closes, against the close from 15 minutes earlier, and each check buys
-or sells to match that plan. A buy uses 98% of cash. The comparison buys and holds Bitcoin
+completed 5-minute closes, against the close from 15 minutes earlier, and every check buys
+or sells. A buy uses 98% of cash. The comparison buys and holds Bitcoin
 from the first session.
 
 ```bash

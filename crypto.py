@@ -233,6 +233,57 @@ def floor_qty(qty: Decimal) -> Decimal:
     return (qty / BTC_STEP).to_integral_value(rounding=ROUND_DOWN) * BTC_STEP
 
 
+def buy_notional(account: dict[str, Any]) -> Decimal | None:
+    cash = Decimal(str(account.get("cash", "0")))
+    notional = (cash * CASH_BUFFER).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+    return notional if notional >= MIN_NOTIONAL else None
+
+
+def execute_order(
+    client: Any,
+    state: CryptoState,
+    *,
+    version: str,
+    session: date,
+    slot: str | None,
+    action: str,
+    qty: Decimal,
+    sleep: Callable[[float], Any],
+    lines: list[str],
+) -> str | None:
+    """Submit one paper order if needed and record a confirmed fill. Return the client order id."""
+    order_id = paper.stable_client_order_id(version, "BTCUSD", slot or session.isoformat(), action)
+    existing = client.get_order_by_client_order_id(order_id)
+    if existing is None:
+        payload = {
+            "symbol": SYMBOL,
+            "side": action,
+            "type": "market",
+            "time_in_force": "gtc",
+            "client_order_id": order_id,
+        }
+        if action == "buy":
+            payload["notional"] = str(qty)
+        else:
+            payload["qty"] = str(qty)
+        client.submit_order(payload)
+        lines.append(f"submitted {action} {qty}")
+    else:
+        lines.append(f"reused {action} order")
+    filled = client.get_order_by_client_order_id(order_id)
+    for check in range(FILL_CHECKS):
+        if filled and filled.get("status") in paper.FINISHED_STATUSES:
+            break
+        if check:
+            sleep(FILL_CHECK_DELAY)
+        filled = client.get_order_by_client_order_id(order_id)
+    record = paper.filled_trade_record(filled or {})
+    if record is not None:
+        state.recorded_fills[order_id] = record
+        lines.append(f"filled {record['side']} {record['shares']} @ {record['fill_price']}")
+    return order_id
+
+
 def run_crypto(
     client: Any,
     closes: list[tuple[date, Decimal]],
@@ -257,52 +308,61 @@ def run_crypto(
     action = "no_trade"
     reason = "target_unchanged"
     qty = Decimal("0")
+    planned: list[str] = []
+    holding = held >= BTC_STEP
+    aggressive = mode == "aggressive"
     if target is None:
         reason = "no_signal"
-    elif target and held < BTC_STEP:
-        cash = Decimal(str(account.get("cash", "0")))
-        notional = (cash * CASH_BUFFER).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
-        if notional >= MIN_NOTIONAL:
-            action = "buy"
+    elif aggressive and target:
+        reason = "target_long"
+        if holding:
+            planned = ["sell", "buy"]
+        else:
+            planned = ["buy"]
+    elif aggressive and not target:
+        reason = "target_flat"
+        if holding:
+            planned = ["sell"]
+        else:
+            planned = ["buy", "sell"]
+    elif target and not holding:
+        notional = buy_notional(account)
+        if notional is not None:
+            planned = ["buy"]
             reason = "target_long"
-            qty = notional
         else:
             reason = "insufficient_cash"
-    elif not target and held >= BTC_STEP:
-        action = "sell"
+    elif not target and holding:
+        planned = ["sell"]
         reason = "target_flat"
-        qty = floor_qty(held)
 
-    if action in ("buy", "sell"):
-        order_id = paper.stable_client_order_id(version, "BTCUSD", slot or session.isoformat(), action)
-        existing = client.get_order_by_client_order_id(order_id)
-        if existing is None:
-            payload = {
-                "symbol": SYMBOL,
-                "side": action,
-                "type": "market",
-                "time_in_force": "gtc",
-                "client_order_id": order_id,
-            }
-            if action == "buy":
-                payload["notional"] = str(qty)
-            else:
-                payload["qty"] = str(qty)
-            client.submit_order(payload)
-            lines.append(f"submitted {action} {qty}")
-        else:
-            lines.append(f"reused {action} order")
-        filled = client.get_order_by_client_order_id(order_id)
-        for check in range(FILL_CHECKS):
-            if filled and filled.get("status") in paper.FINISHED_STATUSES:
+    for step in planned:
+        account = client.get_account()
+        held = position_qty(client.get_positions())
+        if step == "buy":
+            notional = buy_notional(account)
+            if notional is None:
+                reason = "insufficient_cash"
                 break
-            if check:
-                sleep(FILL_CHECK_DELAY)
-            filled = client.get_order_by_client_order_id(order_id)
-        record = paper.filled_trade_record(filled or {})
-        if record is not None:
-            state.recorded_fills[order_id] = record
-            lines.append(f"filled {record['side']} {record['shares']} @ {record['fill_price']}")
+            qty = notional
+            action = "buy"
+        else:
+            sell_qty = floor_qty(held)
+            if sell_qty < BTC_STEP:
+                break
+            qty = sell_qty
+            action = "sell"
+        order_id = execute_order(
+            client,
+            state,
+            version=version,
+            session=session,
+            slot=slot,
+            action=action,
+            qty=qty,
+            sleep=sleep,
+            lines=lines,
+        )
 
     state.decisions = [item for item in state.decisions if item.get("session") != session.isoformat()]
     state.decisions.append(

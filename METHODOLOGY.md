@@ -118,8 +118,9 @@ baseline before starting the tracked forward run.
   30 days earlier. Otherwise hold cash. Equal closes count as cash. The bot may check
   through the day, but a few minutes of price noise does not change the daily decision.
 - **Aggressive rule:** the same comparison on completed 5-minute closes, against the close
-  from 15 minutes earlier. Each check buys or sells if the account is not already in that
-  position. The dashboard can switch between this rule and `btc3`.
+  from 15 minutes earlier. Every check buys or sells. If the account is already long on an
+  up signal, it sells and buys again. If the account is already in cash on a down signal,
+  it buys and sells again. The dashboard can switch between this rule and `btc3`.
 - **Prices:** for `btc3`, Yahoo Finance `BTC-USD` hourly bars, rolled into one close per
   completed UTC day. Today is dropped. The last hourly close of the day is used because the
   daily candle can be missing. The aggressive rule uses completed Yahoo `BTC-USD` 5-minute bars.

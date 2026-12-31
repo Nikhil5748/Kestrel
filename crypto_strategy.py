@@ -2,7 +2,8 @@
 
 btc3 holds Bitcoin when the latest completed daily close is above the close
 from 30 days earlier. The aggressive rule does the same comparison on
-completed 5-minute closes, against the close from 15 minutes earlier.
+completed 5-minute closes, against the close from 15 minutes earlier, and
+every check buys or sells.
 """
 
 from __future__ import annotations
