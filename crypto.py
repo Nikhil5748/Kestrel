@@ -295,6 +295,9 @@ def main(argv: list[str] | None = None) -> int:
         if state.last_slot == slot:
             snapshot = build_snapshot(state)
             contract.write_snapshot(args.export, snapshot)
+            record = Path("docs/data/crypto_record.json")
+            record.parent.mkdir(parents=True, exist_ok=True)
+            record.write_text(args.state.read_text(encoding="utf-8"), encoding="utf-8")
             print("crypto slot already recorded")
             return 0
         closes = fetch_closes(now)
@@ -306,6 +309,9 @@ def main(argv: list[str] | None = None) -> int:
             print(line)
         save_state(args.state, state)
         contract.write_snapshot(args.export, snapshot)
+        record = Path("docs/data/crypto_record.json")
+        record.parent.mkdir(parents=True, exist_ok=True)
+        record.write_text(args.state.read_text(encoding="utf-8"), encoding="utf-8")
     except (paper.BrokerError, TimeoutError, ValueError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

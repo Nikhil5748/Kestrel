@@ -1,0 +1,42 @@
+{
+  "strategy_version": "btc3",
+  "start_date": "2026-12-31",
+  "opening_equity": 10000.0,
+  "benchmark_qty": 0.20818986395117686,
+  "benchmark_cash": 0.0,
+  "last_session": "2026-12-31",
+  "last_slot": "2026-12-31T0625",
+  "equity": [
+    {
+      "date": "2026-12-31",
+      "strategy_equity": 9924.66,
+      "benchmark_equity": 10398.65
+    }
+  ],
+  "recorded_fills": {
+    "kestrel-btc2-BTCUSD-20261231T0617-buy": {
+      "date": "2026-12-31",
+      "side": "buy",
+      "shares": 0.187646955,
+      "fill_price": 51217.84
+    },
+    "kestrel-btc2-BTCUSD-2026-12-31T0615-sell": {
+      "date": "2026-12-31",
+      "side": "sell",
+      "shares": 0.1871,
+      "fill_price": 51071.34
+    }
+  },
+  "decisions": [
+    {
+      "session": "2026-12-31",
+      "signal_date": "2026-12-30",
+      "target": false,
+      "action": "no_trade",
+      "shares": 0.0,
+      "notional": null,
+      "reason": "target_unchanged",
+      "client_order_id": null
+    }
+  ]
+}

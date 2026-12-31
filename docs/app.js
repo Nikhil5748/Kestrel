@@ -234,26 +234,34 @@ async function loadDecisions(mode) {
   const record = mode === "crypto_paper" ? CRYPTO_RECORD : mode === "forward_paper" ? DAILY_RECORD : null;
   const rawName = mode === "crypto_paper" ? "run/crypto_state.json" : "run/forward_state.json";
   if (!record) return [];
-  try {
-    let response = await fetch(`${record}&ts=${Date.now()}`, {
-      cache: "no-cache",
-      headers: { Accept: "application/vnd.github.raw" },
+  const read = async (url, headers) => {
+    const response = await fetch(url, {
+      cache: "no-store",
+      headers,
       signal: AbortSignal.timeout(6000),
-    }).catch(() => null);
-    if (!response?.ok) {
-      response = await fetch(`${RAW_FILES}${rawName}`, {
-        cache: "no-cache",
-        signal: AbortSignal.timeout(6000),
-      });
-    }
-    if (!response.ok) return [];
+    });
+    if (!response.ok) throw new Error("decision record unavailable");
     const { decisions } = await response.json();
     return Array.isArray(decisions)
       ? decisions.filter((item) => item && isDate(item.session) && isDate(item.signal_date))
       : [];
-  } catch {
-    return [];
+  };
+  const sources = [];
+  if (mode === "crypto_paper") sources.push(() => read(`data/crypto_record.json?ts=${Date.now()}`));
+  sources.push(() =>
+    read(`${record}&ts=${Date.now()}`, { Accept: "application/vnd.github.raw" }).catch(() =>
+      read(`${RAW_FILES}${rawName}?ts=${Date.now()}`)
+    )
+  );
+  for (const source of sources) {
+    try {
+      const decisions = await source();
+      if (decisions.length) return decisions;
+    } catch {
+      // Try the next copy. A missing record should not hide the saved result.
+    }
   }
+  return [];
 }
 
 function drawdownSeries(equity) {
@@ -997,6 +1005,7 @@ async function showMode(mode) {
   const request = (state.request += 1);
   state.mode = mode;
   state.data = null;
+  stopCryptoRefresh();
   state.range = "all";
   state.showAll = false;
   applyCopy(mode);
@@ -1011,6 +1020,7 @@ async function showMode(mode) {
   } else {
     stopMarket();
     stopLiveAccount();
+    stopCryptoRefresh();
   }
   $("updated").textContent = "Loading";
   setStatus({ state: "loading", text: `Loading ${MODE_LABELS[mode].toLowerCase()} results` });
@@ -1025,6 +1035,7 @@ async function showMode(mode) {
     state.decisions = decisions;
     renderData(data);
     applyLiveAccount();
+    startCryptoRefresh();
   } catch (error) {
     if (request !== state.request) return;
     state.data = null;
@@ -1308,7 +1319,42 @@ function startLiveAccount() {
 
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && (state.mode === "forward_paper" || state.mode === "crypto_paper")) loadLiveAccount();
+  if (!document.hidden && state.mode === "crypto_paper") refreshCryptoResults();
 });
+
+const CRYPTO_RESULTS_MS = 5000;
+let cryptoResultsTimer = 0;
+
+function stopCryptoRefresh() {
+  clearInterval(cryptoResultsTimer);
+  cryptoResultsTimer = 0;
+}
+
+function startCryptoRefresh() {
+  stopCryptoRefresh();
+  if (state.mode !== "crypto_paper") return;
+  cryptoResultsTimer = setInterval(refreshCryptoResults, CRYPTO_RESULTS_MS);
+}
+
+async function refreshCryptoResults() {
+  if (state.mode !== "crypto_paper" || document.hidden || !state.data) return;
+  const request = state.request;
+  try {
+    const [data, decisions] = await Promise.all([loadResults("crypto_paper"), loadDecisions("crypto_paper")]);
+    if (request !== state.request || state.mode !== "crypto_paper") return;
+    const sameSnapshot = data.updated_at === state.data.updated_at && data.strategy_version === state.data.strategy_version;
+    const sameDecisions = JSON.stringify(decisions) === JSON.stringify(state.decisions);
+    if (sameSnapshot && sameDecisions) return;
+    state.data = data;
+    state.savedTrades = Array.isArray(data.trades) ? data.trades : [];
+    state.decisions = decisions;
+    liveFillStamp = "";
+    renderData(data);
+    applyLiveAccount();
+  } catch {
+    // Keep the last good result if a refresh fails.
+  }
+}
 
 /* Page setup */
 
