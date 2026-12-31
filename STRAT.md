@@ -9,6 +9,47 @@
 >
 > Our research tested trend, momentum, mean reversion, multi-asset rotation, and leverage. The only path that beat SPY in the long research replay was **levered trend exposure in risk-on regimes**, with a hard leverage cap. We recommend **Kestrel v2 "KET-1.5"**: hold **1.5x SPY exposure** when 12-month absolute momentum is positive, and hold cash otherwise. It requires a mandate change, because the current app allows neither leverage nor a leveraged ETF. Without that change, we should not claim Kestrel can beat SPY in a rising market.
 
+## Follow-up replay, 30 Dec 2026
+
+This follow-up asks a narrower question: should the bot trade every day, and which rule made the most money if a larger loss is acceptable?
+
+**Replay rules.** Yahoo Finance SPY daily prices, $10,000 starting cash, signal from the prior close, fill at the next open, whole shares. No trading costs, dividends, or taxes. Levered results charge 1.5% a year on borrowed cash. A position change means a switch between cash and invested. The live bot was not changed.
+
+### 11 Mar 2022 to 30 Dec 2026
+
+| Rule | Return | Profit | Worst drop | Position changes | Days invested |
+|---|---:|---:|---:|---:|---:|
+| Buy and hold SPY | +69.3% | +$6,934 | 22.4% | 1 | 100% |
+| Current 20/50 rule | +14.2% | +$1,416 | 22.0% | 22 | 68% |
+| Follow yesterday | +4.8% | +$475 | 22.9% | 594 | 54% |
+| Fade yesterday | +59.5% | +$5,950 | 16.0% | 593 | 46% |
+| 12-month momentum, 1x, monthly | +68.0% | +$6,796 | 19.0% | 3 | 77% |
+| **12-month momentum, 1.5x, monthly** | **+104.6%** | **+$10,464** | **27.3%** | **3** | **77%** |
+| 12-month momentum, 2x, monthly | +148.0% | +$14,800 | 35.4% | 3 | 77% |
+| Always 1.5x SPY | +104.5% | +$10,445 | 32.8% | 1 | 100% |
+
+The current 20/50 result matches the app's published historical test: +14.16%, 22 fills, 22.01% worst drop, through 28 Dec 2026. This replay runs through 30 Dec 2026.
+
+### 2 Jan 2008 to 30 Dec 2026
+
+| Rule | Return | Profit | Worst drop | Position changes |
+|---|---:|---:|---:|---:|
+| Buy and hold SPY | +403% | +$40,344 | 53.0% | 1 |
+| Current 20/50 rule | +151% | +$15,093 | 29.3% | 96 |
+| Follow yesterday | +30% | +$2,961 | 51.9% | 2,408 |
+| Fade yesterday | +257% | +$25,684 | 23.0% | 2,407 |
+| **12-month momentum, 1.5x, monthly** | **+466%** | **+$46,627** | **48.9%** | **17** |
+| 12-month momentum, 2x, monthly | +700% | +$69,961 | 63.2% | 17 |
+| Always 2x SPY | +1,004% | +$100,366 | 80.5% | 1 |
+
+### What this adds
+
+- Trading every day did not make the most money. Following yesterday's direction finished at +4.8% from March 2022. Fading yesterday did better and still trailed buy and hold.
+- The 1.5x monthly rule is still the recommended next step if the goal is higher profit and a larger loss is acceptable. It beat buy and hold in both windows. It checks once a month. It does not trade every day.
+- The 2x version made more in both windows. From 2008 its worst drop was 63.2%, deeper than buy and hold's 53.0%.
+- Always holding 2x made the most money in the long window and had the worst drop, 80.5%.
+- These are historical replays, not a forecast. The paper bot still trades v1.
+
 ---
 
 ## 1. Why v1 loses
