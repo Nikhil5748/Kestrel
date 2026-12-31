@@ -35,6 +35,7 @@ no account, and it never places an order. Press Control+C in the terminal window
 - `tests/`: unit tests.
 - `METHODOLOGY.md`: evaluation and forward-run assumptions.
 - `FORWARD_RESEARCH.md`: research plan for the Forward paper goal of outperforming the S&P 500. The live v1 bot is unchanged.
+- `THE_ALGORITHM.md`: the short statement of the optimal Forward paper algorithm.
 - `CONTRIBUTING.md`: contributor rules and three bounded issues.
 - `WEEKLY_RESULTS.md`: weekly snapshot entry template and ownership.
 - `vercel.json`, `api/sp500.js`, `api/btc.js`, `api/account.js`, `api/crypto-account.js`, `api/crypto-status.js`, `api/crypto-mode.js`, `api/daily.js`, `api/close.js`, and `api/crypto.js`: public dashboard deploy, the live quotes, the latest Bitcoin paper result, and the starters for the morning run, the close mark, and the Bitcoin session.

@@ -2,6 +2,7 @@
 
 **Date:** 31 December 2026  
 **Status:** Research plan only. The live Forward paper bot was not changed. Not investment advice.  
+**Algorithm:** `THE_ALGORITHM.md`  
 **Question:** Using Kestrel's own recorded results, what forward-paper plan has the best measured chance of greatly outperforming the S&P 500?
 
 > **Verdict.** The current 20/50-day rule cannot be the outperformance plan. In the published historical test it returned **+14.16%** while SPY returned **+71.41%** from 11 Mar 2022 to 28 Dec 2026. The two forward-paper sessions so far are not evidence either way. No 1x rule in this refresh beat SPY by a wide margin. The only tested plan that did, in both the recent window and the 2008–2026 window, was **monthly 12-month momentum at about 1.5x exposure**. That result is a historical replay, not a forecast, and it needs a paper account that can hold more than plain SPY.
