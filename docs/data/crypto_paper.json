@@ -4,16 +4,16 @@
   "status": "active",
   "strategy_version": "aggressive",
   "start_date": "2026-12-31",
-  "updated_at": "2026-12-31T07:20:32Z",
+  "updated_at": "2026-12-31T07:25:33Z",
   "strategy_return_pct": -0.7536,
-  "benchmark_return_pct": 6.0649,
+  "benchmark_return_pct": 6.0589,
   "max_drawdown_pct": 0.0,
   "trade_count": 2,
   "equity": [
     {
       "date": "2026-12-31",
       "strategy_equity": 9924.64,
-      "benchmark_equity": 10606.49
+      "benchmark_equity": 10605.89
     }
   ],
   "trades": [
