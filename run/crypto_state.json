@@ -1,16 +1,16 @@
 {
-  "strategy_version": "aggressive",
+  "strategy_version": "btc3",
   "start_date": "2026-12-31",
   "opening_equity": 10000.0,
   "benchmark_qty": 0.20818986395117686,
   "benchmark_cash": 0.0,
   "last_session": "2026-12-31",
-  "last_slot": "2026-12-31T2015",
+  "last_slot": "2026-12-31T2020",
   "equity": [
     {
       "date": "2026-12-31",
       "strategy_equity": 9673.22,
-      "benchmark_equity": 10237.63
+      "benchmark_equity": 10398.65
     }
   ],
   "recorded_fills": {
@@ -78,13 +78,13 @@
   "decisions": [
     {
       "session": "2026-12-31",
-      "signal_date": "2026-12-31",
+      "signal_date": "2026-12-30",
       "target": false,
-      "action": "sell",
-      "shares": 0.1895,
+      "action": "no_trade",
+      "shares": 0.0,
       "notional": null,
-      "reason": "target_flat",
-      "client_order_id": "kestrel-aggressive-BTCUSD-2026-12-31T2015-sell"
+      "reason": "target_unchanged",
+      "client_order_id": null
     }
   ]
 }
