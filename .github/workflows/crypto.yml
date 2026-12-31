@@ -54,8 +54,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          active=$(gh run list --workflow=crypto.yml --limit 20 --json databaseId,status \
-            --jq --arg id "$GITHUB_RUN_ID" '[.[] | select((.databaseId|tostring) != $id and (.status=="queued" or .status=="in_progress" or .status=="waiting" or .status=="pending" or .status=="requested"))] | length')
+          gh run list --workflow=crypto.yml --limit 20 --json databaseId,status > /tmp/crypto-runs.json
+          active=$(python3 -c 'import json, os; runs = json.load(open("/tmp/crypto-runs.json")); mine = os.environ["GITHUB_RUN_ID"]; busy = {"queued", "in_progress", "waiting", "pending", "requested"}; print(sum(1 for run in runs if str(run["databaseId"]) != mine and run.get("status") in busy))')
           if [ "$active" -gt 0 ]; then
             echo "Another crypto check is already queued."
             exit 0
