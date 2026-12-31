@@ -5,12 +5,12 @@
   "benchmark_qty": 0.20818986395117686,
   "benchmark_cash": 0.0,
   "last_session": "2026-12-31",
-  "last_slot": "2026-12-31T1815",
+  "last_slot": "2026-12-31T1820",
   "equity": [
     {
       "date": "2026-12-31",
       "strategy_equity": 9924.5,
-      "benchmark_equity": 10216.42
+      "benchmark_equity": 10220.14
     }
   ],
   "recorded_fills": {
@@ -31,7 +31,7 @@
     {
       "session": "2026-12-31",
       "signal_date": "2026-12-31",
-      "target": false,
+      "target": true,
       "action": "no_trade",
       "shares": 0.0,
       "notional": null,
