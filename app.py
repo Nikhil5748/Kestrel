@@ -33,11 +33,14 @@ PORTS_TO_TRY = 20
 SP500_URL = (
     "https://query2.finance.yahoo.com/v8/finance/chart/%5EGSPC?interval=5m&range=1d"
 )
+BTC_URL = "https://query2.finance.yahoo.com/v8/finance/chart/BTC-USD?interval=5m&range=1d"
 SP500_CACHE_SECONDS = 30
 PAPER_BASE_URL = "https://paper-api.alpaca.markets"
 ACCOUNT_CACHE_SECONDS = 1
 _sp500_cache: dict[str, Any] = {"at": 0.0, "payload": None}
+_btc_cache: dict[str, Any] = {"at": 0.0, "payload": None}
 _account_cache: dict[str, Any] = {"at": 0.0, "payload": None}
+_crypto_account_cache: dict[str, Any] = {"at": 0.0, "payload": None}
 
 
 class QuoteError(RuntimeError):
@@ -48,8 +51,8 @@ class AccountError(RuntimeError):
     """The paper account value could not be read."""
 
 
-def parse_sp500(payload: dict[str, Any]) -> dict[str, Any]:
-    """Return the latest S&P 500 level and today's prices from a Yahoo chart."""
+def parse_quote(payload: dict[str, Any], name: str, symbol: str) -> dict[str, Any]:
+    """Return the latest price and today's points from a Yahoo chart."""
     try:
         result = payload["chart"]["result"][0]
         meta = result["meta"]
@@ -57,9 +60,9 @@ def parse_sp500(payload: dict[str, Any]) -> dict[str, Any]:
         previous = float(meta["previousClose"] if "previousClose" in meta else meta["chartPreviousClose"])
         moment = datetime.fromtimestamp(int(meta["regularMarketTime"]), tz=timezone.utc)
     except (KeyError, IndexError, TypeError, ValueError, OSError) as error:
-        raise QuoteError(f"unexpected S&P 500 quote: {error}") from error
+        raise QuoteError(f"unexpected {name} quote: {error}") from error
     if price <= 0 or previous <= 0:
-        raise QuoteError("S&P 500 quote is missing a price")
+        raise QuoteError(f"{name} quote is missing a price")
 
     points = []
     timestamps = result.get("timestamp") or []
@@ -78,8 +81,8 @@ def parse_sp500(payload: dict[str, Any]) -> dict[str, Any]:
 
     change = price - previous
     return {
-        "name": "S&P 500",
-        "symbol": "^GSPC",
+        "name": name,
+        "symbol": symbol,
         "price": round(price, 2),
         "previous_close": round(previous, 2),
         "change": round(change, 2),
@@ -87,6 +90,16 @@ def parse_sp500(payload: dict[str, Any]) -> dict[str, Any]:
         "as_of": moment.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "points": points,
     }
+
+
+def parse_sp500(payload: dict[str, Any]) -> dict[str, Any]:
+    """Return the latest S&P 500 level and today's prices from a Yahoo chart."""
+    return parse_quote(payload, "S&P 500", "^GSPC")
+
+
+def parse_btc(payload: dict[str, Any]) -> dict[str, Any]:
+    """Return the latest Bitcoin price and today's prices from a Yahoo chart."""
+    return parse_quote(payload, "Bitcoin", "BTC-USD")
 
 
 def _money(value: Any, label: str) -> float:
@@ -128,9 +141,39 @@ def parse_live_account(
     }
 
 
-def _alpaca_get(path: str) -> Any:
-    key = os.environ.get("ALPACA_API_KEY_ID", "").strip()
-    secret = os.environ.get("ALPACA_API_SECRET_KEY", "").strip()
+def parse_crypto_account(
+    account: dict[str, Any], positions: list[dict[str, Any]] | None, as_of: datetime | None = None
+) -> dict[str, Any]:
+    """Return the crypto display fields only. Account ids stay out."""
+    equity = _money(account.get("equity"), "a value")
+    if equity <= 0:
+        raise AccountError("paper account is missing a value")
+    cash = _money(account.get("cash"), "cash")
+    shares = 0.0
+    price = None
+    for position in positions or []:
+        symbol = str(position.get("symbol", "")).upper().replace("/", "")
+        if symbol not in {"BTCUSD", "BTC"}:
+            continue
+        try:
+            shares = float(position.get("qty"))
+        except (TypeError, ValueError) as error:
+            raise AccountError("paper account is missing its Bitcoin quantity") from error
+        if position.get("current_price") not in (None, ""):
+            price = _money(position.get("current_price"), "the Bitcoin price")
+    moment = as_of or datetime.now(timezone.utc)
+    return {
+        "equity": equity,
+        "cash": cash,
+        "shares": shares,
+        "price": price,
+        "as_of": moment.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+
+
+def _alpaca_get(path: str, key_name: str = "ALPACA_API_KEY_ID", secret_name: str = "ALPACA_API_SECRET_KEY") -> Any:
+    key = os.environ.get(key_name, "").strip()
+    secret = os.environ.get(secret_name, "").strip()
     if not key or not secret:
         raise AccountError("the live paper account is not configured")
     request = urllib.request.Request(
@@ -165,23 +208,50 @@ def live_account() -> dict[str, Any]:
     return payload
 
 
-def sp500_quote() -> dict[str, Any]:
-    """Fetch the S&P 500 quote, reusing a reading for a few seconds."""
+def live_crypto_account() -> dict[str, Any]:
+    """Read the crypto paper account value, reusing a reading for one second."""
     now = time.time()
-    cached = _sp500_cache["payload"]
-    if cached is not None and now - _sp500_cache["at"] < SP500_CACHE_SECONDS:
+    cached = _crypto_account_cache["payload"]
+    if cached is not None and now - _crypto_account_cache["at"] < ACCOUNT_CACHE_SECONDS:
         return cached
-    request = urllib.request.Request(
-        SP500_URL, headers={"User-Agent": "Mozilla/5.0 (Kestrel dashboard)"}
-    )
+    try:
+        payload = parse_crypto_account(
+            _alpaca_get("/v2/account", "ALPACA_CRYPTO_API_KEY_ID", "ALPACA_CRYPTO_API_SECRET_KEY"),
+            _alpaca_get("/v2/positions", "ALPACA_CRYPTO_API_KEY_ID", "ALPACA_CRYPTO_API_SECRET_KEY"),
+        )
+    except AccountError:
+        raise
+    except (TypeError, ValueError, KeyError) as error:
+        raise AccountError(f"cannot read the crypto paper account: {error}") from error
+    _crypto_account_cache["at"] = now
+    _crypto_account_cache["payload"] = payload
+    return payload
+
+
+def _yahoo_quote(url: str, parser, cache: dict[str, Any], label: str) -> dict[str, Any]:
+    now = time.time()
+    cached = cache["payload"]
+    if cached is not None and now - cache["at"] < SP500_CACHE_SECONDS:
+        return cached
+    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Kestrel dashboard)"})
     try:
         with urllib.request.urlopen(request, timeout=15) as response:
-            payload = parse_sp500(json.loads(response.read().decode("utf-8")))
+            payload = parser(json.loads(response.read().decode("utf-8")))
     except (urllib.error.URLError, TimeoutError, OSError, UnicodeDecodeError, json.JSONDecodeError, QuoteError) as error:
-        raise QuoteError(f"cannot read the S&P 500 quote: {error}") from error
-    _sp500_cache["at"] = now
-    _sp500_cache["payload"] = payload
+        raise QuoteError(f"cannot read the {label} quote: {error}") from error
+    cache["at"] = now
+    cache["payload"] = payload
     return payload
+
+
+def sp500_quote() -> dict[str, Any]:
+    """Fetch the S&P 500 quote, reusing a reading for a few seconds."""
+    return _yahoo_quote(SP500_URL, parse_sp500, _sp500_cache, "S&P 500")
+
+
+def btc_quote() -> dict[str, Any]:
+    """Fetch the Bitcoin quote, reusing a reading for a few seconds."""
+    return _yahoo_quote(BTC_URL, parse_btc, _btc_cache, "Bitcoin")
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -193,16 +263,22 @@ class QuietHandler(SimpleHTTPRequestHandler):
     def do_GET(self) -> None:
         path = self.path.split("?", 1)[0]
         if path == "/api/sp500":
-            self.send_sp500()
+            self.send_quote(sp500_quote)
+            return
+        if path == "/api/btc":
+            self.send_quote(btc_quote)
             return
         if path == "/api/account":
-            self.send_account()
+            self.send_account(live_account)
+            return
+        if path == "/api/crypto-account":
+            self.send_account(live_crypto_account)
             return
         super().do_GET()
 
-    def send_sp500(self) -> None:
+    def send_quote(self, loader) -> None:
         try:
-            body = json.dumps(sp500_quote()).encode("utf-8")
+            body = json.dumps(loader()).encode("utf-8")
             status = 200
         except QuoteError as error:
             body = json.dumps({"error": str(error)}).encode("utf-8")
@@ -214,9 +290,9 @@ class QuietHandler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def send_account(self) -> None:
+    def send_account(self, loader) -> None:
         try:
-            body = json.dumps(live_account()).encode("utf-8")
+            body = json.dumps(loader()).encode("utf-8")
             status = 200
         except AccountError as error:
             body = json.dumps({"error": str(error)}).encode("utf-8")

@@ -103,6 +103,27 @@ class ServerTests(unittest.TestCase):
             self.assertEqual(caught.exception.code, 502)
             caught.exception.close()
 
+    def test_btc_quote_is_market_data_not_a_bot_result(self):
+        quote = {
+            "name": "Bitcoin",
+            "symbol": "BTC-USD",
+            "price": 48033.0,
+            "previous_close": 47500.0,
+            "change": 533.0,
+            "change_pct": 1.12,
+            "as_of": "2026-12-30T05:00:00Z",
+            "points": [{"time": "2026-12-30T04:00:00Z", "price": 47900.0}],
+        }
+        server = self.start()
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        with mock.patch.object(app, "btc_quote", return_value=quote):
+            with urllib.request.urlopen(
+                f"http://127.0.0.1:{server.server_port}/api/btc", timeout=5
+            ) as reply:
+                self.assertEqual(reply.status, 200)
+                self.assertEqual(json.loads(reply.read().decode("utf-8")), quote)
+
     def test_sp500_quote_failure_is_reported(self):
         server = self.start()
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -166,6 +187,22 @@ class QuoteParseTests(unittest.TestCase):
         )
         self.assertNotIn("secret-account", json.dumps(reading))
         self.assertNotIn("PA123", json.dumps(reading))
+
+    def test_parse_crypto_account_keeps_fractional_bitcoin(self):
+        account = {
+            "id": "secret-account",
+            "account_number": "PA999",
+            "equity": "10040.5",
+            "cash": "200.25",
+        }
+        positions = [{"symbol": "BTCUSD", "qty": "0.196", "current_price": "50100.126"}]
+        reading = app.parse_crypto_account(
+            account, positions, as_of=datetime(2026, 12, 30, 0, 20, tzinfo=timezone.utc)
+        )
+        self.assertEqual(reading["shares"], 0.196)
+        self.assertEqual(reading["price"], 50100.13)
+        self.assertNotIn("secret-account", json.dumps(reading))
+        self.assertNotIn("PA999", json.dumps(reading))
 
 
 class PublishTests(unittest.TestCase):

@@ -19,6 +19,7 @@ from typing import Any
 SCHEMA_VERSION = 1
 MODE_HISTORICAL = "historical_backtest"
 MODE_FORWARD = "forward_paper"
+MODE_CRYPTO = "crypto_paper"
 STATUS_PENDING = "pending"
 STATUS_ACTIVE = "active"
 
@@ -170,8 +171,10 @@ def validate_snapshot(data: Mapping[str, Any]) -> None:
         raise ValueError(f"unknown keys: {', '.join(sorted(extra))}")
     if data["schema_version"] != SCHEMA_VERSION:
         raise ValueError(f"schema_version must be {SCHEMA_VERSION}")
-    if data["mode"] not in (MODE_HISTORICAL, MODE_FORWARD):
-        raise ValueError(f"mode must be {MODE_HISTORICAL} or {MODE_FORWARD}")
+    if data["mode"] not in (MODE_HISTORICAL, MODE_FORWARD, MODE_CRYPTO):
+        raise ValueError(
+            f"mode must be {MODE_HISTORICAL}, {MODE_FORWARD}, or {MODE_CRYPTO}"
+        )
     if data["status"] not in (STATUS_PENDING, STATUS_ACTIVE):
         raise ValueError(f"status must be {STATUS_PENDING} or {STATUS_ACTIVE}")
     if not isinstance(data["strategy_version"], str) or not data["strategy_version"].strip():

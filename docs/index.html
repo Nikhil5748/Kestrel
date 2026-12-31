@@ -6,8 +6,8 @@
   <title>Kestrel research dashboard</title>
   <meta name="description" content="Simulated results for the Kestrel moving-average strategy compared with buy and hold.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23171817'/%3E%3Cpath d='M7 19 13 12l4 5 8-8' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=day-one">
-  <script src="app.js?v=live-account" defer></script>
+  <link rel="stylesheet" href="styles.css?v=crypto">
+  <script src="app.js?v=crypto" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to results</a>
@@ -54,6 +54,7 @@
       <div class="segmented" role="group" aria-label="Results to show">
         <button type="button" data-mode="historical_backtest" aria-pressed="false">Historical backtest</button>
         <button type="button" data-mode="forward_paper" aria-pressed="true">Forward paper</button>
+        <button type="button" data-mode="crypto_paper" aria-pressed="false">Crypto ventures</button>
       </div>
       <p class="run-status" id="run-status" role="status"></p>
       <section class="day-result" id="day-result" aria-labelledby="day-title" hidden>
@@ -96,7 +97,7 @@
           <p class="metric-pnl" id="m-strategy-pnl"></p>
         </article>
         <article class="card metric tint-sand">
-          <h3>S&amp;P 500 return</h3>
+          <h3 id="benchmark-title">S&amp;P 500 return</h3>
           <p class="metric-value" id="m-benchmark">Loading</p>
           <p class="metric-note" id="m-benchmark-note"></p>
           <p class="metric-pnl" id="m-benchmark-pnl"></p>
@@ -137,10 +138,10 @@
         </div>
         <ul class="legend">
           <li><i class="key key-strategy"></i>Strategy</li>
-          <li><i class="key key-benchmark"></i>S&amp;P 500 (buy and hold SPY)</li>
+          <li><i class="key key-benchmark"></i><span id="benchmark-legend">S&amp;P 500 (buy and hold SPY)</span></li>
         </ul>
         <div class="chart" id="equity-chart"></div>
-        <p class="caption"><span id="range-label"></span> The date range changes this chart only. All other figures cover the full run. The S&amp;P 500 is the gray dashed line. With only one day, it is the ring around the blue strategy dot.</p>
+        <p class="caption"><span id="range-label"></span> <span id="chart-note">The date range changes this chart only. All other figures cover the full run. The S&amp;P 500 is the gray dashed line. With only one day, it is the ring around the blue strategy dot.</span></p>
       </section>
 
       <section class="card risk" id="risk" aria-labelledby="risk-title">
@@ -149,11 +150,11 @@
         <div class="chart chart-small" id="drawdown-chart"></div>
         <dl class="facts">
           <div><dt>Strategy P&amp;L</dt><dd id="r-strategy-pnl"></dd></div>
-          <div><dt>S&amp;P 500 P&amp;L</dt><dd id="r-benchmark-pnl"></dd></div>
+          <div><dt id="benchmark-pnl-label">S&amp;P 500 P&amp;L</dt><dd id="r-benchmark-pnl"></dd></div>
           <div><dt>Excess return</dt><dd id="r-excess"></dd></div>
           <div><dt>Latest equity</dt><dd id="r-equity"></dd></div>
         </dl>
-        <p class="caption">P&amp;L is the profit or loss from $10,000 at the latest record. Excess return is the strategy return minus the S&amp;P 500 return, in percentage points (pp).</p>
+        <p class="caption" id="risk-note">P&amp;L is the profit or loss from $10,000 at the latest record. Excess return is the strategy return minus the S&amp;P 500 return, in percentage points (pp).</p>
       </section>
 
       <section class="card fills" id="fills" aria-labelledby="fills-title">
@@ -167,7 +168,7 @@
               <tr>
                 <th scope="col" aria-sort="descending"><button type="button" data-sort="date">Date</button></th>
                 <th scope="col"><button type="button" data-sort="side">Side</button></th>
-                <th scope="col" class="num"><button type="button" data-sort="shares">Shares</button></th>
+                <th scope="col" class="num"><button type="button" data-sort="shares" id="shares-heading">Shares</button></th>
                 <th scope="col" class="num"><button type="button" data-sort="fill_price">Fill price</button></th>
               </tr>
             </thead>
@@ -181,19 +182,19 @@
         <div class="columns">
           <div>
             <h3>Strategy</h3>
-            <p>Hold SPY, an S&amp;P 500 fund, when its average close over the last 20 trading days is above its average over the last 50. Otherwise hold cash. It buys whole shares only, with no leverage or shorting.</p>
+            <p id="method-strategy">Hold SPY, an S&amp;P 500 fund, when its average close over the last 20 trading days is above its average over the last 50. Otherwise hold cash. It buys whole shares only, with no leverage or shorting.</p>
           </div>
           <div>
             <h3>Historical backtest</h3>
             <p>Replays daily SPY prices from Yahoo Finance with $10,000 of simulated cash. Each signal uses closes through the previous day and fills at the next open. The S&amp;P 500 comparison buys SPY at the first open the strategy could trade, then holds it.</p>
           </div>
           <div>
-            <h3>Forward paper</h3>
-            <p>Sends practice orders to an Alpaca paper account on open market days, and reports that account's value and fills. The S&amp;P 500 comparison starts with the same amount, buys SPY at the last close before the run began, then holds it.</p>
+            <h3 id="method-forward-title">Forward paper</h3>
+            <p id="method-forward">Sends practice orders to an Alpaca paper account on open market days, and reports that account's value and fills. The S&amp;P 500 comparison starts with the same amount, buys SPY at the last close before the run began, then holds it.</p>
           </div>
           <div>
             <h3>Limitations</h3>
-            <p>Every result is simulated, and no real money is traded. The backtest leaves out fees, slippage, dividends and interest for both the strategy and the S&amp;P 500 comparison, so real results would differ. Past results do not predict future ones.</p>
+            <p id="method-limitations">Every result is simulated, and no real money is traded. The backtest leaves out fees, slippage, dividends and interest for both the strategy and the S&amp;P 500 comparison, so real results would differ. Past results do not predict future ones.</p>
           </div>
         </div>
         <p class="contribute">Kestrel is open to feedback. <a href="https://github.com/Nikhil5748/Kestrel/blob/main/METHODOLOGY.md">Read the full methodology</a>, <a href="https://github.com/Nikhil5748/Kestrel">see the code</a> or <a href="https://github.com/Nikhil5748/Kestrel/issues">open an issue</a> on GitHub.</p>

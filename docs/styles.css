@@ -895,6 +895,93 @@ th[aria-sort="descending"] button::after {
   }
 }
 
+body.crypto {
+  --canvas: #0b1016;
+  --card: #141c26;
+  --text: #f3f6fa;
+  --muted: #9aabbc;
+  --border: #243140;
+  --strategy: #f7931a;
+  --benchmark: #8b9aab;
+  --positive: #3dd68c;
+  --negative: #ff6b81;
+  background:
+    radial-gradient(circle at top right, rgb(247 147 26 / 0.16), transparent 32%),
+    var(--canvas);
+}
+
+body.crypto .rail-mark,
+body.crypto .rail a[aria-current],
+body.crypto .rail a span,
+body.crypto .skip-link {
+  background: #f7931a;
+  color: #0b1016;
+}
+
+body.crypto .rail-mark svg {
+  stroke: #0b1016;
+}
+
+body.crypto .segmented {
+  background: #1c2733;
+}
+
+body.crypto .segmented button {
+  color: #b7c3cf;
+}
+
+body.crypto .segmented button[aria-pressed="true"] {
+  background: #243140;
+  color: var(--text);
+  box-shadow: none;
+}
+
+body.crypto .chip-link:hover,
+body.crypto .card .chip {
+  background: #1c2733;
+}
+
+body.crypto .tint-blue {
+  background: linear-gradient(135deg, #141c26 20%, #3a2a14 70%, #1b2430);
+}
+
+body.crypto .tint-sand {
+  background: linear-gradient(135deg, #141c26 20%, #243140 70%, #1a232e);
+}
+
+body.crypto .tint-rose {
+  background: linear-gradient(135deg, #141c26 20%, #3a1d24 70%, #1b2430);
+}
+
+body.crypto .tint-mint {
+  background: linear-gradient(135deg, #141c26 20%, #163328 70%, #1b2430);
+}
+
+body.crypto .notice {
+  border-color: #3a3420;
+  background: #241f14;
+}
+
+body.crypto .notice-error {
+  border-color: #4a2a32;
+  background: #2a171c;
+}
+
+body.crypto .sp500-prev,
+body.crypto .line-benchmark,
+body.crypto .dot-benchmark {
+  stroke: #8b9aab;
+}
+
+body.crypto .chart-empty {
+  border-color: #314152;
+}
+
+body.crypto .tooltip {
+  background: #0b1016;
+  color: #f3f6fa;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

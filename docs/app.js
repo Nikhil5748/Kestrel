@@ -3,20 +3,26 @@
 const DATA_FILES = {
   historical_backtest: "data/historical_backtest.json",
   forward_paper: "data/forward_paper.json",
+  crypto_paper: "data/crypto_paper.json",
 };
 
-// The weekday cloud run commits its result here, so the page needs no redeploy.
+// The cloud runs commit their results here, so the page needs no redeploy.
 // The GitHub API is used because raw.githubusercontent.com can stay cached for minutes.
 const LATEST_FORWARD =
   "https://api.github.com/repos/Nikhil5748/Kestrel/contents/docs/data/forward_paper.json?ref=main";
-// The same run records what the bot decided each day.
+const LATEST_CRYPTO =
+  "https://api.github.com/repos/Nikhil5748/Kestrel/contents/docs/data/crypto_paper.json?ref=main";
+// The same runs record what the bot decided each day.
 const DAILY_RECORD =
   "https://api.github.com/repos/Nikhil5748/Kestrel/contents/run/forward_state.json?ref=main";
+const CRYPTO_RECORD =
+  "https://api.github.com/repos/Nikhil5748/Kestrel/contents/run/crypto_state.json?ref=main";
 const RAW_FILES = "https://raw.githubusercontent.com/Nikhil5748/Kestrel/main/";
 
 const MODE_LABELS = {
   historical_backtest: "Historical backtest",
   forward_paper: "Forward paper",
+  crypto_paper: "Crypto ventures",
 };
 
 // Forward snapshots are weekly, with one day of slack.
@@ -204,14 +210,15 @@ async function loadData(mode, path) {
   return data;
 }
 
-/** Prefer the newest forward result from GitHub or the copy beside this page. */
+/** Prefer the newest published result from GitHub or the copy beside this page. */
 async function loadResults(mode) {
-  if (mode !== "forward_paper") return loadData(mode, DATA_FILES[mode]);
+  const latest = mode === "crypto_paper" ? LATEST_CRYPTO : mode === "forward_paper" ? LATEST_FORWARD : null;
+  if (!latest) return loadData(mode, DATA_FILES[mode]);
   const stamp = Date.now();
   const loaded = await Promise.allSettled([
     // The API allows 60 requests an hour, so fall back to the slower raw copy.
-    loadData(mode, `${LATEST_FORWARD}&ts=${stamp}`).catch(() =>
-      loadData(mode, `${RAW_FILES}docs/data/forward_paper.json`)
+    loadData(mode, `${latest}&ts=${stamp}`).catch(() =>
+      loadData(mode, `${RAW_FILES}docs/${DATA_FILES[mode]}`)
     ),
     loadData(mode, `${DATA_FILES[mode]}?ts=${stamp}`),
   ]);
@@ -223,15 +230,17 @@ async function loadResults(mode) {
 
 /** Return the bot's daily decisions, or an empty list if they cannot be read. */
 async function loadDecisions(mode) {
-  if (mode !== "forward_paper") return [];
+  const record = mode === "crypto_paper" ? CRYPTO_RECORD : mode === "forward_paper" ? DAILY_RECORD : null;
+  const rawName = mode === "crypto_paper" ? "run/crypto_state.json" : "run/forward_state.json";
+  if (!record) return [];
   try {
-    let response = await fetch(`${DAILY_RECORD}&ts=${Date.now()}`, {
+    let response = await fetch(`${record}&ts=${Date.now()}`, {
       cache: "no-cache",
       headers: { Accept: "application/vnd.github.raw" },
       signal: AbortSignal.timeout(6000),
     }).catch(() => null);
     if (!response?.ok) {
-      response = await fetch(`${RAW_FILES}run/forward_state.json`, {
+      response = await fetch(`${RAW_FILES}${rawName}`, {
         cache: "no-cache",
         signal: AbortSignal.timeout(6000),
       });
@@ -270,7 +279,9 @@ const isDemo = (data) => /\bdemo\b/i.test(data.strategy_version);
 // A snapshot can be exported again without new results, so judge by its last record.
 function isStale(data) {
   const last = data.equity[data.equity.length - 1];
-  if (data.mode !== "forward_paper" || data.status !== "active" || !last) return false;
+  if (data.status !== "active" || !last) return false;
+  if (data.mode === "crypto_paper") return Date.now() - parseDate(last.date) > 2 * 86400000;
+  if (data.mode !== "forward_paper") return false;
   return Date.now() - parseDate(last.date) > STALE_AFTER_DAYS * 86400000;
 }
 
@@ -485,12 +496,14 @@ function createChart(host, { label, series, domain, inverted, area, tickCount, f
   };
 }
 
+const equitySeries = [
+  { key: "strategy_equity", label: "Strategy", name: "strategy" },
+  { key: "benchmark_equity", label: "S&P 500", name: "benchmark" },
+];
+
 const equityChart = createChart($("equity-chart"), {
   label: "Strategy and S&P 500 equity",
-  series: [
-    { key: "strategy_equity", label: "Strategy", name: "strategy" },
-    { key: "benchmark_equity", label: "S&P 500", name: "benchmark" },
-  ],
+  series: equitySeries,
   domain(records) {
     const values = records.flatMap((record) => [record.strategy_equity, record.benchmark_equity]);
     const min = Math.min(...values);
@@ -600,7 +613,7 @@ function renderFills() {
       row.append(
         element("td", "", formatDate(fill.date)),
         element("td", "", fill.side === "buy" ? "Buy" : "Sell"),
-        element("td", "num", fill.shares.toLocaleString("en-US")),
+        element("td", "num", fill.shares.toLocaleString("en-US", { maximumFractionDigits: 8 })),
         element("td", "num", formatMoney(fill.fill_price))
       );
       return row;
@@ -610,17 +623,29 @@ function renderFills() {
 
 function fillsMessage() {
   if (!state.data) return "Unavailable";
-  if (state.data.status === "pending") return "0 fills. Day 1 starts Wednesday, Dec 30, 2026.";
+  if (state.data.status === "pending") {
+    return state.data.mode === "crypto_paper"
+      ? "0 fills. The Bitcoin run has not started yet."
+      : "0 fills. Day 1 starts Wednesday, Dec 30, 2026.";
+  }
   return state.data.trade_count === 0
     ? "The run is active, but no simulated orders have filled yet."
     : "Fill details are not included in this snapshot.";
 }
 
-// Returns are measured from the $10,000 start, so P&L is that same change in dollars.
+// SPY returns are measured from the $10,000 start. Bitcoin uses the crypto account's opening value.
 const STARTING_CASH = 10000;
 
+function startingCash(data = state.data) {
+  if (!data || data.mode !== "crypto_paper") return STARTING_CASH;
+  const last = data.equity[data.equity.length - 1];
+  if (!last || data.strategy_return_pct === null) return STARTING_CASH;
+  const factor = 1 + data.strategy_return_pct / 100;
+  return factor > 0 ? last.strategy_equity / factor : STARTING_CASH;
+}
+
 function profitLoss(equity) {
-  return equity - STARTING_CASH;
+  return equity - startingCash();
 }
 
 function renderProfitLoss(id, equity) {
@@ -637,7 +662,10 @@ function renderMetrics(data) {
   setText("m-strategy-note", pending ? waiting : "Simulated, full run");
   renderProfitLoss("m-strategy-pnl", last ? last.strategy_equity : null);
   renderPercent("m-benchmark", data.benchmark_return_pct);
-  setText("m-benchmark-note", pending ? waiting : "S&P 500 buy and hold, full run");
+  setText(
+    "m-benchmark-note",
+    pending ? waiting : data.mode === "crypto_paper" ? "Bitcoin buy and hold, full run" : "S&P 500 buy and hold, full run"
+  );
   renderProfitLoss("m-benchmark-pnl", last ? last.benchmark_equity : null);
 
   setText("m-drawdown", `${(data.max_drawdown_pct ?? 0).toFixed(2)}%`);
@@ -699,7 +727,7 @@ function buildDays(data, decisions) {
   const values = new Map(data.equity.map((record) => [record.date, record.strategy_equity]));
   const choices = new Map(decisions.map((decision) => [decision.session, decision]));
   const dates = [...new Set([...values.keys(), ...choices.keys()])].sort();
-  let previous = STARTING_CASH;
+  let previous = startingCash(data);
   return dates.map((date) => {
     const equity = values.get(date) ?? null;
     const change = equity === null ? null : equity - previous;
@@ -708,7 +736,10 @@ function buildDays(data, decisions) {
   });
 }
 
-const formatShares = (count) => `${count.toLocaleString("en-US")} SPY ${count === 1 ? "share" : "shares"}`;
+const formatShares = (count) =>
+  state.mode === "crypto_paper"
+    ? `${count.toLocaleString("en-US", { maximumFractionDigits: 8 })} BTC`
+    : `${count.toLocaleString("en-US")} SPY ${count === 1 ? "share" : "shares"}`;
 
 /** Describe in plain words what the bot checked and did on one day. */
 function describeDay(day, trades) {
@@ -721,31 +752,50 @@ function describeDay(day, trades) {
     lines.push("One-day test: the normal rule was paused so the bot could buy SPY and hold it until just before the market close.");
     if (!fills.some((fill) => fill.side === "buy")) lines.push("The buy order has not filled yet.");
   } else if (decision) {
-    lines.push(`Checked SPY's closing prices through ${formatDate(decision.signal_date)}.`);
+    const crypto = state.mode === "crypto_paper";
+    lines.push(
+      crypto
+        ? `Checked Bitcoin's completed daily closes through ${formatDate(decision.signal_date)}.`
+        : `Checked SPY's closing prices through ${formatDate(decision.signal_date)}.`
+    );
     if (decision.reason === "stale_data") {
       lines.push("The price data was out of date, so it did not trade.");
     } else if (decision.target === null) {
       lines.push("There was not enough price history to decide, so it did not trade.");
     } else {
       lines.push(
-        decision.target
-          ? "Trend is up: the 20-day average is above the 50-day average, so the plan is to hold SPY."
-          : "Trend is not up: the 20-day average is not above the 50-day average, so the plan is to hold cash."
+        crypto
+          ? decision.target
+            ? "The latest close is above the close 30 days earlier, so the plan is to hold Bitcoin."
+            : "The latest close is not above the close 30 days earlier, so the plan is to hold cash."
+          : decision.target
+            ? "Trend is up: the 20-day average is above the 50-day average, so the plan is to hold SPY."
+            : "Trend is not up: the 20-day average is not above the 50-day average, so the plan is to hold cash."
       );
       if (decision.action === "no_trade") {
         const reasons = {
           target_unchanged: "Already in the right position, so no trade was needed.",
           pending_order: "An earlier order was still open, so it did not place another.",
-          insufficient_cash: "There was not enough cash to buy one share, so it did not trade.",
+          insufficient_cash: crypto
+            ? "There was not enough cash to buy Bitcoin, so it did not trade."
+            : "There was not enough cash to buy one share, so it did not trade.",
         };
         lines.push(reasons[decision.reason] ?? "It did not trade.");
       } else if (!fills.some((fill) => fill.side === decision.action)) {
-        lines.push(`Placed a practice order to ${decision.action} ${formatShares(decision.shares)}. No fill is recorded yet.`);
+        lines.push(
+          crypto && decision.action === "buy"
+            ? `Placed a practice order to buy Bitcoin with ${formatMoney(decision.notional || 0)}. No fill is recorded yet.`
+            : `Placed a practice order to ${decision.action} ${formatShares(decision.shares)}. No fill is recorded yet.`
+        );
       }
     }
   }
   for (const fill of fills) {
-    lines.push(`${fill.side === "buy" ? "Bought" : "Sold"} ${formatShares(fill.shares)} at ${formatMoney(fill.fill_price)} each.`);
+    lines.push(
+      state.mode === "crypto_paper"
+        ? `${fill.side === "buy" ? "Bought" : "Sold"} ${formatShares(fill.shares)} at ${formatMoney(fill.fill_price)}.`
+        : `${fill.side === "buy" ? "Bought" : "Sold"} ${formatShares(fill.shares)} at ${formatMoney(fill.fill_price)} each.`
+    );
   }
   if (!decision) lines.push("The bot's decision record is not available for this day.");
 
@@ -796,20 +846,29 @@ function renderWaitingDay() {
   $("day-result").hidden = false;
   $("day-live").hidden = true;
   $("day-live").textContent = "";
-  $("day-title").textContent = "Waiting for Day 1 · Wed, Dec 30, 2026";
+  const crypto = state.mode === "crypto_paper";
+  $("day-title").textContent = crypto
+    ? "Waiting for Day 1"
+    : "Waiting for Day 1 · Wed, Dec 30, 2026";
   $("day-previous").disabled = true;
   $("day-next").disabled = true;
   setText("day-money", "$0.00");
   $("day-total").textContent = "Total since the start: $0.00. Account value: $0.00.";
   $("day-log").replaceChildren(
-    element("li", "", "The real countdown starts Wednesday, Dec 30, 2026."),
+    element(
+      "li",
+      "",
+      crypto
+        ? "The Bitcoin run starts after the new paper account and its keys are in place."
+        : "The real countdown starts Wednesday, Dec 30, 2026."
+    ),
     element("li", "", "No trades yet.")
   );
   $("day-checked").textContent = "";
 }
 
 function renderDayResult(data) {
-  if (data.mode !== "forward_paper") {
+  if (data.mode !== "forward_paper" && data.mode !== "crypto_paper") {
     hideDays();
     return;
   }
@@ -841,12 +900,20 @@ function renderData(data) {
   }
   if (isStale(data)) {
     notices.push({
-      text: `The latest result here is from ${formatDate(data.equity[data.equity.length - 1].date)}. Forward results are meant to update weekly, so newer results may be missing.`,
+      text:
+        data.mode === "crypto_paper"
+          ? `The latest Bitcoin result here is from ${formatDate(data.equity[data.equity.length - 1].date)}. This run is meant to update every day, so newer results may be missing.`
+          : `The latest result here is from ${formatDate(data.equity[data.equity.length - 1].date)}. Forward results are meant to update weekly, so newer results may be missing.`,
     });
   }
   if (data.mode === "forward_paper" && data.status === "pending") {
     notices.push({
       text: "The forward paper run has not started. Results will appear here after its first market session.",
+    });
+  }
+  if (data.mode === "crypto_paper" && data.status === "pending") {
+    notices.push({
+      text: "The Bitcoin paper run has not started. Results will appear here after the crypto account keys are set and the first daily session runs.",
     });
   }
   showNotices(notices);
@@ -879,22 +946,54 @@ function renderPlaceholder(text) {
   hideDays();
 }
 
+function applyCopy(mode) {
+  const crypto = mode === "crypto_paper";
+  document.body.classList.toggle("crypto", crypto);
+  document.title = crypto ? "Kestrel crypto ventures" : "Kestrel research dashboard";
+  $("intro").textContent = crypto
+    ? "This run follows Bitcoin only. It holds Bitcoin when the latest completed daily close is above the close 30 days earlier, and otherwise holds cash. It uses almost all of the paper cash, with no leverage. Every figure is simulated. Profit or loss is measured from the crypto account's starting value, and the comparison is buying and holding Bitcoin over the same period. A gain of $5,000 in one week is a target, not a result this rule has produced."
+    : "This bot follows one fund only: SPY, which tracks the S&P 500. It does not choose stocks. It holds SPY when the recent trend is up, and otherwise holds cash. Every figure is simulated. Profit or loss is measured from $10,000, and the comparison is buying and holding SPY over the same period.";
+  $("market-title").textContent = crypto ? "Bitcoin now" : "S&P 500 now";
+  $("benchmark-title").textContent = crypto ? "Bitcoin return" : "S&P 500 return";
+  $("benchmark-legend").textContent = crypto ? "Bitcoin (buy and hold)" : "S&P 500 (buy and hold SPY)";
+  $("benchmark-pnl-label").textContent = crypto ? "Bitcoin P&L" : "S&P 500 P&L";
+  $("chart-note").textContent = crypto
+    ? "The date range changes this chart only. All other figures cover the full run. Bitcoin buy and hold is the gray dashed line. With only one day, it is the ring around the orange strategy dot."
+    : "The date range changes this chart only. All other figures cover the full run. The S&P 500 is the gray dashed line. With only one day, it is the ring around the blue strategy dot.";
+  $("risk-note").textContent = crypto
+    ? "P&L is the profit or loss from the crypto account's starting value at the latest record. Excess return is the strategy return minus the Bitcoin buy-and-hold return, in percentage points (pp)."
+    : "P&L is the profit or loss from $10,000 at the latest record. Excess return is the strategy return minus the S&P 500 return, in percentage points (pp).";
+  $("shares-heading").textContent = crypto ? "Quantity" : "Shares";
+  $("method-strategy").textContent = crypto
+    ? "Hold Bitcoin when its latest completed daily close is above the close 30 days earlier. Otherwise hold cash. Buys use 98% of available cash. Bitcoin is fractional, and the run uses no leverage or shorts."
+    : "Hold SPY, an S&P 500 fund, when its average close over the last 20 trading days is above its average over the last 50. Otherwise hold cash. It buys whole shares only, with no leverage or shorting.";
+  $("method-forward-title").textContent = crypto ? "Crypto ventures" : "Forward paper";
+  $("method-forward").textContent = crypto
+    ? "Sends practice orders to a separate Alpaca paper account every day, including weekends, and reports that account's value and fills. The Bitcoin comparison starts with the same amount and holds Bitcoin from the first session's completed close."
+    : "Sends practice orders to an Alpaca paper account on open market days, and reports that account's value and fills. The S&P 500 comparison starts with the same amount, buys SPY at the last close before the run began, then holds it.";
+  $("method-limitations").textContent = crypto
+    ? "Every result is simulated, and no real money is traded. Bitcoin can fall sharply, and this rule can be fully invested during those falls. Past results do not predict future ones, and a $5,000 week is not something the historical record supports."
+    : "Every result is simulated, and no real money is traded. The backtest leaves out fees, slippage, dividends and interest for both the strategy and the S&P 500 comparison, so real results would differ. Past results do not predict future ones.";
+  equitySeries[1].label = crypto ? "Bitcoin" : "S&P 500";
+}
+
 async function showMode(mode) {
   const request = (state.request += 1);
   state.mode = mode;
   state.data = null;
   state.range = "all";
   state.showAll = false;
+  applyCopy(mode);
 
   for (const button of document.querySelectorAll("[data-mode]")) {
     button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
   }
   $("results").setAttribute("aria-busy", "true");
-  if (mode === "forward_paper") {
-    startSp500();
+  if (mode === "forward_paper" || mode === "crypto_paper") {
+    startMarket();
     startLiveAccount();
   } else {
-    stopSp500();
+    stopMarket();
     stopLiveAccount();
   }
   $("updated").textContent = "Loading";
@@ -923,19 +1022,27 @@ async function showMode(mode) {
   $("results").setAttribute("aria-busy", "false");
 }
 
-/* Live S&P 500 quote, Forward paper only. This is market data, not a bot result. */
+/* Live market quote for Forward paper and Crypto ventures. This is market data, not a bot result. */
 
 const SP500_REFRESH_MS = 60000;
 let sp500Timer = 0;
 
-function stopSp500() {
+function stopMarket() {
   clearInterval(sp500Timer);
   sp500Timer = 0;
   $("market").hidden = true;
 }
 
+function stopSp500() {
+  stopMarket();
+}
+
 const marketTime = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/New_York",
+  hour: "numeric",
+  minute: "2-digit",
+});
+const cryptoTime = new Intl.DateTimeFormat("en-US", {
   hour: "numeric",
   minute: "2-digit",
 });
@@ -944,7 +1051,15 @@ function drawSp500Chart(points, previousClose, rising) {
   const host = $("sp500-chart");
   host.replaceChildren();
   if (points.length < 2) {
-    host.append(element("p", "chart-empty", "Today's S&P 500 chart will appear when prices are available."));
+    host.append(
+      element(
+        "p",
+        "chart-empty",
+        state.mode === "crypto_paper"
+          ? "Today's Bitcoin chart will appear when prices are available."
+          : "Today's S&P 500 chart will appear when prices are available."
+      )
+    );
     return;
   }
   const width = host.clientWidth || 600;
@@ -968,7 +1083,7 @@ function drawSp500Chart(points, previousClose, rising) {
   const root = svg("svg", {
     viewBox: `0 0 ${width} ${height}`,
     role: "img",
-    "aria-label": "S&P 500 prices today",
+    "aria-label": state.mode === "crypto_paper" ? "Bitcoin prices today" : "S&P 500 prices today",
   });
 
   ticks.forEach((tick, index) => {
@@ -986,7 +1101,7 @@ function drawSp500Chart(points, previousClose, rising) {
       svg(
         "text",
         { x: x(index), y: height - 8, "text-anchor": anchor },
-        marketTime.format(new Date(points[index].time))
+        (state.mode === "crypto_paper" ? cryptoTime : marketTime).format(new Date(points[index].time))
       )
     );
   }
@@ -1017,35 +1132,45 @@ function renderSp500(quote) {
   $("sp500-status").textContent = `Updated ${formatTimestamp(quote.as_of)}`;
   $("sp500-note").textContent =
     `Previous close ${quote.previous_close.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}. ` +
-    "This is the live S&P 500 index, not the bot's result. The bot trades SPY, which tracks this index. The chart refreshes about once a minute.";
+    (state.mode === "crypto_paper"
+      ? "This is the live Bitcoin price, not the bot's result. The chart refreshes about once a minute."
+      : "This is the live S&P 500 index, not the bot's result. The bot trades SPY, which tracks this index. The chart refreshes about once a minute.");
   drawSp500Chart(quote.points || [], quote.previous_close, rising);
 }
 
-async function loadSp500() {
-  if (state.mode !== "forward_paper") return;
+async function loadMarket() {
+  const crypto = state.mode === "crypto_paper";
+  if (state.mode !== "forward_paper" && !crypto) return;
   $("market").hidden = false;
   try {
-    const response = await fetch("api/sp500", { cache: "no-store" });
+    const response = await fetch(crypto ? "api/btc" : "api/sp500", { cache: "no-store" });
     const quote = await response.json();
-    if (!response.ok) throw new Error(quote.error || "The S&P 500 quote could not be loaded.");
-    if (state.mode !== "forward_paper") return;
+    if (!response.ok) throw new Error(quote.error || "The market quote could not be loaded.");
+    if (state.mode !== "forward_paper" && state.mode !== "crypto_paper") return;
     renderSp500(quote);
   } catch {
-    if (state.mode !== "forward_paper") return;
+    if (state.mode !== "forward_paper" && state.mode !== "crypto_paper") return;
     setText("sp500-price", "Unavailable", "unavailable");
     setText("sp500-change", "");
     $("sp500-status").textContent = "Quote unavailable";
-    $("sp500-note").textContent =
-      "The live S&P 500 quote could not be loaded. The bot results below are unchanged.";
-    $("sp500-chart").replaceChildren(element("p", "chart-empty", "Today's S&P 500 chart is unavailable."));
+    $("sp500-note").textContent = crypto
+      ? "The live Bitcoin quote could not be loaded. The bot results below are unchanged."
+      : "The live S&P 500 quote could not be loaded. The bot results below are unchanged.";
+    $("sp500-chart").replaceChildren(
+      element(
+        "p",
+        "chart-empty",
+        crypto ? "Today's Bitcoin chart is unavailable." : "Today's S&P 500 chart is unavailable."
+      )
+    );
   }
 }
 
-function startSp500() {
-  stopSp500();
-  if (state.mode !== "forward_paper") return;
-  loadSp500();
-  sp500Timer = setInterval(loadSp500, SP500_REFRESH_MS);
+function startMarket() {
+  stopMarket();
+  if (state.mode !== "forward_paper" && state.mode !== "crypto_paper") return;
+  loadMarket();
+  sp500Timer = setInterval(loadMarket, SP500_REFRESH_MS);
 }
 
 /* Live paper-account value, Forward paper only. Display only; the saved record is unchanged. */
@@ -1070,7 +1195,7 @@ function viewingLatestDay() {
 
 function applyLiveAccount() {
   const liveLine = $("day-live");
-  if (state.mode !== "forward_paper" || !state.data || state.data.status !== "active") {
+  if ((state.mode !== "forward_paper" && state.mode !== "crypto_paper") || !state.data || state.data.status !== "active") {
     liveLine.hidden = true;
     return;
   }
@@ -1086,7 +1211,7 @@ function applyLiveAccount() {
 
   const equity = liveAccount.equity;
   const pnl = profitLoss(equity);
-  const pct = (equity / STARTING_CASH - 1) * 100;
+  const pct = (equity / startingCash() - 1) * 100;
   renderPercent("m-strategy", pct);
   renderProfitLoss("m-strategy-pnl", equity);
   setText("r-strategy-pnl", formatSignedMoney(pnl), toneOf(pnl));
@@ -1100,7 +1225,7 @@ function applyLiveAccount() {
     return;
   }
 
-  const prior = state.dayIndex === 0 ? STARTING_CASH : state.days[state.dayIndex - 1].equity ?? STARTING_CASH;
+  const prior = state.dayIndex === 0 ? startingCash() : state.days[state.dayIndex - 1].equity ?? startingCash();
   const change = equity - prior;
   setText("day-money", `The bot ${moneyResult(change)} this day.`, toneOf(change));
   $("day-total").textContent =
@@ -1120,12 +1245,13 @@ function applyLiveAccount() {
 }
 
 async function loadLiveAccount() {
-  if (state.mode !== "forward_paper" || document.hidden) return;
+  const crypto = state.mode === "crypto_paper";
+  if ((state.mode !== "forward_paper" && !crypto) || document.hidden) return;
   try {
-    const response = await fetch("api/account", { cache: "no-store" });
+    const response = await fetch(crypto ? "api/crypto-account" : "api/account", { cache: "no-store" });
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || "The paper account could not be loaded.");
-    if (state.mode !== "forward_paper") return;
+    if (state.mode !== "forward_paper" && state.mode !== "crypto_paper") return;
     if (!(payload.equity > 0) || !Number.isFinite(payload.shares)) {
       throw new Error("The paper account value could not be read.");
     }
@@ -1133,7 +1259,7 @@ async function loadLiveAccount() {
     liveAccountFailed = false;
     applyLiveAccount();
   } catch {
-    if (state.mode !== "forward_paper") return;
+    if (state.mode !== "forward_paper" && state.mode !== "crypto_paper") return;
     if (!liveAccount) liveAccountFailed = true;
     applyLiveAccount();
   }
@@ -1141,13 +1267,13 @@ async function loadLiveAccount() {
 
 function startLiveAccount() {
   stopLiveAccount();
-  if (state.mode !== "forward_paper") return;
+  if (state.mode !== "forward_paper" && state.mode !== "crypto_paper") return;
   loadLiveAccount();
   accountTimer = setInterval(loadLiveAccount, ACCOUNT_REFRESH_MS);
 }
 
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && state.mode === "forward_paper") loadLiveAccount();
+  if (!document.hidden && (state.mode === "forward_paper" || state.mode === "crypto_paper")) loadLiveAccount();
 });
 
 /* Page setup */

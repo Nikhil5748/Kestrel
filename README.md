@@ -29,15 +29,16 @@ no account, and it never places an order. Press Control+C in the terminal window
 - `fetch_spy.py`: fetch SPY daily bars into `data/spy_daily.csv` plus a metadata file.
 - `paper.py`: Alpaca paper-only checks and idempotent order placement.
 - `forward.py`: forward paper session runner, state file, and snapshot export.
+- `crypto.py` and `crypto_strategy.py`: Bitcoin paper run for the separate Crypto ventures account.
 - `weekly.py`: build a weekly results entry from a snapshot JSON.
 - `sample_data/spy_sample.csv`: synthetic demo data.
 - `tests/`: unit tests.
 - `METHODOLOGY.md`: evaluation and forward-run assumptions.
 - `CONTRIBUTING.md`: contributor rules and three bounded issues.
 - `WEEKLY_RESULTS.md`: weekly snapshot entry template and ownership.
-- `vercel.json`, `api/sp500.js`, `api/account.js`, `api/daily.js`, and `api/close.js`: public dashboard deploy, the live quotes, and the starters for the morning run and the close mark.
-- `run/forward_state.json`: sanitized forward-run state used by the cloud daily job.
-- `.github/workflows/daily.yml` and `.github/workflows/close.yml`: weekday paper run and the after-close comparison mark, with no local computer needed.
+- `vercel.json`, `api/sp500.js`, `api/btc.js`, `api/account.js`, `api/crypto-account.js`, `api/daily.js`, `api/close.js`, and `api/crypto.js`: public dashboard deploy, the live quotes, and the starters for the morning run, the close mark, and the Bitcoin session.
+- `run/forward_state.json` and `run/crypto_state.json`: sanitized paper-run state used by the cloud jobs.
+- `.github/workflows/daily.yml`, `.github/workflows/close.yml`, and `.github/workflows/crypto.yml`: weekday paper run, the after-close comparison mark, and the daily Bitcoin session, with no local computer needed.
 - `data/`: local private working files (gitignored; not committed).
 
 ## Dashboard
@@ -115,6 +116,8 @@ export or local untracked file:
 ```bash
 export ALPACA_API_KEY_ID=your-paper-key-id
 export ALPACA_API_SECRET_KEY=your-paper-secret-key
+export ALPACA_CRYPTO_API_KEY_ID=your-crypto-paper-key-id
+export ALPACA_CRYPTO_API_SECRET_KEY=your-crypto-paper-secret-key
 ```
 
 The code forces the Alpaca paper endpoint (`https://paper-api.alpaca.markets`). It never
@@ -205,6 +208,23 @@ benchmark return 71.41%, max drawdown 22.01%. Sanitized export:
 
 Smoke-test paper buys and sells outside the tracked experiment, or reset the paper account
 to a clean baseline before starting the tracked run. Never use live trading keys.
+
+## Crypto ventures
+
+`crypto.py` runs a separate Bitcoin paper experiment. It uses `ALPACA_CRYPTO_API_KEY_ID` and
+`ALPACA_CRYPTO_API_SECRET_KEY`, never the SPY keys. The rule, version `btc1`, holds Bitcoin
+when the latest completed daily close is above the close 30 days earlier, and otherwise
+holds cash. A buy uses 98% of cash. The comparison buys and holds Bitcoin from the first
+session. Until those keys are set, the daily job sends no order and the dashboard stays
+pending. A gain of $5,000 in one week is a target, not a result this rule has produced.
+
+```bash
+python crypto.py
+python crypto.py --execute
+```
+
+`python crypto.py` is a dry run and sends no order. Do not run `--execute` by hand for the
+tracked run. The GitHub job does that every day.
 
 ## Weekly snapshots and release
 

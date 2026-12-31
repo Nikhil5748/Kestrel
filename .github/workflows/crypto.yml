@@ -1,0 +1,48 @@
+name: Crypto paper run
+
+on:
+  schedule:
+    # Bitcoin trades every day. 00:20 UTC is after the daily close used by the rule.
+    - cron: "20 0 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: kestrel-crypto
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run the Bitcoin paper session
+        env:
+          ALPACA_CRYPTO_API_KEY_ID: ${{ secrets.ALPACA_CRYPTO_API_KEY_ID }}
+          ALPACA_CRYPTO_API_SECRET_KEY: ${{ secrets.ALPACA_CRYPTO_API_SECRET_KEY }}
+        run: python -B crypto.py --execute
+
+      - name: Publish the sanitized snapshot
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add run/crypto_state.json docs/data/crypto_paper.json
+          if git diff --cached --quiet; then
+            echo "No dashboard change to publish."
+            exit 0
+          fi
+          git commit -m "Publish the latest crypto paper result"
+          git pull --rebase origin main
+          git push origin HEAD:main

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "mode": "crypto_paper",
+  "status": "pending",
+  "strategy_version": "btc1",
+  "start_date": null,
+  "updated_at": null,
+  "strategy_return_pct": null,
+  "benchmark_return_pct": null,
+  "max_drawdown_pct": null,
+  "trade_count": 0,
+  "equity": [],
+  "trades": []
+}

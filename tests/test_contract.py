@@ -47,6 +47,9 @@ class SnapshotTests(unittest.TestCase):
         )
         contract.validate_snapshot(data)
 
+    def test_crypto_paper_mode_is_accepted(self):
+        contract.validate_snapshot(contract.pending_snapshot(contract.MODE_CRYPTO, "btc1"))
+
     def test_pending_snapshot_has_null_metrics_and_empty_series(self):
         data = contract.pending_snapshot(contract.MODE_FORWARD, "v1")
         self.assertEqual(data["status"], "pending")

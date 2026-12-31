@@ -1,0 +1,294 @@
+"""Paper-only Bitcoin runner for the Crypto ventures account.
+
+Credentials come from the environment:
+
+  ALPACA_CRYPTO_API_KEY_ID
+  ALPACA_CRYPTO_API_SECRET_KEY
+
+The SPY paper keys are not used. Orders go only to the Alpaca paper endpoint.
+This module never prints credential values.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import date, datetime, timezone
+from decimal import ROUND_DOWN, Decimal, InvalidOperation
+from pathlib import Path
+from typing import Any
+
+import contract
+import paper
+from crypto_strategy import LOOKBACK_DAYS, STRATEGY_VERSION, target_position
+
+SYMBOL = "BTC/USD"
+POSITION_SYMBOLS = {"BTCUSD", "BTC/USD", "BTC"}
+KEY_ENV = "ALPACA_CRYPTO_API_KEY_ID"
+SECRET_ENV = "ALPACA_CRYPTO_API_SECRET_KEY"
+CASH_BUFFER = Decimal("0.98")
+MIN_NOTIONAL = Decimal("1")
+BTC_STEP = Decimal("0.0001")
+FILL_CHECKS = 5
+FILL_CHECK_DELAY = 2
+CHART_URL = (
+    "https://query2.finance.yahoo.com/v8/finance/chart/BTC-USD?interval=1d&range=1y"
+)
+
+
+@dataclass
+class CryptoState:
+    strategy_version: str = STRATEGY_VERSION
+    start_date: str | None = None
+    opening_equity: float | None = None
+    benchmark_qty: float = 0.0
+    benchmark_cash: float = 0.0
+    last_session: str | None = None
+    equity: list[dict[str, Any]] = field(default_factory=list)
+    recorded_fills: dict[str, dict[str, Any]] = field(default_factory=dict)
+    decisions: list[dict[str, Any]] = field(default_factory=list)
+
+
+def pending_snapshot() -> dict[str, Any]:
+    return contract.pending_snapshot(contract.MODE_CRYPTO, STRATEGY_VERSION)
+
+
+def load_state(path: Path) -> CryptoState:
+    if not path.exists():
+        return CryptoState()
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    return CryptoState(
+        strategy_version=raw.get("strategy_version", STRATEGY_VERSION),
+        start_date=raw.get("start_date"),
+        opening_equity=raw.get("opening_equity"),
+        benchmark_qty=float(raw.get("benchmark_qty") or 0),
+        benchmark_cash=float(raw.get("benchmark_cash") or 0),
+        last_session=raw.get("last_session"),
+        equity=list(raw.get("equity") or []),
+        recorded_fills=dict(raw.get("recorded_fills") or {}),
+        decisions=list(raw.get("decisions") or []),
+    )
+
+
+def save_state(path: Path, state: CryptoState) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(state.__dict__, indent=2) + "\n", encoding="utf-8")
+
+
+def build_snapshot(state: CryptoState) -> dict[str, Any]:
+    if state.start_date is None or state.opening_equity is None or not state.equity:
+        return pending_snapshot()
+    opening = Decimal(str(state.opening_equity))
+    latest = state.equity[-1]
+    strategy_return = (Decimal(str(latest["strategy_equity"])) - opening) / opening * Decimal("100")
+    benchmark_return = (Decimal(str(latest["benchmark_equity"])) - opening) / opening * Decimal("100")
+    drawdown = contract.max_drawdown_pct([item["strategy_equity"] for item in state.equity])
+    trades = sorted(state.recorded_fills.values(), key=lambda item: (item["date"], item["side"]))
+    return contract.snapshot(
+        mode=contract.MODE_CRYPTO,
+        status=contract.STATUS_ACTIVE,
+        strategy_version=state.strategy_version,
+        start_date=state.start_date,
+        strategy_return_pct=strategy_return,
+        benchmark_return_pct=benchmark_return,
+        max_drawdown_pct=drawdown,
+        equity=list(state.equity),
+        trades=trades,
+    )
+
+
+def crypto_client() -> paper.AlpacaPaperClient:
+    key = os.environ.get(KEY_ENV, "").strip()
+    secret = os.environ.get(SECRET_ENV, "").strip()
+    if not key or not secret:
+        raise paper.BrokerError(f"missing crypto paper credentials: set {KEY_ENV} and {SECRET_ENV}")
+    return paper.AlpacaPaperClient(key, secret)
+
+
+def fetch_closes(now: datetime | None = None) -> list[tuple[date, Decimal]]:
+    """Return completed BTC-USD daily closes, oldest first. Today's unfinished bar is dropped."""
+    now = datetime.now(timezone.utc) if now is None else now
+    request = urllib.request.Request(CHART_URL, headers={"User-Agent": "Mozilla/5.0 (Kestrel crypto)"})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        result = payload["chart"]["result"][0]
+        stamps = result["timestamp"]
+        closes = result["indicators"]["quote"][0]["close"]
+    except (urllib.error.URLError, TimeoutError, OSError, KeyError, IndexError, TypeError, json.JSONDecodeError) as error:
+        raise paper.BrokerError(f"cannot read Bitcoin prices: {error}") from error
+    cutoff = now.astimezone(timezone.utc).date()
+    bars: list[tuple[date, Decimal]] = []
+    for stamp, close in zip(stamps, closes):
+        if close is None:
+            continue
+        day = datetime.fromtimestamp(int(stamp), tz=timezone.utc).date()
+        if day >= cutoff:
+            continue
+        price = Decimal(str(close))
+        if price > 0:
+            bars.append((day, price))
+    bars.sort(key=lambda item: item[0])
+    if len(bars) <= LOOKBACK_DAYS:
+        raise paper.BrokerError("not enough completed Bitcoin closes to decide")
+    return bars
+
+
+def position_qty(positions: list[dict[str, Any]]) -> Decimal:
+    total = Decimal("0")
+    for position in positions:
+        symbol = str(position.get("symbol", "")).upper().replace("/", "")
+        if symbol not in {"BTCUSD", "BTC"}:
+            continue
+        try:
+            total += Decimal(str(position.get("qty", "0")))
+        except (InvalidOperation, ValueError):
+            continue
+    return total
+
+
+def floor_qty(qty: Decimal) -> Decimal:
+    return (qty / BTC_STEP).to_integral_value(rounding=ROUND_DOWN) * BTC_STEP
+
+
+def run_crypto(
+    client: Any,
+    closes: list[tuple[date, Decimal]],
+    state: CryptoState,
+    *,
+    session: date,
+    sleep: Callable[[float], Any] = time.sleep,
+) -> tuple[dict[str, Any], CryptoState, list[str]]:
+    lines: list[str] = []
+    prices = [float(price) for _, price in closes]
+    signal_day, signal_close = closes[-1]
+    target = target_position(prices)
+    held = position_qty(client.get_positions())
+    account = client.get_account()
+    lines.append(f"session {session.isoformat()} signal {signal_day.isoformat()} target {target} held {held}")
+
+    order_id = None
+    action = "no_trade"
+    reason = "target_unchanged"
+    qty = Decimal("0")
+    if target is None:
+        reason = "no_signal"
+    elif target and held <= 0:
+        cash = Decimal(str(account.get("cash", "0")))
+        notional = (cash * CASH_BUFFER).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+        if notional >= MIN_NOTIONAL:
+            action = "buy"
+            reason = "target_long"
+            qty = notional
+        else:
+            reason = "insufficient_cash"
+    elif not target and held >= BTC_STEP:
+        action = "sell"
+        reason = "target_flat"
+        qty = floor_qty(held)
+
+    if action in ("buy", "sell"):
+        order_id = paper.stable_client_order_id(STRATEGY_VERSION, "BTCUSD", session, action)
+        existing = client.get_order_by_client_order_id(order_id)
+        if existing is None:
+            payload = {
+                "symbol": SYMBOL,
+                "side": action,
+                "type": "market",
+                "time_in_force": "gtc",
+                "client_order_id": order_id,
+            }
+            if action == "buy":
+                payload["notional"] = str(qty)
+            else:
+                payload["qty"] = str(qty)
+            client.submit_order(payload)
+            lines.append(f"submitted {action} {qty}")
+        else:
+            lines.append(f"reused {action} order")
+        filled = client.get_order_by_client_order_id(order_id)
+        for check in range(FILL_CHECKS):
+            if filled and filled.get("status") in paper.FINISHED_STATUSES:
+                break
+            if check:
+                sleep(FILL_CHECK_DELAY)
+            filled = client.get_order_by_client_order_id(order_id)
+        record = paper.filled_trade_record(filled or {})
+        if record is not None:
+            state.recorded_fills[order_id] = record
+            lines.append(f"filled {record['side']} {record['shares']} @ {record['fill_price']}")
+
+    state.decisions = [item for item in state.decisions if item.get("session") != session.isoformat()]
+    state.decisions.append(
+        {
+            "session": session.isoformat(),
+            "signal_date": signal_day.isoformat(),
+            "target": target,
+            "action": action,
+            "shares": 0.0 if action == "buy" else float(qty),
+            "notional": float(qty) if action == "buy" else None,
+            "reason": reason,
+            "client_order_id": order_id,
+        }
+    )
+    state.decisions.sort(key=lambda item: item["session"])
+
+    equity = Decimal(str(client.get_account().get("equity")))
+    if state.start_date is None:
+        state.start_date = session.isoformat()
+        state.opening_equity = float(equity)
+        price = signal_close
+        opening = equity
+        state.benchmark_qty = float(opening / price)
+        state.benchmark_cash = 0.0
+        lines.append(f"crypto run started equity={state.opening_equity}")
+    benchmark = Decimal(str(state.benchmark_cash)) + Decimal(str(state.benchmark_qty)) * signal_close
+    record = contract.equity_record(session, equity, benchmark)
+    state.equity = [item for item in state.equity if item["date"] != session.isoformat()]
+    state.equity.append(record)
+    state.equity.sort(key=lambda item: item["date"])
+    state.last_session = session.isoformat()
+    return build_snapshot(state), state, lines
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Run the Bitcoin paper session.")
+    parser.add_argument("--state", type=Path, default=Path("run/crypto_state.json"))
+    parser.add_argument("--export", type=Path, default=Path("docs/data/crypto_paper.json"))
+    parser.add_argument("--execute", action="store_true")
+    args = parser.parse_args(argv)
+    if not args.execute:
+        print("dry-run: no crypto order sent")
+        return 0
+    if not os.environ.get(KEY_ENV, "").strip() or not os.environ.get(SECRET_ENV, "").strip():
+        print("crypto paper keys are not set yet; no order sent")
+        return 0
+    try:
+        state = load_state(args.state)
+        closes = fetch_closes()
+        session = datetime.now(timezone.utc).date()
+        if state.last_session == session.isoformat():
+            snapshot = build_snapshot(state)
+            contract.write_snapshot(args.export, snapshot)
+            print("crypto session already recorded today")
+            return 0
+        snapshot, state, lines = run_crypto(crypto_client(), closes, state, session=session)
+        for line in lines:
+            print(line)
+        save_state(args.state, state)
+        contract.write_snapshot(args.export, snapshot)
+    except (paper.BrokerError, TimeoutError, ValueError, OSError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

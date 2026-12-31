@@ -1,0 +1,11 @@
+{
+  "strategy_version": "btc1",
+  "start_date": null,
+  "opening_equity": null,
+  "benchmark_qty": 0.0,
+  "benchmark_cash": 0.0,
+  "last_session": null,
+  "equity": [],
+  "recorded_fills": {},
+  "decisions": []
+}
