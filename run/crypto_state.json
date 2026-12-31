@@ -1,16 +1,16 @@
 {
-  "strategy_version": "btc2",
+  "strategy_version": "btc3",
   "start_date": "2026-12-31",
   "opening_equity": 10000.0,
   "benchmark_qty": 0.20818986395117686,
   "benchmark_cash": 0.0,
   "last_session": "2026-12-31",
-  "last_slot": "2026-12-31T0615",
+  "last_slot": "2026-12-31T0625",
   "equity": [
     {
       "date": "2026-12-31",
       "strategy_equity": 9924.66,
-      "benchmark_equity": 10672.78
+      "benchmark_equity": 10398.65
     }
   ],
   "recorded_fills": {
@@ -30,13 +30,13 @@
   "decisions": [
     {
       "session": "2026-12-31",
-      "signal_date": "2026-12-31",
+      "signal_date": "2026-12-30",
       "target": false,
-      "action": "sell",
-      "shares": 0.1871,
+      "action": "no_trade",
+      "shares": 0.0,
       "notional": null,
-      "reason": "target_flat",
-      "client_order_id": "kestrel-btc2-BTCUSD-2026-12-31T0615-sell"
+      "reason": "target_unchanged",
+      "client_order_id": null
     }
   ]
 }
