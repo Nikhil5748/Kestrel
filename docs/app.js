@@ -1095,7 +1095,8 @@ async function showMode(mode) {
 /* Live market quote for Forward paper and Crypto ventures. This is market data, not a bot result. */
 
 const SP500_REFRESH_MS = 60000;
-const CRYPTO_REFRESH_MS = 2000;
+const CRYPTO_REFRESH_MS = 1000;
+let liveBtcPrice = null;
 let sp500Timer = 0;
 
 function stopMarket() {
@@ -1219,6 +1220,10 @@ async function loadMarket() {
     if (!response.ok) throw new Error(quote.error || "The market quote could not be loaded.");
     if (state.mode !== "forward_paper" && state.mode !== "crypto_paper") return;
     renderSp500(quote);
+    if (crypto && quote.price > 0) {
+      liveBtcPrice = quote.price;
+      applyLiveAccount();
+    }
   } catch {
     if (state.mode !== "forward_paper" && state.mode !== "crypto_paper") return;
     setText("sp500-price", "Unavailable", "unavailable");
@@ -1247,8 +1252,22 @@ function startMarket() {
 /* Live paper-account value, Forward paper only. Display only; the saved record is unchanged. */
 
 const ACCOUNT_REFRESH_MS = 2000;
+const CRYPTO_ACCOUNT_REFRESH_MS = 1000;
 let accountTimer = 0;
 let liveAccount = null;
+
+function liveMarkedEquity() {
+  if (!liveAccount) return null;
+  if (
+    state.mode === "crypto_paper" &&
+    liveBtcPrice > 0 &&
+    Number.isFinite(liveAccount.cash) &&
+    Number.isFinite(liveAccount.shares)
+  ) {
+    return Math.round((liveAccount.cash + liveAccount.shares * liveBtcPrice) * 100) / 100;
+  }
+  return liveAccount.equity;
+}
 let liveAccountFailed = false;
 let liveFillStamp = "";
 
@@ -1282,7 +1301,7 @@ function applyLiveAccount() {
     return;
   }
 
-  const equity = liveAccount.equity;
+  const equity = liveMarkedEquity();
   const pnl = profitLoss(equity);
   const pct = (equity / startingCash() - 1) * 100;
   renderPercent("m-strategy", pct);
@@ -1322,8 +1341,9 @@ function applyLiveAccount() {
   }
 
   liveLine.hidden = false;
+  const mark = state.mode === "crypto_paper" && liveBtcPrice > 0 ? liveBtcPrice : liveAccount.price;
   const held = liveAccount.shares > 0
-    ? `Holding ${formatShares(liveAccount.shares)}${liveAccount.price ? ` at ${formatMoney(liveAccount.price)}` : ""}.`
+    ? `Holding ${formatShares(liveAccount.shares)}${mark ? ` at ${formatMoney(mark)}` : ""}.`
     : "Holding cash only.";
   liveLine.textContent =
     `Live paper account: ${formatMoney(equity)}. ${held} Updated ${localTime.format(new Date(liveAccount.as_of))} (your time).`;
@@ -1357,7 +1377,10 @@ function startLiveAccount() {
   stopLiveAccount();
   if (state.mode !== "forward_paper" && state.mode !== "crypto_paper") return;
   loadLiveAccount();
-  accountTimer = setInterval(loadLiveAccount, ACCOUNT_REFRESH_MS);
+  accountTimer = setInterval(
+    loadLiveAccount,
+    state.mode === "crypto_paper" ? CRYPTO_ACCOUNT_REFRESH_MS : ACCOUNT_REFRESH_MS
+  );
 }
 
 document.addEventListener("visibilitychange", () => {
