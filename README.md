@@ -36,7 +36,7 @@ no account, and it never places an order. Press Control+C in the terminal window
 - `METHODOLOGY.md`: evaluation and forward-run assumptions.
 - `CONTRIBUTING.md`: contributor rules and three bounded issues.
 - `WEEKLY_RESULTS.md`: weekly snapshot entry template and ownership.
-- `vercel.json`, `api/sp500.js`, `api/btc.js`, `api/account.js`, `api/crypto-account.js`, `api/daily.js`, `api/close.js`, and `api/crypto.js`: public dashboard deploy, the live quotes, and the starters for the morning run, the close mark, and the Bitcoin session.
+- `vercel.json`, `api/sp500.js`, `api/btc.js`, `api/account.js`, `api/crypto-account.js`, `api/crypto-status.js`, `api/daily.js`, `api/close.js`, and `api/crypto.js`: public dashboard deploy, the live quotes, the latest Bitcoin paper result, and the starters for the morning run, the close mark, and the Bitcoin session.
 - `run/forward_state.json` and `run/crypto_state.json`: sanitized paper-run state used by the cloud jobs.
 - `.github/workflows/daily.yml`, `.github/workflows/close.yml`, and `.github/workflows/crypto.yml`: weekday paper run, the after-close comparison mark, and the daily Bitcoin session, with no local computer needed.
 - `data/`: local private working files (gitignored; not committed).

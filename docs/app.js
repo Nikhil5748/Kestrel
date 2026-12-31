@@ -212,7 +212,26 @@ async function loadData(mode, path) {
 }
 
 /** Prefer the newest published result from GitHub or the copy beside this page. */
+async function loadCryptoStatus() {
+  const response = await fetch(`api/crypto-status?ts=${Date.now()}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(8000),
+  });
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.error || "The latest crypto result could not be loaded.");
+  const problem = findProblem(payload.snapshot, "crypto_paper");
+  if (problem) throw new Error(`The latest crypto result does not match the contract: ${problem}.`);
+  return payload;
+}
+
 async function loadResults(mode) {
+  if (mode === "crypto_paper") {
+    try {
+      return (await loadCryptoStatus()).snapshot;
+    } catch {
+      // Fall back to the published files if the live status route is unavailable.
+    }
+  }
   const latest = mode === "crypto_paper" ? LATEST_CRYPTO : mode === "forward_paper" ? LATEST_FORWARD : null;
   if (!latest) return loadData(mode, DATA_FILES[mode]);
   const stamp = Date.now();
@@ -247,7 +266,15 @@ async function loadDecisions(mode) {
       : [];
   };
   const sources = [];
-  if (mode === "crypto_paper") sources.push(() => read(`data/crypto_record.json?ts=${Date.now()}`));
+  if (mode === "crypto_paper") {
+    sources.push(async () => {
+      const payload = await loadCryptoStatus();
+      return Array.isArray(payload.decisions)
+        ? payload.decisions.filter((item) => item && isDate(item.session) && isDate(item.signal_date))
+        : [];
+    });
+    sources.push(() => read(`data/crypto_record.json?ts=${Date.now()}`));
+  }
   sources.push(() =>
     read(`${record}&ts=${Date.now()}`, { Accept: "application/vnd.github.raw" }).catch(() =>
       read(`${RAW_FILES}${rawName}?ts=${Date.now()}`)

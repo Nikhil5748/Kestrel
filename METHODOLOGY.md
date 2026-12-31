@@ -123,7 +123,8 @@ baseline before starting the tracked forward run.
   A buy uses 98% of cash as notional. A sell sells the held quantity, floored to 0.0001 BTC.
 - **Benchmark:** buy and hold Bitcoin. It starts with the opening paper equity on the first
   session and is marked at that session's completed close.
-- **Schedule:** every 5 minutes. GitHub Actions records the sanitized snapshot in
+- **Schedule:** every 5 minutes. Each finished check starts the next one, because the
+  GitHub schedule can be delayed or skipped. GitHub Actions records the sanitized snapshot in
   `docs/data/crypto_paper.json`.
 - **Rule change:** Day 1 started on `btc1`, the 30-day daily rule, and stayed in cash. At
   the owner's request the run then bought Bitcoin and switched to `btc2`, a 5-minute rule.

@@ -12,6 +12,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   paper:
@@ -46,3 +47,20 @@ jobs:
           git commit -m "Publish the latest crypto paper result"
           git pull --rebase origin main
           git push origin HEAD:main
+
+      - name: Start the next 5-minute check
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          active=$(gh run list --workflow=crypto.yml --limit 20 --json databaseId,status \
+            --jq --arg id "$GITHUB_RUN_ID" '[.[] | select((.databaseId|tostring) != $id and (.status=="queued" or .status=="in_progress" or .status=="waiting" or .status=="pending" or .status=="requested"))] | length')
+          if [ "$active" -gt 0 ]; then
+            echo "Another crypto check is already queued."
+            exit 0
+          fi
+          now=$(date -u +%s)
+          next=$(( (now / 300 + 1) * 300 + 20 ))
+          sleep $(( next - now ))
+          gh workflow run crypto.yml --ref main

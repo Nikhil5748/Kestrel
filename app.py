@@ -315,6 +315,9 @@ class QuietHandler(SimpleHTTPRequestHandler):
         if path == "/api/crypto-account":
             self.send_account(live_crypto_account)
             return
+        if path == "/api/crypto-status":
+            self.send_crypto_status()
+            return
         super().do_GET()
 
     def send_quote(self, loader) -> None:
@@ -323,6 +326,25 @@ class QuietHandler(SimpleHTTPRequestHandler):
             status = 200
         except QuoteError as error:
             body = json.dumps({"error": str(error)}).encode("utf-8")
+            status = 502
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def send_crypto_status(self) -> None:
+        try:
+            snapshot = json.loads((ROOT / "docs" / "data" / "crypto_paper.json").read_text(encoding="utf-8"))
+            record = json.loads((ROOT / "docs" / "data" / "crypto_record.json").read_text(encoding="utf-8"))
+            decisions = record.get("decisions") if isinstance(record, dict) else []
+            body = json.dumps({"snapshot": snapshot, "decisions": decisions if isinstance(decisions, list) else []}).encode(
+                "utf-8"
+            )
+            status = 200
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+            body = json.dumps({"error": f"cannot read the latest crypto result: {error}"}).encode("utf-8")
             status = 502
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
