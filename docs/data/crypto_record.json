@@ -5,12 +5,12 @@
   "benchmark_qty": 0.20818986395117686,
   "benchmark_cash": 0.0,
   "last_session": "2026-12-31",
-  "last_slot": "2026-12-31T1120",
+  "last_slot": "2026-12-31T1125",
   "equity": [
     {
       "date": "2026-12-31",
       "strategy_equity": 9924.65,
-      "benchmark_equity": 10628.76
+      "benchmark_equity": 10623.44
     }
   ],
   "recorded_fills": {
