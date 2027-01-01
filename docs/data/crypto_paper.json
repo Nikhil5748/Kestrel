@@ -4,7 +4,7 @@
   "status": "active",
   "strategy_version": "btc3",
   "start_date": "2026-12-31",
-  "updated_at": "2027-01-01T00:45:28Z",
+  "updated_at": "2027-01-01T00:50:28Z",
   "strategy_return_pct": -3.2678,
   "benchmark_return_pct": 2.6704,
   "max_drawdown_pct": 0.0001,
