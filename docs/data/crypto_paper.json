@@ -4,11 +4,11 @@
   "status": "active",
   "strategy_version": "aggressive",
   "start_date": "2026-12-31",
-  "updated_at": "2027-01-01T17:40:32Z",
-  "strategy_return_pct": -55.9413,
-  "benchmark_return_pct": 2.4518,
-  "max_drawdown_pct": 54.453,
-  "trade_count": 331,
+  "updated_at": "2027-01-01T17:45:30Z",
+  "strategy_return_pct": -56.0359,
+  "benchmark_return_pct": 2.4538,
+  "max_drawdown_pct": 54.5508,
+  "trade_count": 332,
   "equity": [
     {
       "date": "2026-12-31",
@@ -17,8 +17,8 @@
     },
     {
       "date": "2027-01-01",
-      "strategy_equity": 4405.87,
-      "benchmark_equity": 10245.18
+      "strategy_equity": 4396.41,
+      "benchmark_equity": 10245.38
     }
   ],
   "trades": [
@@ -2314,6 +2314,13 @@
       "side": "sell",
       "shares": 0.0864,
       "fill_price": 49195.55,
+      "symbol": "BTC/USD"
+    },
+    {
+      "date": "2027-01-01",
+      "side": "sell",
+      "shares": 0.086,
+      "fill_price": 49185.82,
       "symbol": "BTC/USD"
     }
   ]
