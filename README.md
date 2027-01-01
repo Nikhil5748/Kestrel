@@ -36,6 +36,7 @@ no account, and it never places an order. Press Control+C in the terminal window
 - `METHODOLOGY.md`: evaluation and forward-run assumptions.
 - `FORWARD_RESEARCH.md`: research behind the Forward paper rule.
 - `THE_ALGORITHM.md`: the short statement of the Forward paper algorithm.
+- `FOUR_MONTH_PLAN.md`: January through April 2027 plan for paper testing before any real-money decision.
 - `CONTRIBUTING.md`: contributor rules and three bounded issues.
 - `WEEKLY_RESULTS.md`: weekly snapshot entry template and ownership.
 - `vercel.json`, `api/sp500.js`, `api/btc.js`, `api/account.js`, `api/crypto-account.js`, `api/crypto-status.js`, `api/crypto-mode.js`, `api/daily.js`, `api/close.js`, and `api/crypto.js`: public dashboard deploy, the live quotes, the latest Bitcoin paper result, and the starters for the morning run, the close mark, and the Bitcoin session.
