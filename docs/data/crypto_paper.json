@@ -4,9 +4,9 @@
   "status": "active",
   "strategy_version": "btc3",
   "start_date": "2026-12-31",
-  "updated_at": "2027-01-01T01:50:32Z",
+  "updated_at": "2027-01-01T01:55:45Z",
   "strategy_return_pct": -3.2678,
-  "benchmark_return_pct": 2.6704,
+  "benchmark_return_pct": 3.0462,
   "max_drawdown_pct": 0.0001,
   "trade_count": 10,
   "equity": [
@@ -18,7 +18,7 @@
     {
       "date": "2027-01-01",
       "strategy_equity": 9673.22,
-      "benchmark_equity": 10267.04
+      "benchmark_equity": 10304.62
     }
   ],
   "trades": [
