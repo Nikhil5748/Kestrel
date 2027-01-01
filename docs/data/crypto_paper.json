@@ -4,11 +4,11 @@
   "status": "active",
   "strategy_version": "aggressive",
   "start_date": "2026-12-31",
-  "updated_at": "2027-01-01T02:40:34Z",
-  "strategy_return_pct": -5.6482,
-  "benchmark_return_pct": 2.4646,
-  "max_drawdown_pct": 2.4609,
-  "trade_count": 18,
+  "updated_at": "2027-01-01T02:45:28Z",
+  "strategy_return_pct": -5.9693,
+  "benchmark_return_pct": 2.4657,
+  "max_drawdown_pct": 2.7929,
+  "trade_count": 19,
   "equity": [
     {
       "date": "2026-12-31",
@@ -17,8 +17,8 @@
     },
     {
       "date": "2027-01-01",
-      "strategy_equity": 9435.18,
-      "benchmark_equity": 10246.46
+      "strategy_equity": 9403.07,
+      "benchmark_equity": 10246.57
     }
   ],
   "trades": [
@@ -105,6 +105,12 @@
       "side": "buy",
       "shares": 0.185145088,
       "fill_price": 49266.74
+    },
+    {
+      "date": "2027-01-01",
+      "side": "buy",
+      "shares": 0.184039865,
+      "fill_price": 49266.23
     },
     {
       "date": "2027-01-01",
