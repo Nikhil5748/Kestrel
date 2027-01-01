@@ -5,7 +5,7 @@
   "benchmark_qty": 0.20818986395117686,
   "benchmark_cash": 0.0,
   "last_session": "2027-01-01",
-  "last_slot": "2027-01-01T0445",
+  "last_slot": "2027-01-01T0450",
   "equity": [
     {
       "date": "2026-12-31",
@@ -14,8 +14,8 @@
     },
     {
       "date": "2027-01-01",
-      "strategy_equity": 8302.52,
-      "benchmark_equity": 10216.92
+      "strategy_equity": 8254.45,
+      "benchmark_equity": 10218.26
     }
   ],
   "recorded_fills": {
@@ -429,6 +429,20 @@
       "shares": 0.163,
       "fill_price": 49066.22,
       "symbol": "BTC/USD"
+    },
+    "kestrel-aggressive-BTCUSD-2027-01-01T0450-buy": {
+      "date": "2027-01-01",
+      "side": "buy",
+      "shares": 0.162430111,
+      "fill_price": 49128.4,
+      "symbol": "BTC/USD"
+    },
+    "kestrel-aggressive-BTCUSD-2027-01-01T0450-sell": {
+      "date": "2027-01-01",
+      "side": "sell",
+      "shares": 0.162,
+      "fill_price": 49077.53,
+      "symbol": "BTC/USD"
     }
   },
   "decisions": [
@@ -447,10 +461,10 @@
       "signal_date": "2027-01-01",
       "target": false,
       "action": "sell",
-      "shares": 0.163,
+      "shares": 0.162,
       "notional": null,
       "reason": "target_flat",
-      "client_order_id": "kestrel-aggressive-BTCUSD-2027-01-01T0445-sell"
+      "client_order_id": "kestrel-aggressive-BTCUSD-2027-01-01T0450-sell"
     }
   ]
 }
