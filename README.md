@@ -23,7 +23,7 @@ no account, and it never places an order. Press Control+C in the terminal window
 
 - `app.py`: opens the dashboard, with an optional results update.
 - `Open Kestrel.command`: double-click launcher for Mac.
-- `strategy.py`: moving-average signal (strategy version `v1`).
+- `strategy.py`: historical v1 moving-average signal, and the monthly 12-month signal used by Forward paper.
 - `trade.py`: CLI, simulated order accounting, and historical snapshot export.
 - `contract.py`: shared JSON contract (schema version 1), validation, and snapshot writer.
 - `fetch_spy.py`: fetch SPY daily bars into `data/spy_daily.csv` plus a metadata file.
@@ -34,8 +34,8 @@ no account, and it never places an order. Press Control+C in the terminal window
 - `sample_data/spy_sample.csv`: synthetic demo data.
 - `tests/`: unit tests.
 - `METHODOLOGY.md`: evaluation and forward-run assumptions.
-- `FORWARD_RESEARCH.md`: research plan for the Forward paper goal of outperforming the S&P 500. The live v1 bot is unchanged.
-- `THE_ALGORITHM.md`: the short statement of the optimal Forward paper algorithm.
+- `FORWARD_RESEARCH.md`: research behind the Forward paper rule.
+- `THE_ALGORITHM.md`: the short statement of the Forward paper algorithm.
 - `CONTRIBUTING.md`: contributor rules and three bounded issues.
 - `WEEKLY_RESULTS.md`: weekly snapshot entry template and ownership.
 - `vercel.json`, `api/sp500.js`, `api/btc.js`, `api/account.js`, `api/crypto-account.js`, `api/crypto-status.js`, `api/crypto-mode.js`, `api/daily.js`, `api/close.js`, and `api/crypto.js`: public dashboard deploy, the live quotes, the latest Bitcoin paper result, and the starters for the morning run, the close mark, and the Bitcoin session.
@@ -190,15 +190,14 @@ benchmark return 71.41%, max drawdown 22.01%. Sanitized export:
 
 `forward.py` runs the tracked forward experiment on paper. Rules:
 
-- Local SPY bars must have 50 warm-up bars plus completed sessions. The run refuses stale
-  data (the latest bar must match the last completed US session from the broker calendar).
-- The signal uses closes through the latest completed bar. On an open market day it sends
-  an order for the current paper session. On a closed market it sends no order: before the
-  start it exports a `pending` snapshot, and after the start it keeps the active state.
-- A buy is a limit order priced 2% above the last close, for as many whole shares as the
-  account's cash covers at that price. The broker never fills above the limit, so a buy
-  cannot cost more than cash (no leverage). A buy that does not fill expires at the close,
-  and the next session decides again. A sell is a market order for the whole position.
+- Local SPY and SSO bars must match the last completed US session from the broker calendar.
+  The monthly signal also needs SPY adjusted closes.
+- On the first session processed in each month, SPY is risk-on when its adjusted close is
+  above the adjusted close from 252 sessions earlier. Risk-on holds half the account in SPY
+  and half in SSO. Otherwise the account sells both and holds cash. On a closed market it
+  sends no order.
+- A buy is a limit order priced 2% above the last close, sized so the buys stay inside cash.
+  The account does not borrow. A sell is a market order.
 - Each intended session order uses a stable client order id
   (`kestrel-<version>-<symbol>-<session>-<side>`). The broker is looked up by that id before
   any submit or retry, so a repeated run or an ambiguous timeout cannot create a duplicate.

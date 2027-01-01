@@ -218,8 +218,11 @@ def validate_snapshot(data: Mapping[str, Any]) -> None:
     for index, record in enumerate(trades):
         if not isinstance(record, Mapping):
             raise ValueError(f"trades[{index}] must be an object")
-        if set(record.keys()) != set(TRADE_KEYS):
+        keys = set(record.keys())
+        if keys != set(TRADE_KEYS) and keys != set(TRADE_KEYS) | {"symbol"}:
             raise ValueError(f"trades[{index}] must have keys {', '.join(TRADE_KEYS)}")
+        if "symbol" in record and (not isinstance(record["symbol"], str) or not record["symbol"].strip()):
+            raise ValueError(f"trades[{index}].symbol must be nonempty text")
         _check_date(record["date"], f"trades[{index}].date")
         if record["side"] not in SIDES:
             raise ValueError(f"trades[{index}].side must be buy or sell")

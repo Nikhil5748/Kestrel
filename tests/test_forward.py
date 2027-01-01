@@ -476,6 +476,7 @@ class CliTests(unittest.TestCase):
             "--csv", str(csv_path),
             "--state", str(state_path),
             "--export", str(export),
+            "--strategy-version", "v1",
             "--execute",
         )
         first = self.run_main(*argv, broker=broker)
@@ -500,6 +501,7 @@ class CliTests(unittest.TestCase):
         broker = FakeBroker(fill_price="200.00")
         code, out, err = self.run_main(
             "--csv", str(csv_path), "--state", str(state_path), "--export", str(export),
+            "--strategy-version", "v1",
             "--dry-run", broker=broker,
         )
         self.assertEqual((code, err), (0, ""))

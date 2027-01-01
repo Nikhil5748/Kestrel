@@ -40,7 +40,7 @@ jobs:
             if [ "$attempt" = 5 ]; then exit 1; fi
             sleep 60
           done
-          python -B forward.py --csv data/spy_daily.csv --state run/forward_state.json --export data/forward_paper.json --mark-close --execute
+          python -B forward.py --csv data/spy_daily.csv --state run/forward_state.json --export data/forward_paper.json --mark-close --execute --strategy-version ket15
           python -B -c "import app; app.publish_snapshots()"
 
       - name: Publish the sanitized snapshot

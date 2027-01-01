@@ -32,9 +32,10 @@ from pathlib import Path
 from typing import Any
 
 import contract
+import ket15
 import paper
 import trade
-from strategy import target_position
+from strategy import KET15_VERSION, target_position
 
 # Broker order statuses that can still turn into a fill.
 WAITING_STATUSES = ("new", "accepted", "pending_new", "partially_filled")
@@ -61,6 +62,8 @@ class ForwardState:
     equity: list[dict[str, Any]] = field(default_factory=list)
     recorded_fills: dict[str, dict[str, Any]] = field(default_factory=dict)
     decisions: list[dict[str, Any]] = field(default_factory=list)
+    risk_on: bool | None = None
+    rebalance_month: str | None = None
 
 
 @dataclass(frozen=True)
@@ -93,6 +96,30 @@ def load_state(path: Path, *, symbol: str = "SPY", strategy_version: str = "v1")
     return state
 
 
+def load_live_state(path: Path, *, symbol: str = "SPY", strategy_version: str = KET15_VERSION) -> ForwardState:
+    """Load the tracked state and move a v1 record onto the monthly rule."""
+    path = Path(path)
+    if not path.exists():
+        return default_state(symbol, strategy_version)
+    with path.open(encoding="utf-8") as handle:
+        data = json.load(handle)
+    if not isinstance(data, Mapping):
+        raise ValueError(f"state file {path} must hold a JSON object")
+    known = {item.name for item in fields(ForwardState)}
+    state = ForwardState(**{key: value for key, value in data.items() if key in known})
+    if state.symbol != symbol.upper():
+        raise ValueError(f"state belongs to {state.symbol}, not {symbol.upper()}")
+    if state.strategy_version == "v1" and strategy_version == KET15_VERSION:
+        state.strategy_version = KET15_VERSION
+        return state
+    if state.strategy_version != strategy_version:
+        raise ValueError(
+            f"state belongs to {state.symbol}/{state.strategy_version}, "
+            f"not {symbol.upper()}/{strategy_version}"
+        )
+    return state
+
+
 def save_state(path: Path, state: ForwardState) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -108,6 +135,8 @@ def save_state(path: Path, state: ForwardState) -> None:
         "equity": state.equity,
         "recorded_fills": state.recorded_fills,
         "decisions": state.decisions,
+        "risk_on": state.risk_on,
+        "rebalance_month": state.rebalance_month,
     }
     temp = path.with_name(path.name + ".tmp")
     with temp.open("w", encoding="utf-8", newline="\n") as handle:
@@ -209,6 +238,12 @@ def _record_late_fills(client: Any, state: ForwardState, lines: list[str]) -> bo
         for decision in state.decisions
         for key in ("client_order_id", "exit_client_order_id")
     ]
+    order_ids.extend(
+        order.get("client_order_id")
+        for decision in state.decisions
+        for order in decision.get("orders") or []
+        if isinstance(order, Mapping)
+    )
     for client_order_id in order_ids:
         if client_order_id is None or client_order_id in state.recorded_fills:
             continue
@@ -228,6 +263,255 @@ def _record_late_fills(client: Any, state: ForwardState, lines: list[str]) -> bo
     return found
 
 
+def _decision_orders(decision: Mapping[str, Any] | None) -> list[dict[str, Any]]:
+    if not decision:
+        return []
+    orders = decision.get("orders") or []
+    return [dict(order) for order in orders if isinstance(order, Mapping)]
+
+
+def _submit_ket15_order(
+    client: Any,
+    state: ForwardState,
+    session_date: date,
+    order: Mapping[str, Any],
+    *,
+    dry_run: bool,
+    sleep: Callable[[float], Any],
+    lines: list[str],
+) -> tuple[str, Mapping[str, Any] | None]:
+    side = str(order["side"])
+    symbol = str(order["symbol"])
+    shares = int(order["shares"])
+    client_order_id = paper.stable_client_order_id(state.strategy_version, symbol, session_date, side)
+    limit = order.get("limit_price")
+    limit_price = None if limit in (None, "") else Decimal(str(limit))
+    payload = paper.build_order_payload(
+        symbol=symbol,
+        qty=shares,
+        side=side,
+        client_order_id=client_order_id,
+        limit_price=limit_price,
+    )
+    result = paper.ensure_order(client, payload, dry_run=dry_run, sleep=sleep)
+    lines.append(
+        f"order {side} {shares} {symbol} "
+        + (f"limit {limit_price} " if limit_price is not None else "")
+        + f"client_order_id={client_order_id}: {result.outcome}"
+    )
+    refreshed = result.order
+    if not dry_run and refreshed is not None and refreshed.get("id"):
+        for check in range(FILL_CHECKS):
+            if check:
+                sleep(FILL_CHECK_DELAY)
+            try:
+                latest = client.get_order(str(refreshed["id"]))
+            except (paper.BrokerError, TimeoutError) as error:
+                lines.append(f"warning: cannot refresh order status: {error}")
+                break
+            if latest:
+                refreshed = latest
+            if refreshed.get("status") not in WAITING_STATUSES:
+                break
+        lines.append("  " + paper.format_order(refreshed))
+    return client_order_id, refreshed
+
+
+def run_ket15(
+    client: Any,
+    bars: Sequence[trade.Bar],
+    state: ForwardState,
+    *,
+    dry_run: bool = False,
+    calendar: Sequence[Mapping[str, Any]] | None = None,
+    sleep: Callable[[float], Any] = time.sleep,
+    sso_bars: Sequence[trade.Bar] | None = None,
+    spy_adj: Sequence[tuple[date, float]] | None = None,
+) -> ForwardOutcome:
+    """Run one session of the monthly SPY/SSO rule."""
+    lines: list[str] = []
+    clock = client.get_clock()
+    clock_now = paper.parse_timestamp(clock.get("timestamp", ""))
+    market_open = bool(clock.get("is_open"))
+    lines.append(f"market open: {market_open} (clock {clock_now.isoformat().replace('+00:00', 'Z')})")
+
+    working = copy.deepcopy(state)
+    has_late_fills = _record_late_fills(client, working, lines)
+
+    if not market_open:
+        if state.start_date is None:
+            lines.append("market is closed and the forward run has not started: pending snapshot")
+            return ForwardOutcome(pending_export(state.strategy_version), state, lines, is_pending=True)
+        lines.append("market is closed: exporting the current active snapshot")
+        changed = (has_late_fills or working.strategy_version != state.strategy_version) and not dry_run
+        if working.strategy_version != state.strategy_version:
+            changed = not dry_run
+        return ForwardOutcome(build_active_snapshot(working), working if changed else state, lines)
+
+    if sso_bars is None or spy_adj is None:
+        raise ValueError("the monthly rule needs SSO bars and SPY adjusted closes")
+    if len(bars) < trade.MIN_BARS or len(sso_bars) < trade.MIN_BARS:
+        raise ValueError("need completed SPY and SSO bars")
+    session_date = clock_now.astimezone(paper.MARKET_TZ).date()
+    signal_bar = bars[-1]
+    sso_bar = sso_bars[-1]
+    if calendar is None:
+        calendar = client.get_calendar(session_date - timedelta(days=14), session_date)
+    expected = paper.latest_completed_session(calendar, clock_now)
+    stale = (
+        expected is None
+        or signal_bar.day != expected
+        or sso_bar.day != expected
+        or spy_adj[-1][0] != signal_bar.day
+    )
+    target = None if stale else ket15.signal_from_adjusted(spy_adj, signal_bar.day)
+    lines.append(f"session: {session_date}, signal date: {signal_bar.day}, target: {target}")
+
+    if stale:
+        lines.append(
+            f"data freshness: STALE (SPY {signal_bar.day}, SSO {sso_bar.day}, last completed session {expected})"
+        )
+        if working.start_date is None:
+            return ForwardOutcome(pending_export(working.strategy_version), state, lines, is_pending=True)
+        decision = _decision_record(session_date, signal_bar.day, target, "no_trade", 0, "stale_data")
+        working.decisions = _upsert_by(working.decisions, "session", session_date.isoformat(), decision)
+        return ForwardOutcome(build_active_snapshot(working), state if dry_run else working, lines)
+
+    positions = client.get_positions()
+    account = client.get_account()
+    open_orders = client.get_open_orders()
+    pending = [
+        order
+        for order in open_orders
+        if str(order.get("symbol", "")).upper() in (ket15.SPY, ket15.SSO)
+    ]
+    spy_shares = ket15.held_shares(positions, ket15.SPY)
+    sso_shares = ket15.held_shares(positions, ket15.SSO)
+    cash = ket15._cash(account)
+    lines.append(f"position: {spy_shares} SPY, {sso_shares} SSO, pending orders: {len(pending)}")
+
+    existing = next((item for item in working.decisions if item["session"] == session_date.isoformat()), None)
+    month = ket15.month_key(session_date)
+    monthly = working.rebalance_month != month
+    risk_on = working.risk_on
+    reason = "target_unchanged"
+    if pending:
+        reason = "pending_order"
+        planned: list[dict[str, Any]] = []
+    elif existing and _decision_orders(existing):
+        planned = _decision_orders(existing)
+        reason = str(existing.get("reason") or "resume")
+        risk_on = existing.get("target")
+    elif target is None:
+        reason = "no_signal"
+        planned = []
+    else:
+        if monthly:
+            risk_on = target
+            reason = "monthly_check"
+        elif risk_on is None:
+            risk_on = target
+            reason = "monthly_check"
+        drift = bool(risk_on) and ket15.needs_drift(spy_shares, sso_shares, signal_bar.close, sso_bar.close, cash)
+        holding = spy_shares > 0 or sso_shares > 0
+        mismatch = (bool(risk_on) and not holding) or ((not risk_on) and holding)
+        if monthly or mismatch or drift:
+            if drift and not monthly and not mismatch:
+                reason = "drift"
+            planned = ket15.planned_orders(
+                risk_on=bool(risk_on),
+                cash=cash,
+                spy_shares=spy_shares,
+                sso_shares=sso_shares,
+                spy_close=signal_bar.close,
+                sso_close=sso_bar.close,
+            )
+            if not planned:
+                reason = "target_unchanged"
+        else:
+            planned = []
+
+    placed: list[dict[str, Any]] = []
+    if planned and reason != "pending_order":
+        # Sells first so the buys stay inside cash.
+        for order in [item for item in planned if item["side"] == "sell"] + [item for item in planned if item["side"] == "buy"]:
+            if order["side"] == "buy" and not dry_run:
+                account = client.get_account()
+                cash = ket15._cash(account)
+                limit = Decimal(str(order["limit_price"]))
+                affordable = int(cash // limit) if limit > 0 else 0
+                order = dict(order)
+                order["shares"] = min(int(order["shares"]), affordable)
+                if order["shares"] <= 0:
+                    lines.append(f"skip buy {order['symbol']}: insufficient cash")
+                    continue
+            client_order_id, broker_order = _submit_ket15_order(
+                client, working, session_date, order, dry_run=dry_run, sleep=sleep, lines=lines
+            )
+            saved = {
+                "symbol": order["symbol"],
+                "side": order["side"],
+                "shares": int(order["shares"]),
+                "client_order_id": client_order_id,
+                "limit_price": None if order.get("limit_price") is None else float(order["limit_price"]),
+            }
+            placed.append(saved)
+            if not dry_run and broker_order is not None:
+                fill = paper.filled_trade_record(broker_order)
+                if fill is not None:
+                    working.recorded_fills[client_order_id] = fill
+                    lines.append(
+                        f"recorded fill: {fill['date']} {fill['side']} "
+                        f"{fill['shares']} {fill.get('symbol', order['symbol'])} @ {fill['fill_price']}"
+                    )
+
+    action = "rebalance" if placed else "no_trade"
+    if existing is None or placed or not _decision_orders(existing):
+        decision = _decision_record(
+            session_date,
+            signal_bar.day,
+            risk_on if isinstance(risk_on, bool) else target,
+            action,
+            sum(item["shares"] for item in placed),
+            reason if placed or reason != "monthly_check" else "target_unchanged",
+        )
+        if placed:
+            decision["orders"] = placed
+            decision["reason"] = reason
+        working.decisions = _upsert_by(working.decisions, "session", session_date.isoformat(), decision)
+
+    if dry_run:
+        lines.append("dry-run: no order sent and no state written")
+        return ForwardOutcome(None, state, lines)
+
+    if isinstance(risk_on, bool):
+        working.risk_on = risk_on
+        if monthly or working.rebalance_month is None:
+            working.rebalance_month = month
+
+    if working.start_date is None:
+        opening = Decimal(str(account.get("equity")))
+        price = signal_bar.close
+        working.start_date = session_date.isoformat()
+        working.opening_equity = float(opening)
+        working.benchmark_shares = int(opening // price)
+        working.benchmark_cash = round(float(opening - working.benchmark_shares * price), 2)
+        working.benchmark_start_price = round(float(price), 4)
+
+    try:
+        post_account = client.get_account()
+    except (paper.BrokerError, TimeoutError):
+        post_account = account
+    strategy_equity = Decimal(str(post_account.get("equity", account.get("equity"))))
+    benchmark_equity = Decimal(str(working.benchmark_cash)) + Decimal(working.benchmark_shares) * signal_bar.close
+    record = contract.equity_record(session_date, strategy_equity, benchmark_equity)
+    working.equity = _upsert_by(working.equity, "date", record["date"], record)
+    working.last_session = session_date.isoformat()
+    snapshot = build_active_snapshot(working)
+    lines.append(f"snapshot: status=active start_date={working.start_date} trades={len(working.recorded_fills)}")
+    return ForwardOutcome(snapshot, working, lines)
+
+
 def run_forward(
     client: Any,
     bars: Sequence[trade.Bar],
@@ -236,8 +520,21 @@ def run_forward(
     dry_run: bool = False,
     calendar: Sequence[Mapping[str, Any]] | None = None,
     sleep: Callable[[float], Any] = time.sleep,
+    sso_bars: Sequence[trade.Bar] | None = None,
+    spy_adj: Sequence[tuple[date, float]] | None = None,
 ) -> ForwardOutcome:
     """Process one forward session and return a contract snapshot."""
+    if state.strategy_version == KET15_VERSION:
+        return run_ket15(
+            client,
+            bars,
+            state,
+            dry_run=dry_run,
+            calendar=calendar,
+            sleep=sleep,
+            sso_bars=sso_bars,
+            spy_adj=spy_adj,
+        )
     lines: list[str] = []
     clock = client.get_clock()
     clock_now = paper.parse_timestamp(clock.get("timestamp", ""))
@@ -472,9 +769,11 @@ def main(argv: Sequence[str] | None = None, *, client: Any = None) -> int:
     )
     parser.add_argument("--symbol", default="SPY")
     parser.add_argument("--csv", type=Path, default=Path("data/spy_daily.csv"), metavar="PATH")
+    parser.add_argument("--sso-csv", type=Path, default=Path("data/sso_daily.csv"), metavar="PATH")
+    parser.add_argument("--spy-adj", type=Path, default=Path("data/spy_adj.csv"), metavar="PATH")
     parser.add_argument("--state", type=Path, default=Path("data/forward_state.json"), metavar="PATH")
     parser.add_argument("--export", type=Path, default=Path("data/forward_paper.json"), metavar="PATH")
-    parser.add_argument("--strategy-version", default="v1")
+    parser.add_argument("--strategy-version", default=KET15_VERSION)
     parser.add_argument(
         "--pending",
         action="store_true",
@@ -510,10 +809,12 @@ def main(argv: Sequence[str] | None = None, *, client: Any = None) -> int:
         return 0
 
     try:
-        state = load_state(args.state, symbol=args.symbol, strategy_version=args.strategy_version)
+        state = load_live_state(args.state, symbol=args.symbol, strategy_version=args.strategy_version)
         bars = trade.load_bars(args.csv)
+        sso_bars = trade.load_bars(args.sso_csv) if args.strategy_version == KET15_VERSION and not args.mark_close else None
+        spy_adj = ket15.load_adjusted(args.spy_adj) if args.strategy_version == KET15_VERSION and not args.mark_close else None
     except OSError as error:
-        print(f"error: cannot read {args.csv}: {error.strerror or error}", file=sys.stderr)
+        print(f"error: cannot read price data: {error.strerror or error}", file=sys.stderr)
         return 1
     except (trade.CsvError, ValueError, json.JSONDecodeError) as error:
         print(f"error: {error}", file=sys.stderr)
@@ -527,7 +828,14 @@ def main(argv: Sequence[str] | None = None, *, client: Any = None) -> int:
                 return 0
             outcome = mark_close(broker, bars, state)
         else:
-            outcome = run_forward(broker, bars, state, dry_run=dry_run)
+            outcome = run_forward(
+                broker,
+                bars,
+                state,
+                dry_run=dry_run,
+                sso_bars=sso_bars,
+                spy_adj=spy_adj,
+            )
     except (paper.BrokerError, TimeoutError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

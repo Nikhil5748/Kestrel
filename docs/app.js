@@ -621,7 +621,7 @@ function emptyMessage(subject) {
 }
 
 function fillKey(fill) {
-  return `${fill.date}|${fill.side}|${fill.shares}|${fill.fill_price}`;
+  return `${fill.date}|${fill.symbol || ""}|${fill.side}|${fill.shares}|${fill.fill_price}`;
 }
 
 function shownTrades() {
@@ -653,7 +653,7 @@ function renderFills() {
 
   if (visible.length === 0) {
     const cell = element("td", "table-empty", fillsMessage());
-    cell.colSpan = 4;
+    cell.colSpan = 5;
     const row = element("tr");
     row.append(cell);
     $("fills-body").replaceChildren(row);
@@ -666,6 +666,7 @@ function renderFills() {
       row.append(
         element("td", "", formatDate(fill.date)),
         element("td", "", fill.side === "buy" ? "Buy" : "Sell"),
+        element("td", "", fill.symbol || (state.mode === "crypto_paper" ? "BTC" : "SPY")),
         element("td", "num", fill.shares.toLocaleString("en-US", { maximumFractionDigits: 8 })),
         element("td", "num", formatMoney(fill.fill_price))
       );
@@ -789,10 +790,28 @@ function buildDays(data, decisions) {
   });
 }
 
-const formatShares = (count) =>
+const formatShares = (count, symbol = "SPY") =>
   state.mode === "crypto_paper"
     ? `${count.toLocaleString("en-US", { maximumFractionDigits: 8 })} BTC`
-    : `${count.toLocaleString("en-US")} SPY ${count === 1 ? "share" : "shares"}`;
+    : `${count.toLocaleString("en-US")} ${symbol} ${count === 1 ? "share" : "shares"}`;
+
+function holdingText(spyShares, ssoShares = 0) {
+  const parts = [];
+  if (spyShares > 0) parts.push(formatShares(spyShares, "SPY"));
+  if (ssoShares > 0) parts.push(formatShares(ssoShares, "SSO"));
+  return parts.length ? `Holding ${parts.join(" and ")}.` : "Holding cash only.";
+}
+
+function heldByFund(trades, day) {
+  const held = { SPY: 0, SSO: 0 };
+  for (const trade of trades) {
+    if (trade.date > day) continue;
+    const symbol = trade.symbol || "SPY";
+    if (!(symbol in held)) continue;
+    held[symbol] += trade.side === "buy" ? trade.shares : -trade.shares;
+  }
+  return held;
+}
 
 /** Describe in plain words what the bot checked and did on one day. */
 function describeDay(day, trades) {
@@ -814,6 +833,7 @@ function describeDay(day, trades) {
           : `Checked Bitcoin's completed daily closes through ${formatDate(decision.signal_date)}.`
         : `Checked SPY's closing prices through ${formatDate(decision.signal_date)}.`
     );
+    const monthly = !crypto && state.data?.strategy_version === "ket15" && day.date >= "2027-01-02";
     if (decision.reason === "stale_data") {
       lines.push("The price data was out of date, so it did not trade.");
     } else if (decision.target === null) {
@@ -828,9 +848,13 @@ function describeDay(day, trades) {
             : decision.target
               ? "The latest daily close is above the close from 30 days earlier, so the plan is to hold Bitcoin."
               : "The latest daily close is not above the close from 30 days earlier, so the plan is to hold cash."
-          : decision.target
-            ? "Trend is up: the 20-day average is above the 50-day average, so the plan is to hold SPY."
-            : "Trend is not up: the 20-day average is not above the 50-day average, so the plan is to hold cash."
+          : monthly
+            ? decision.target
+              ? "SPY is above its close from 12 months earlier, so the plan is to hold half SPY and half SSO."
+              : "SPY is not above its close from 12 months earlier, so the plan is to hold cash."
+            : decision.target
+              ? "Trend is up: the 20-day average is above the 50-day average, so the plan is to hold SPY."
+              : "Trend is not up: the 20-day average is not above the 50-day average, so the plan is to hold cash."
       );
       if (decision.action === "no_trade") {
         const reasons = {
@@ -841,7 +865,9 @@ function describeDay(day, trades) {
             : "There was not enough cash to buy one share, so it did not trade.",
         };
         lines.push(reasons[decision.reason] ?? "It did not trade.");
-      } else if (!fills.some((fill) => fill.side === decision.action)) {
+      } else if (decision.action === "rebalance" && fills.length === 0) {
+        lines.push("Placed practice orders to move toward the monthly mix. No fill is recorded yet.");
+      } else if (decision.action !== "rebalance" && !fills.some((fill) => fill.side === decision.action)) {
         lines.push(
           crypto && decision.action === "buy"
             ? `Placed a practice order to buy Bitcoin with ${formatMoney(decision.notional || 0)}. No fill is recorded yet.`
@@ -854,15 +880,20 @@ function describeDay(day, trades) {
     lines.push(
       state.mode === "crypto_paper"
         ? `${fill.side === "buy" ? "Bought" : "Sold"} ${formatShares(fill.shares)} at ${formatMoney(fill.fill_price)}.`
-        : `${fill.side === "buy" ? "Bought" : "Sold"} ${formatShares(fill.shares)} at ${formatMoney(fill.fill_price)} each.`
+        : `${fill.side === "buy" ? "Bought" : "Sold"} ${formatShares(fill.shares, fill.symbol || "SPY")} at ${formatMoney(fill.fill_price)} each.`
     );
   }
   if (!decision) lines.push("The bot's decision record is not available for this day.");
 
-  const held = trades
-    .filter((trade) => trade.date <= day.date)
-    .reduce((total, trade) => total + (trade.side === "buy" ? trade.shares : -trade.shares), 0);
-  lines.push(held > 0 ? `Holding ${formatShares(held)}.` : "Holding cash only.");
+  if (state.mode === "crypto_paper") {
+    const held = trades
+      .filter((trade) => trade.date <= day.date)
+      .reduce((total, trade) => total + (trade.side === "buy" ? trade.shares : -trade.shares), 0);
+    lines.push(held > 0 ? `Holding ${formatShares(held)}.` : "Holding cash only.");
+  } else {
+    const held = heldByFund(trades, day.date);
+    lines.push(holdingText(held.SPY, held.SSO));
+  }
   if (dayTest && held > 0) {
     lines.push("It will sell about 2 minutes before the close. While this page is open, the account value follows the paper account.");
   }
@@ -1014,9 +1045,12 @@ function applyCopy(mode) {
   $("crypto-rules").hidden = !crypto;
   if (!crypto) $("bot-pnl").hidden = true;
   document.title = crypto ? "Kestrel crypto ventures" : "Kestrel research dashboard";
+  const forward = mode === "forward_paper";
   $("intro").textContent = crypto
     ? "This run follows Bitcoin only. It holds Bitcoin when the latest completed daily close is above the close from 30 days earlier, and otherwise holds cash. It checks through the day, but it does not trade on a few minutes of noise. It uses almost all of the paper cash, with no leverage. Every figure is simulated. Profit or loss is measured from the crypto account's starting value, and the comparison is buying and holding Bitcoin over the same period."
-    : "This bot follows one fund only: SPY, which tracks the S&P 500. It does not choose stocks. It holds SPY when the recent trend is up, and otherwise holds cash. Every figure is simulated. Profit or loss is measured from $10,000, and the comparison is buying and holding SPY over the same period.";
+    : forward
+      ? "Forward paper checks SPY once a month. If SPY is above its close from 12 months earlier, the bot holds half SPY and half SSO, about 1.5 times the S&P 500. Otherwise it holds cash. Every figure is simulated. Profit or loss is measured from $10,000, and the comparison is buying and holding SPY over the same period."
+      : "This historical test follows one fund only: SPY, which tracks the S&P 500. It holds SPY when the 20-day average is above the 50-day average, and otherwise holds cash. Every figure is simulated. Profit or loss is measured from $10,000, and the comparison is buying and holding SPY over the same period.";
   $("market-title").textContent = crypto ? "Bitcoin now" : "S&P 500 now";
   $("benchmark-title").textContent = crypto ? "Bitcoin return" : "S&P 500 return";
   $("benchmark-legend").textContent = crypto ? "Bitcoin (buy and hold)" : "S&P 500 (buy and hold SPY)";
@@ -1030,7 +1064,9 @@ function applyCopy(mode) {
   $("shares-heading").textContent = crypto ? "Quantity" : "Shares";
   $("method-strategy").textContent = crypto
     ? "Hold Bitcoin when its latest completed daily close is above the close from 30 days earlier. Otherwise hold cash. The bot can check through the day, and it trades only when that daily rule changes. Buys use 98% of available cash. Bitcoin is fractional, and the run uses no leverage or shorts."
-    : "Hold SPY, an S&P 500 fund, when its average close over the last 20 trading days is above its average over the last 50. Otherwise hold cash. It buys whole shares only, with no leverage or shorting.";
+    : forward
+      ? "Once a month, if SPY's adjusted close is above the adjusted close from 252 sessions earlier, hold half the account in SPY and half in SSO. Otherwise hold cash. Whole shares only. The account does not borrow. SSO is a 2x daily S&P 500 fund, so the mix is about 1.5x exposure."
+      : "Hold SPY, an S&P 500 fund, when its average close over the last 20 trading days is above its average over the last 50. Otherwise hold cash. It buys whole shares only, with no leverage or shorting.";
   $("method-forward-title").textContent = crypto ? "Crypto ventures" : "Forward paper";
   $("method-forward").textContent = crypto
     ? "Sends practice orders to a separate Alpaca paper account when the daily Bitcoin rule changes, and reports that account's value and fills. The Bitcoin comparison starts with the same amount and holds Bitcoin from the first session."
@@ -1337,14 +1373,18 @@ function applyLiveAccount() {
 
   const holding = [...$("day-log").children].find((item) => item.textContent.startsWith("Holding "));
   if (holding) {
-    holding.textContent = liveAccount.shares > 0 ? `Holding ${formatShares(liveAccount.shares)}.` : "Holding cash only.";
+    holding.textContent = state.mode === "crypto_paper"
+      ? (liveAccount.shares > 0 ? `Holding ${formatShares(liveAccount.shares)}.` : "Holding cash only.")
+      : holdingText(liveAccount.shares, liveAccount.sso_shares || 0);
   }
 
   liveLine.hidden = false;
   const mark = state.mode === "crypto_paper" && liveBtcPrice > 0 ? liveBtcPrice : liveAccount.price;
-  const held = liveAccount.shares > 0
-    ? `Holding ${formatShares(liveAccount.shares)}${mark ? ` at ${formatMoney(mark)}` : ""}.`
-    : "Holding cash only.";
+  const held = state.mode === "crypto_paper"
+    ? (liveAccount.shares > 0
+      ? `Holding ${formatShares(liveAccount.shares)}${mark ? ` at ${formatMoney(mark)}` : ""}.`
+      : "Holding cash only.")
+    : holdingText(liveAccount.shares, liveAccount.sso_shares || 0);
   liveLine.textContent =
     `Live paper account: ${formatMoney(equity)}. ${held} Updated ${localTime.format(new Date(liveAccount.as_of))} (your time).`;
 }
@@ -1357,7 +1397,7 @@ async function loadLiveAccount() {
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || "The paper account could not be loaded.");
     if (state.mode !== "forward_paper" && state.mode !== "crypto_paper") return;
-    if (!(payload.equity > 0) || !Number.isFinite(payload.shares)) {
+    if (!(payload.equity > 0) || !Number.isFinite(payload.shares) || (!crypto && payload.sso_shares != null && !Number.isFinite(payload.sso_shares))) {
       throw new Error("The paper account value could not be read.");
     }
     if (crypto && !Array.isArray(payload.fills) && Array.isArray(liveAccount?.fills)) {

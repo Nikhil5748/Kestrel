@@ -20,20 +20,31 @@ function parseLiveAccount(account, positions, asOf = new Date()) {
   if (!(equity > 0)) throw accountError("paper account is missing a value");
   const cash = money(account?.cash, "cash");
   let shares = 0;
+  let ssoShares = 0;
   let price = null;
+  let ssoPrice = null;
   for (const position of positions || []) {
-    if (position?.symbol !== "SPY") continue;
-    shares = Math.round(Number(position.qty));
-    if (!Number.isFinite(shares)) throw accountError("paper account is missing its SPY shares");
-    if (position.current_price != null && position.current_price !== "") {
-      price = money(position.current_price, "the SPY price");
+    if (position?.symbol !== "SPY" && position?.symbol !== "SSO") continue;
+    const quantity = Math.round(Number(position.qty));
+    if (!Number.isFinite(quantity)) throw accountError(`paper account is missing its ${position.symbol} shares`);
+    const mark = position.current_price != null && position.current_price !== ""
+      ? money(position.current_price, `the ${position.symbol} price`)
+      : null;
+    if (position.symbol === "SPY") {
+      shares = quantity;
+      price = mark;
+    } else {
+      ssoShares = quantity;
+      ssoPrice = mark;
     }
   }
   return {
     equity,
     cash,
     shares,
+    sso_shares: ssoShares,
     price,
+    sso_price: ssoPrice,
     as_of: asOf.toISOString().replace(/\.\d{3}Z$/, "Z"),
   };
 }

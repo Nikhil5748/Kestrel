@@ -375,12 +375,16 @@ def filled_trade_record(order: Mapping[str, Any]) -> dict[str, Any] | None:
     if side not in ("buy", "sell"):
         return None
     shares = int(filled_qty) if filled_qty == filled_qty.to_integral_value() else float(filled_qty)
-    return {
+    record = {
         "date": day.isoformat(),
         "side": side,
         "shares": shares,
         "fill_price": round(float(avg_price), 2),
     }
+    symbol = str(order.get("symbol", "")).strip().upper()
+    if symbol and symbol != "SPY":
+        record["symbol"] = symbol
+    return record
 
 
 def main(argv: Sequence[str] | None = None, *, client: Any = None) -> int:

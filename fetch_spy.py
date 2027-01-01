@@ -162,6 +162,40 @@ def build_metadata(
     }
 
 
+def parse_adjusted(payload: dict[str, Any], rows: list[dict[str, str]]) -> list[dict[str, str]]:
+    """Return date and adjusted close for each kept bar. Raise FeedError if a close is missing."""
+    try:
+        result = payload["chart"]["result"][0]
+        timestamps = result["timestamp"]
+        adjusted = result["indicators"]["adjclose"][0]["adjclose"]
+    except (KeyError, IndexError, TypeError) as error:
+        raise FeedError(f"adjusted closes are missing: {error}") from error
+    if not isinstance(adjusted, list) or len(adjusted) != len(timestamps):
+        raise FeedError("adjusted closes are missing or not aligned")
+    by_day: dict[str, str] = {}
+    for stamp, value in zip(timestamps, adjusted):
+        if value is None:
+            continue
+        price = float(value)
+        if not math.isfinite(price) or price <= 0:
+            continue
+        day = datetime.fromtimestamp(int(stamp), tz=timezone.utc).date().isoformat()
+        by_day[day] = _format_price(price)
+    missing = [row["date"] for row in rows if row["date"] not in by_day]
+    if missing:
+        raise FeedError(f"adjusted close missing for {missing[0]}")
+    return [{"date": row["date"], "adjclose": by_day[row["date"]]} for row in rows]
+
+
+def write_adj_csv(path: Path, rows: list[dict[str, str]]) -> None:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=["date", "adjclose"], lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 def write_csv(path: Path, rows: list[dict[str, str]]) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -186,6 +220,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cutoff", metavar="YYYY-MM-DD", help="last inclusive UTC bar date")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, metavar="PATH")
     parser.add_argument("--meta", type=Path, default=DEFAULT_META, metavar="PATH")
+    parser.add_argument(
+        "--adj-out",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="also write date,adjclose rows for the momentum signal",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -208,6 +249,8 @@ def main(argv: list[str] | None = None) -> int:
         )
         write_csv(args.out, rows)
         write_json(args.meta, metadata)
+        if args.adj_out is not None:
+            write_adj_csv(args.adj_out, parse_adjusted(payload, rows))
     except (FeedError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

@@ -1,7 +1,7 @@
 # Forward paper research: a plan to pursue a large lead over the S&P 500
 
 **Date:** 31 December 2026  
-**Status:** Research plan only. The live Forward paper bot was not changed. Not investment advice.  
+**Status:** The Forward paper bot now runs this monthly rule. The historical backtest stays on v1. Not investment advice.  
 **Algorithm:** `THE_ALGORITHM.md`  
 **Question:** Using Kestrel's own recorded results, what forward-paper plan has the best measured chance of greatly outperforming the S&P 500?
 

@@ -1,8 +1,8 @@
 # The Algorithm
 
 **Name:** Kestrel 1.5  
-**Use:** separate Forward paper track  
-**Live bot:** unchanged. The current Forward paper run stays on v1.  
+**Use:** Forward paper  
+**Live bot:** the weekday paper run uses this rule. The historical backtest stays on v1.  
 **Research:** `FORWARD_RESEARCH.md`
 
 This is the optimal rule from the 31 Dec 2026 replay. It is a paper-trading rule, not a promise that the next period will beat the S&P 500.

@@ -122,22 +122,34 @@ def parse_live_account(
         raise AccountError("paper account is missing a value")
     cash = _money(account.get("cash"), "cash")
     shares = 0
+    sso_shares = 0
     price = None
+    sso_price = None
     for position in positions or []:
-        if position.get("symbol") != "SPY":
+        symbol = position.get("symbol")
+        if symbol not in {"SPY", "SSO"}:
             continue
         try:
-            shares = int(round(float(position.get("qty"))))
+            quantity = int(round(float(position.get("qty"))))
         except (TypeError, ValueError) as error:
-            raise AccountError("paper account is missing its SPY shares") from error
+            raise AccountError(f"paper account is missing its {symbol} shares") from error
+        mark = None
         if position.get("current_price") not in (None, ""):
-            price = _money(position.get("current_price"), "the SPY price")
+            mark = _money(position.get("current_price"), f"the {symbol} price")
+        if symbol == "SPY":
+            shares = quantity
+            price = mark
+        else:
+            sso_shares = quantity
+            sso_price = mark
     moment = as_of or datetime.now(timezone.utc)
     return {
         "equity": equity,
         "cash": cash,
         "shares": shares,
+        "sso_shares": sso_shares,
         "price": price,
+        "sso_price": sso_price,
         "as_of": moment.strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
 

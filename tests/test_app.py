@@ -181,7 +181,9 @@ class QuoteParseTests(unittest.TestCase):
                 "equity": 10012.34,
                 "cash": 540.1,
                 "shares": 13,
+                "sso_shares": 0,
                 "price": 728.55,
+                "sso_price": None,
                 "as_of": "2026-12-30T20:16:00Z",
             },
         )

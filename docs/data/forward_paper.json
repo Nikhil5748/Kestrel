@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "forward_paper",
   "status": "active",
-  "strategy_version": "v1",
+  "strategy_version": "ket15",
   "start_date": "2026-12-30",
   "updated_at": "2027-01-01T01:57:06Z",
   "strategy_return_pct": 0.165,
