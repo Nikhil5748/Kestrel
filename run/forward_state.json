@@ -53,5 +53,7 @@
       "shares": 0,
       "reason": "target_unchanged"
     }
-  ]
+  ],
+  "risk_on": null,
+  "rebalance_month": null
 }
