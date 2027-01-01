@@ -2,13 +2,13 @@
   "schema_version": 1,
   "mode": "crypto_paper",
   "status": "active",
-  "strategy_version": "btc3",
+  "strategy_version": "aggressive",
   "start_date": "2026-12-31",
-  "updated_at": "2027-01-01T02:10:34Z",
-  "strategy_return_pct": -3.2678,
-  "benchmark_return_pct": 3.0462,
-  "max_drawdown_pct": 0.0001,
-  "trade_count": 10,
+  "updated_at": "2027-01-01T02:15:31Z",
+  "strategy_return_pct": -3.5691,
+  "benchmark_return_pct": 2.3696,
+  "max_drawdown_pct": 0.3116,
+  "trade_count": 11,
   "equity": [
     {
       "date": "2026-12-31",
@@ -17,8 +17,8 @@
     },
     {
       "date": "2027-01-01",
-      "strategy_equity": 9673.22,
-      "benchmark_equity": 10304.62
+      "strategy_equity": 9643.09,
+      "benchmark_equity": 10236.96
     }
   ],
   "trades": [
@@ -81,6 +81,12 @@
       "side": "sell",
       "shares": 0.1895,
       "fill_price": 49160.9
+    },
+    {
+      "date": "2027-01-01",
+      "side": "buy",
+      "shares": 0.18886176,
+      "fill_price": 49218.7
     }
   ]
 }
