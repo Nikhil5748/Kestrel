@@ -22,7 +22,7 @@ const RAW_FILES = "https://raw.githubusercontent.com/Nikhil5748/Kestrel/main/";
 const MODE_LABELS = {
   historical_backtest: "Historical backtest",
   forward_paper: "Forward paper",
-  crypto_paper: "Crypto ventures",
+  crypto_paper: "Crypto beta",
 };
 
 // Forward snapshots are weekly, with one day of slack.
@@ -577,6 +577,7 @@ function renderPercent(id, value, unit = "%") {
 
 function describeStatus(data) {
   if (data.status === "pending") return { state: "pending", text: "Not started" };
+  if (data.mode === "crypto_paper") return { state: "pending", text: "Beta, not completed" };
   if (isStale(data)) return { state: "stale", text: "Active, but the snapshot is out of date" };
   if (data.mode === "historical_backtest") return { state: "active", text: "Backtest results loaded" };
   return {
@@ -991,12 +992,14 @@ function renderData(data) {
       text: "Demo data. These figures come from made-up prices and only show how the dashboard works. They are not strategy results.",
     });
   }
-  if (isStale(data)) {
+  if (data.mode === "crypto_paper") {
     notices.push({
-      text:
-        data.mode === "crypto_paper"
-          ? `The latest Bitcoin result here is from ${formatDate(data.equity[data.equity.length - 1].date)}. This run is meant to update every day, so newer results may be missing.`
-          : `The latest result here is from ${formatDate(data.equity[data.equity.length - 1].date)}. Forward results are meant to update weekly, so newer results may be missing.`,
+      text: "Crypto is in beta and is not completed. The Bitcoin paper run is stopped. For now the work is stocks, with the goal of beating the S&P 500.",
+    });
+  }
+  if (isStale(data) && data.mode !== "crypto_paper") {
+    notices.push({
+      text: `The latest result here is from ${formatDate(data.equity[data.equity.length - 1].date)}. Forward results are meant to update weekly, so newer results may be missing.`,
     });
   }
   if (data.mode === "forward_paper" && data.status === "pending") {
@@ -1044,13 +1047,13 @@ function applyCopy(mode) {
   document.body.classList.toggle("crypto", crypto);
   $("crypto-rules").hidden = !crypto;
   if (!crypto) $("bot-pnl").hidden = true;
-  document.title = crypto ? "Kestrel crypto ventures" : "Kestrel research dashboard";
+  document.title = crypto ? "Kestrel crypto beta" : "Kestrel research dashboard";
   const forward = mode === "forward_paper";
   $("intro").textContent = crypto
-    ? "This run follows Bitcoin only. It holds Bitcoin when the latest completed daily close is above the close from 30 days earlier, and otherwise holds cash. It checks through the day, but it does not trade on a few minutes of noise. It uses almost all of the paper cash, with no leverage. Every figure is simulated. Profit or loss is measured from the crypto account's starting value, and the comparison is buying and holding Bitcoin over the same period."
+    ? "Crypto is in beta and is not completed. For now Kestrel is focused on stocks, with the goal of beating the S&P 500. The figures below are the earlier Bitcoin paper results. Every figure is simulated."
     : forward
-      ? "Forward paper checks SPY once a month. If SPY is above its close from 12 months earlier, the bot holds half SPY and half SSO, about 1.5 times the S&P 500. Otherwise it holds cash. Every figure is simulated. Profit or loss is measured from $10,000, and the comparison is buying and holding SPY over the same period."
-      : "This historical test follows one fund only: SPY, which tracks the S&P 500. It holds SPY when the 20-day average is above the 50-day average, and otherwise holds cash. Every figure is simulated. Profit or loss is measured from $10,000, and the comparison is buying and holding SPY over the same period.";
+      ? "For now Kestrel is focused on stocks, with the goal of beating the S&P 500. Crypto is in beta and is not completed. Forward paper checks SPY once a month. If SPY is above its close from 12 months earlier, the bot holds half SPY and half SSO, about 1.5 times the S&P 500. Otherwise it holds cash. Every figure is simulated. Profit or loss is measured from $10,000, and the comparison is buying and holding SPY over the same period."
+      : "For now Kestrel is focused on stocks, with the goal of beating the S&P 500. Crypto is in beta and is not completed. This historical test follows one fund only: SPY, which tracks the S&P 500. It holds SPY when the 20-day average is above the 50-day average, and otherwise holds cash. Every figure is simulated. Profit or loss is measured from $10,000, and the comparison is buying and holding SPY over the same period.";
   $("market-title").textContent = crypto ? "Bitcoin now" : "S&P 500 now";
   $("benchmark-title").textContent = crypto ? "Bitcoin return" : "S&P 500 return";
   $("benchmark-legend").textContent = crypto ? "Bitcoin (buy and hold)" : "S&P 500 (buy and hold SPY)";
@@ -1063,17 +1066,17 @@ function applyCopy(mode) {
     : "P&L is the profit or loss from $10,000 at the latest record. Excess return is the strategy return minus the S&P 500 return, in percentage points (pp).";
   $("shares-heading").textContent = crypto ? "Quantity" : "Shares";
   $("method-strategy").textContent = crypto
-    ? "Hold Bitcoin when its latest completed daily close is above the close from 30 days earlier. Otherwise hold cash. The bot can check through the day, and it trades only when that daily rule changes. Buys use 98% of available cash. Bitcoin is fractional, and the run uses no leverage or shorts."
+    ? "The earlier Bitcoin paper rules are unfinished and are not running. For now the project is stocks, with the goal of beating the S&P 500."
     : forward
       ? "Once a month, if SPY's adjusted close is above the adjusted close from 252 sessions earlier, hold half the account in SPY and half in SSO. Otherwise hold cash. Whole shares only. The account does not borrow. SSO is a 2x daily S&P 500 fund, so the mix is about 1.5x exposure."
       : "Hold SPY, an S&P 500 fund, when its average close over the last 20 trading days is above its average over the last 50. Otherwise hold cash. It buys whole shares only, with no leverage or shorting.";
-  $("method-forward-title").textContent = crypto ? "Crypto ventures" : "Forward paper";
+  $("method-forward-title").textContent = crypto ? "Crypto beta" : "Forward paper";
   $("method-forward").textContent = crypto
-    ? "Sends practice orders to a separate Alpaca paper account when the daily Bitcoin rule changes, and reports that account's value and fills. The Bitcoin comparison starts with the same amount and holds Bitcoin from the first session."
+    ? "Crypto is in beta and is not completed. This page keeps the earlier Bitcoin paper results. The Bitcoin paper run is stopped, and no new crypto orders are being sent."
     : "Sends practice orders to an Alpaca paper account on open market days, and reports that account's value and fills. The S&P 500 comparison starts with the same amount, buys SPY at the last close before the run began, then holds it.";
   $("method-limitations").textContent = crypto
-    ? "Every result is simulated, and no real money is traded. Bitcoin can fall sharply, and this rule can be fully invested during those falls. Past results do not predict future ones, and a $5,000 week is not something the historical record supports."
-    : "Every result is simulated, and no real money is traded. The backtest leaves out fees, slippage, dividends and interest for both the strategy and the S&P 500 comparison, so real results would differ. Past results do not predict future ones.";
+    ? "Crypto is unfinished. Every result here is simulated, and no real money is traded. These earlier Bitcoin results are not a completed strategy. Past results do not predict future ones."
+    : "Every result is simulated, and no real money is traded. The backtest leaves out fees, slippage, dividends and interest for both the strategy and the S&P 500 comparison, so real results would differ. Past results do not predict future ones. Beating the S&P 500 is the goal, not a promised result.";
   equitySeries[1].label = crypto ? "Bitcoin" : "S&P 500";
 }
 
@@ -1516,51 +1519,14 @@ function renderBotPnl(equity) {
 }
 
 function renderCryptoRule() {
-  const aggressive = state.cryptoRule === "aggressive";
-  for (const button of document.querySelectorAll("[data-rule]")) {
-    button.setAttribute("aria-pressed", String(button.dataset.rule === state.cryptoRule));
-  }
-  if (state.cryptoRulePending) {
-    $("crypto-rule-note").textContent = "The bot is checking the new rule now.";
-  } else {
-    $("crypto-rule-note").textContent = aggressive
-      ? "The aggressive 5-minute rule is on. Every 5-minute check buys or sells."
-      : "The 30-day rule is on. Each check uses the latest completed daily close.";
-  }
+  $("crypto-rule-note").textContent = "Crypto is in beta and is not completed. The Bitcoin paper run is stopped.";
   if (state.mode !== "crypto_paper") return;
-  $("intro").textContent = aggressive
-    ? "This run follows Bitcoin only. The aggressive rule holds Bitcoin when the latest completed 5-minute close is above the close from 15 minutes earlier, and otherwise sells to cash. Every 5-minute check buys or sells. It uses almost all of the paper cash, with no leverage. Every figure is simulated. Profit or loss is measured from the crypto account's starting value."
-    : "This run follows Bitcoin only. It holds Bitcoin when the latest completed daily close is above the close from 30 days earlier, and otherwise holds cash. It checks through the day, but it does not trade on a few minutes of noise. It uses almost all of the paper cash, with no leverage. Every figure is simulated. Profit or loss is measured from the crypto account's starting value, and the comparison is buying and holding Bitcoin over the same period.";
-  $("method-strategy").textContent = aggressive
-    ? "Every 5 minutes, hold Bitcoin when its latest completed 5-minute close is above the close from 15 minutes earlier. Otherwise hold cash. Every check buys or sells. If the account is already in that position, it sells and buys again, or buys and sells again, so the interval still trades. Buys use 98% of available cash. Bitcoin is fractional, and the run uses no leverage or shorts."
-    : "Hold Bitcoin when its latest completed daily close is above the close from 30 days earlier. Otherwise hold cash. The bot can check through the day, and it trades only when that daily rule changes. Buys use 98% of available cash. Bitcoin is fractional, and the run uses no leverage or shorts.";
-  $("method-forward").textContent = aggressive
-    ? "Sends practice orders to a separate Alpaca paper account when the 5-minute Bitcoin rule says the position should change, and reports that account's value and fills. The Bitcoin comparison starts with the same amount and holds Bitcoin from the first session."
-    : "Sends practice orders to a separate Alpaca paper account when the daily Bitcoin rule changes, and reports that account's value and fills. The Bitcoin comparison starts with the same amount and holds Bitcoin from the first session.";
-}
-
-async function chooseCryptoRule(mode) {
-  if (state.mode !== "crypto_paper" || (mode !== "btc3" && mode !== "aggressive") || mode === state.cryptoRule) return;
-  const label = mode === "aggressive" ? "aggressive 5-minute rule" : "30-day rule";
-  if (!confirm(`Switch the paper bot to the ${label}?`)) return;
-  $("crypto-rule-note").textContent = "Switching the rule…";
-  try {
-    const response = await fetch("api/crypto-mode", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode }),
-    });
-    const payload = await response.json();
-    if (!response.ok) throw new Error(payload.error || "The rule could not be changed.");
-    rememberCryptoRule(mode, payload.updated_at);
-    state.cryptoRulePending = mode;
-    state.cryptoRule = mode;
-    renderCryptoRule();
-    $("crypto-rule-note").textContent = "The bot is checking the new rule now.";
-  } catch (error) {
-    renderCryptoRule();
-    $("crypto-rule-note").textContent = error.message;
-  }
+  $("intro").textContent =
+    "Crypto is in beta and is not completed. For now Kestrel is focused on stocks, with the goal of beating the S&P 500. The figures below are the earlier Bitcoin paper results. Every figure is simulated.";
+  $("method-strategy").textContent =
+    "The earlier Bitcoin paper rules are unfinished and are not running. For now the project is stocks, with the goal of beating the S&P 500.";
+  $("method-forward").textContent =
+    "Crypto is in beta and is not completed. This page keeps the earlier Bitcoin paper results. The Bitcoin paper run is stopped, and no new crypto orders are being sent.";
 }
 
 /* Page setup */
@@ -1598,10 +1564,6 @@ $("day-next").addEventListener("click", () => moveDay(1));
   state.showAll = !state.showAll;
   renderFills();
 });
-
-for (const button of document.querySelectorAll("[data-rule]")) {
-  button.addEventListener("click", () => chooseCryptoRule(button.dataset.rule));
-}
 
 const navLinks = [...document.querySelectorAll(".rail a")];
 const navSections = navLinks.map((link) => document.querySelector(link.hash));
